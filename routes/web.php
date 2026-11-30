@@ -1,0 +1,46 @@
+<?php
+
+use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\HalamanController;
+use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PrivasiController;
+use App\Http\Controllers\PromoController;
+use App\Http\Controllers\SeoController;
+use App\Http\Middleware\CatatKunjungan;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(CatatKunjungan::class)->group(function () {
+    Route::controller(HalamanController::class)->group(function () {
+        Route::get('/', 'beranda')->name('beranda');
+        Route::get('/program', 'program')->name('program');
+        Route::get('/jalur-masuk', 'jalurMasuk')->name('jalur-masuk');
+        Route::get('/galeri', 'galeri')->name('galeri');
+        Route::get('/testimoni', 'testimoni')->name('testimoni');
+        Route::get('/kontak', 'kontak')->name('kontak');
+    });
+
+    Route::get('/kebijakan-privasi', [PrivasiController::class, 'kebijakan'])->name('privasi');
+
+    Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel.index');
+    Route::get('/artikel/{artikel}', [ArtikelController::class, 'show'])->name('artikel.show');
+});
+
+Route::post('/artikel/{artikel}/bagikan', [ArtikelController::class, 'bagikan'])
+    ->middleware('throttle:20,1')
+    ->name('artikel.bagikan');
+
+Route::post('/promo/{promo}/catat', [PromoController::class, 'catat'])
+    ->middleware('throttle:30,1')
+    ->name('promo.catat');
+
+Route::post('/persetujuan-cookie', [PrivasiController::class, 'catat'])
+    ->middleware('throttle:10,1')
+    ->name('persetujuan-cookie');
+
+Route::post('/daftar', [PendaftaranController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('daftar');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');

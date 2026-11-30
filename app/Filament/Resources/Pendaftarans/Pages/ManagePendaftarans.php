@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Filament\Resources\Pendaftarans\Pages;
+
+use App\Filament\Resources\Pendaftarans\PendaftaranResource;
+use App\Models\Pendaftaran;
+use Filament\Actions\Action;
+use Filament\Resources\Pages\ManageRecords;
+use Filament\Support\Icons\Heroicon;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class ManagePendaftarans extends ManageRecords
+{
+    protected static string $resource = PendaftaranResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('ekspor')
+                ->label('Unduh CSV')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->action(fn (): StreamedResponse => $this->eksporCsv()),
+        ];
+    }
+
+    /**
+     * Unduh semua pendaftar sebagai CSV (bisa dibuka di Excel / Google Sheets).
+     */
+    public function eksporCsv(): StreamedResponse
+    {
+        $cabang = PendaftaranResource::opsiCabang();
+
+        return response()->streamDownload(function () use ($cabang) {
+            $file = fopen('php://output', 'w');
+            fwrite($file, "\xEF\xBB\xBF");
+            fputcsv($file, ['Tanggal', 'Nama', 'WhatsApp', 'Peran', 'Kelas', 'Minat', 'Cabang', 'Catatan', 'Status', 'Catatan admin']);
+
+            Pendaftaran::query()->latest()->lazy()->each(function (Pendaftaran $item) use ($file, $cabang) {
+                fputcsv($file, [
+                    $item->created_at->format('Y-m-d H:i'),
+                    $item->nama,
+                    $item->whatsapp,
+                    $item->peran,
+                    $item->kelas,
+                    $item->minat,
+                    $cabang[$item->cabang] ?? $item->cabang,
+                    $item->catatan,
+                    Pendaftaran::STATUS[$item->status] ?? $item->status,
+                    $item->catatan_admin,
+                ]);
+            });
+
+            fclose($file);
+        }, 'pendaftar-trial-class-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+}

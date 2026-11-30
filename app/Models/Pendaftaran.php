@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+
+#[Table('pendaftaran')]
+#[Fillable(['nama', 'whatsapp', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin'])]
+class Pendaftaran extends Model
+{
+    public const PERAN = ['Siswa', 'Orang tua'];
+
+    public const KELAS = ['X', 'XI', 'XII', 'Alumni', 'SD / SMP'];
+
+    public const MINAT = ['Seni Rupa & Desain', 'Arsitektur', 'Belum yakin'];
+
+    public const STATUS = [
+        'baru' => 'Baru',
+        'dihubungi' => 'Sudah dihubungi',
+        'trial' => 'Ikut trial class',
+        'daftar' => 'Mendaftar program',
+        'batal' => 'Tidak lanjut',
+    ];
+
+    /**
+     * Cabang yang menangani pendaftar ini (pendaftar online ke cabang bawaan).
+     */
+    public function cabangTujuan(): ?Cabang
+    {
+        $kode = $this->cabang === 'online' ? Pengaturan::ambil('cabang_online') : $this->cabang;
+
+        return Cabang::query()->where('kode', $kode)->first() ?? Cabang::query()->terurut()->first();
+    }
+
+    public function namaCabang(): string
+    {
+        return $this->cabang === 'online' ? 'Kelas Online' : (string) $this->cabangTujuan()?->nama;
+    }
+
+    /**
+     * Link wa.me berisi pesan pendaftaran trial class yang sudah terisi.
+     */
+    public function whatsappUrl(): string
+    {
+        $pesan = collect([
+            "Halo Admin Villa Merah ({$this->namaCabang()}), saya ingin daftar trial class.",
+            "Nama: {$this->nama}",
+            "Peran: {$this->peran}",
+            "Kelas: {$this->kelas}",
+            "Minat: {$this->minat}",
+            $this->catatan ? "Catatan: {$this->catatan}" : null,
+        ])->filter()->implode("\n");
+
+        return 'https://wa.me/'.$this->cabangTujuan()?->wa.'?text='.rawurlencode($pesan);
+    }
+
+    /**
+     * Link wa.me untuk admin menghubungi pendaftar.
+     */
+    public function whatsappPendaftarUrl(): string
+    {
+        $nomor = preg_replace('/^(\+62|62|0)/', '62', $this->whatsapp);
+
+        return "https://wa.me/{$nomor}";
+    }
+}

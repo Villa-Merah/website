@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Cabang;
+use App\Models\Pengaturan;
+use App\Models\Program;
+use App\Support\GambarResponsif;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use UnitEnum;
+
+/**
+ * Teks dan info situs yang tidak berbentuk daftar: hero Beranda,
+ * sejarah gedung, data kelulusan, jam layanan, dan media sosial.
+ */
+class PengaturanSitus extends Page
+{
+    private const KUNCI = ['hero', 'pilihan', 'alasan', 'sejarah', 'kelulusan', 'jam_layanan', 'cabang_online', 'sosial'];
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Konten Situs';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Teks & Info Situs';
+
+    protected static ?string $title = 'Teks & Info Situs';
+
+    /** @var array<string, mixed>|null */
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $this->form->fill(collect(self::KUNCI)->mapWithKeys(fn (string $kunci) => [$kunci => Pengaturan::ambil($kunci)])->all());
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                Tabs::make()->tabs([
+                    Tab::make('Pembuka')->components([
+                        Section::make('Teks pembuka (hero)')->columns(3)->components([
+                            TextInput::make('hero.label')->label('Label kuning')->required()->columnSpanFull(),
+                            TextInput::make('hero.judul_awal')->label('Judul: awal')->required(),
+                            TextInput::make('hero.judul_sorot')->label('Judul: kata sorotan (kuning)')->required(),
+                            TextInput::make('hero.judul_akhir')->label('Judul: akhir'),
+                            Textarea::make('hero.deskripsi')->label('Deskripsi')->required()->rows(3)->columnSpanFull(),
+                            TagsInput::make('hero.poin')->label('Poin singkat di bawah tombol')->columnSpanFull(),
+                        ]),
+                        Section::make('Foto pembuka')
+                            ->description('Tiga foto di kanan judul. Foto pertama tampil tegak (3:4), dua lainnya persegi.')
+                            ->components([
+                                Repeater::make('hero.foto')->hiddenLabel()->minItems(3)->maxItems(3)
+                                    ->addable(false)->deletable(false)->reorderable()->grid(3)
+                                    ->components(self::fieldFoto()),
+                            ]),
+                        Section::make('Kartu kecil di atas foto')->columns(2)->components([
+                            TextInput::make('hero.kartu_label')->label('Label kuning')->required(),
+                            TextInput::make('hero.kartu_isi')->label('Isi')->required(),
+                        ]),
+                    ]),
+                    Tab::make('Kamu yang mana?')->components([
+                        TextInput::make('pilihan.label')->label('Label kuning')->required(),
+                        TextInput::make('pilihan.judul')->label('Judul')->required(),
+                        Textarea::make('pilihan.deskripsi')->label('Deskripsi')->rows(2),
+                        Repeater::make('pilihan.item')->label('Kartu pilihan')->minItems(1)->maxItems(6)->reorderable()->grid(3)
+                            ->components([
+                                TextInput::make('label')->label('Label kecil')->required()->placeholder('Kelas XII & alumni'),
+                                TextInput::make('judul')->required(),
+                                Textarea::make('isi')->required()->rows(3),
+                                Select::make('program')->label('Tautan ke program')
+                                    ->options(fn (): array => Program::query()->terurut()->pluck('judul', 'kode')->all()),
+                            ]),
+                    ]),
+                    Tab::make('Kenapa Villa Merah')->components([
+                        TextInput::make('alasan.label')->label('Label kuning')->required(),
+                        Grid::make(3)->components([
+                            TextInput::make('alasan.judul_awal')->label('Judul: awal')->required(),
+                            TextInput::make('alasan.judul_sorot')->label('Judul: kata sorotan (kuning)')->required(),
+                            TextInput::make('alasan.judul_akhir')->label('Judul: akhir'),
+                        ]),
+                        Repeater::make('alasan.item')->label('Kartu alasan (bernomor otomatis)')->minItems(1)->maxItems(8)->reorderable()->grid(2)
+                            ->components([
+                                TextInput::make('judul')->required(),
+                                Textarea::make('isi')->required()->rows(2),
+                            ]),
+                    ]),
+                    Tab::make('Sejarah Gedung')->columns(2)->components([
+                        Grid::make(1)->components([
+                            TextInput::make('sejarah.label')->label('Label kuning')->required(),
+                            TextInput::make('sejarah.judul')->label('Judul')->required(),
+                            Textarea::make('sejarah.isi')->label('Isi')->required()->rows(6),
+                        ]),
+                        Grid::make(1)->components(self::fieldFoto('sejarah.')),
+                    ]),
+                    Tab::make('Data Kelulusan')->components([
+                        TextInput::make('kelulusan.periode')->label('Periode rekap')->placeholder('2026')
+                            ->helperText('Tampil sebagai: "Rekap kelulusan seleksi …". Daftar nama alumni dikelola di menu Alumni Diterima.'),
+                        Repeater::make('kelulusan.statistik')->label('Angka statistik')->columns(2)->reorderable()->maxItems(4)
+                            ->components([
+                                TextInput::make('label')->required(),
+                                TextInput::make('nilai')->label('Angka')->placeholder('Kosongkan bila belum ada data rekap')
+                                    ->helperText('Hanya isi dengan data rekap resmi.'),
+                            ]),
+                        TagsInput::make('kelulusan.kampus')->label('Kampus tujuan alumni'),
+                    ]),
+                    Tab::make('Kontak & Sosial')->components([
+                        TextInput::make('jam_layanan')->label('Jam layanan')->required(),
+                        Select::make('cabang_online')->label('Pendaftar kelas online diarahkan ke cabang')
+                            ->options(fn (): array => Cabang::query()->terurut()->pluck('nama', 'kode')->all())->required(),
+                        Repeater::make('sosial')->label('Media sosial')->columns(2)->reorderable()
+                            ->components([
+                                TextInput::make('nama')->required()->placeholder('Instagram'),
+                                TextInput::make('url')->required()->url(),
+                            ]),
+                    ]),
+                ]),
+            ]);
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('simpan')
+                ->footer([
+                    Actions::make([
+                        Action::make('simpan')->label('Simpan perubahan')->submit('simpan'),
+                    ]),
+                ]),
+        ]);
+    }
+
+    /**
+     * Isian foto: pratinjau foto saat ini, unggah pengganti, dan teks alt.
+     *
+     * @return array<int, Component>
+     */
+    private static function fieldFoto(string $awalan = ''): array
+    {
+        return [
+            ImageEntry::make($awalan.'pratinjau')
+                ->label('Foto saat ini')
+                ->state(fn (Get $get): ?string => filled($get($awalan.'gambar')) ? asset($get($awalan.'gambar').'-800.webp') : null)
+                ->imageHeight(140),
+            FileUpload::make($awalan.'berkas')
+                ->label('Ganti foto')
+                ->image()
+                ->disk('public')
+                ->directory('situs/asli')
+                ->visibility('public')
+                ->maxSize(15 * 1024)
+                ->helperText('Opsional. JPG/PNG sampai 15 MB, otomatis diperkecil ke WebP.'),
+            Hidden::make($awalan.'gambar'),
+            Textarea::make($awalan.'alt')->label('Deskripsi foto (alt)')->required()->rows(2)->maxLength(300),
+        ];
+    }
+
+    /**
+     * Ubah foto yang baru diunggah menjadi varian WebP, lalu kosongkan kolom unggahannya.
+     *
+     * @param  array<string, mixed>  $foto
+     * @return array<string, mixed>
+     */
+    private function prosesFoto(array $foto): array
+    {
+        if (filled($foto['berkas'] ?? null)) {
+            $foto['gambar'] = GambarResponsif::buat($foto['berkas'], 'situs');
+        }
+
+        unset($foto['berkas'], $foto['pratinjau']);
+
+        return $foto;
+    }
+
+    public function simpan(): void
+    {
+        $data = $this->form->getState();
+
+        $data['hero']['foto'] = array_values(array_map(fn (array $foto) => $this->prosesFoto($foto), $data['hero']['foto'] ?? []));
+        $data['sejarah'] = $this->prosesFoto($data['sejarah'] ?? []);
+
+        foreach (self::KUNCI as $kunci) {
+            Pengaturan::simpan($kunci, $data[$kunci] ?? null);
+        }
+
+        $this->mount();
+
+        Notification::make()->success()->title('Perubahan disimpan')->send();
+    }
+}

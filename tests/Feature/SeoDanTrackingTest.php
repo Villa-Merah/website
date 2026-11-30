@@ -1,0 +1,213 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\IntegrasiSeo;
+use App\Models\Artikel;
+use App\Models\Kunjungan;
+use App\Models\Pengaturan;
+use App\Models\User;
+use App\Support\Integrasi;
+use App\Support\SkorEeat;
+use App\Support\StatistikPengunjung;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class SeoDanTrackingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    private function artikelLengkap(array $override = []): Artikel
+    {
+        return Artikel::query()->create([
+            'judul' => 'Cara Lolos Tes Gambar ITB',
+            'kata_kunci' => 'tes gambar itb',
+            'meta_judul' => 'Cara Lolos Tes Gambar ITB: Panduan Lengkap',
+            'meta_deskripsi' => 'Panduan tes gambar ITB dari pengajar Villa Merah: format ujian, cara latihan, kesalahan umum, dan tips agar karya menonjol di mata penilai.',
+            'isi' => '<p>Tes gambar ITB adalah ujian langsung. '.str_repeat('Latihan rutin membantu siswa memahami komposisi dan perspektif. ', 120).'</p><h2>Format ujian</h2><p>Isi.</p><h2>Cara latihan</h2><p>Lihat <a href="/program">program</a>.</p>',
+            'penulis_nama' => 'Rina Pengajar',
+            'penulis_peran' => 'Pengajar Seni Rupa Villa Merah, alumni FSRD ITB',
+            'penulis_bio' => 'Mengajar gambar sejak 2012 dan telah membimbing ratusan portofolio siswa yang diterima di FSRD ITB.',
+            'peninjau_nama' => 'Budi Senior',
+            'sumber' => [['judul' => 'SNPMB', 'url' => 'https://snpmb.id'], ['judul' => 'Admission ITB', 'url' => 'https://admission.itb.ac.id']],
+            'tldr' => 'Tes gambar ITB menilai kemampuan menggambar langsung dalam waktu terbatas, jadi latihan rutin dengan simulasi waktu adalah kuncinya.',
+            'faq' => [['tanya' => 'Berapa lama tesnya?', 'jawab' => 'Sekitar 2 jam.'], ['tanya' => 'Boleh pakai warna?', 'jawab' => 'Ikuti ketentuan tahun berjalan.']],
+            'terbit_pada' => now()->subDay(),
+            ...$override,
+        ]);
+    }
+
+    public function test_skor_eeat_artikel_lengkap_100_dan_kosong_rendah(): void
+    {
+        $this->assertSame(100, $this->artikelLengkap()->skor_eeat);
+
+        $kosong = SkorEeat::hitung(['judul' => 'Judul', 'isi' => '<p>Pendek.</p>']);
+        $this->assertSame(0, $kosong['skor']);
+        $this->assertCount(14, $kosong['cek']);
+    }
+
+    public function test_view_dihitung_sekali_per_sesi_dan_share_tercatat(): void
+    {
+        $artikel = $this->artikelLengkap();
+
+        $this->get(route('artikel.show', $artikel))->assertOk();
+        $this->get(route('artikel.show', $artikel))->assertOk();
+        $this->assertSame(1, $artikel->refresh()->jumlah_view);
+
+        $this->post(route('artikel.bagikan', $artikel), ['platform' => 'whatsapp'])->assertNoContent();
+        $this->post(route('artikel.bagikan', $artikel), ['platform' => 'whatsapp'])->assertNoContent();
+        $this->post(route('artikel.bagikan', $artikel), ['platform' => 'facebook'])->assertNoContent();
+        $this->post(route('artikel.bagikan', $artikel), ['platform' => 'myspace'])->assertSessionHasErrors('platform');
+
+        $artikel->refresh();
+        $this->assertSame(3, $artikel->jumlah_share);
+        $this->assertSame(['whatsapp' => 2, 'facebook' => 1], $artikel->share_platform);
+    }
+
+    public function test_halaman_artikel_punya_meta_seo_dan_schema(): void
+    {
+        $artikel = $this->artikelLengkap(['tag' => ['FSRD', 'portofolio']]);
+
+        $this->get(route('artikel.show', $artikel))
+            ->assertOk()
+            ->assertSee('<title>Cara Lolos Tes Gambar ITB: Panduan Lengkap | Bimbel Gambar Villa Merah</title>', false)
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('<meta property="article:tag" content="FSRD">', false)
+            ->assertSee('"@type":"FAQPage"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"reviewedBy":{"@type":"Person","name":"Budi Senior"}', false)
+            ->assertSee('Ringkasan singkat')
+            ->assertSee('Tentang penulis')
+            ->assertSee('data-share-platform="whatsapp"', false);
+    }
+
+    public function test_artikel_noindex_tidak_masuk_sitemap(): void
+    {
+        $artikel = $this->artikelLengkap(['noindex' => true]);
+
+        $this->get(route('artikel.show', $artikel))->assertSee('content="noindex, follow"', false);
+        $this->get('/sitemap.xml')->assertDontSee(route('artikel.show', $artikel), false);
+    }
+
+    public function test_kunjungan_tercatat_kecuali_bot(): void
+    {
+        $this->get('/', ['User-Agent' => 'Mozilla/5.0 Chrome/130', 'Referer' => 'https://www.google.com/search?q=bimbel'])->assertOk();
+        $this->get('/program', ['User-Agent' => 'Mozilla/5.0 Chrome/130'])->assertOk();
+        $this->get('/', ['User-Agent' => 'Googlebot/2.1'])->assertOk();
+        $this->get('/sitemap.xml', ['User-Agent' => 'Mozilla/5.0 Chrome/130'])->assertOk();
+
+        $this->assertSame(2, Kunjungan::query()->count());
+        $this->assertSame('google.com', Kunjungan::query()->where('path', '/')->value('sumber'));
+        $this->assertSame(1, StatistikPengunjung::harian(1)->first()['unik']);
+        $this->assertSame(2, StatistikPengunjung::harian(1)->first()['tayangan']);
+        $this->assertSame(1, StatistikPengunjung::totalUnik());
+        $this->assertSame(['google.com' => 1, 'Langsung / lainnya' => 1], StatistikPengunjung::sumber(30)->all());
+    }
+
+    public function test_skrip_tracking_hanya_muncul_jika_id_diisi(): void
+    {
+        $this->get('/')->assertDontSee('googletagmanager.com', false)->assertDontSee('fbevents.js', false)->assertDontSee('analytics.tiktok.com', false);
+
+        Pengaturan::simpan('integrasi', [
+            'gtm_id' => 'GTM-ABC1234', 'ga4_id' => 'G-AB12CD34EF', 'meta_pixel_id' => '123456789012345',
+            'tiktok_pixel_id' => 'C1A2B3C4D5E6F7G8', 'google_verifikasi' => 'kodeGoogle123',
+        ]);
+
+        $this->get('/')
+            ->assertSee("'dataLayer','GTM-ABC1234'", false)
+            ->assertSee('gtag/js?id=G-AB12CD34EF', false)
+            ->assertSee("fbq('init', '123456789012345')", false)
+            ->assertSee("ttq.load('C1A2B3C4D5E6F7G8')", false)
+            ->assertSee('<meta name="google-site-verification" content="kodeGoogle123">', false);
+    }
+
+    public function test_pendaftaran_kirim_lead_ke_meta_capi_dan_pixel_dengan_event_id_sama(): void
+    {
+        Http::fake(['graph.facebook.com/*' => Http::response(['events_received' => 1])]);
+        Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345', 'meta_capi_token' => Integrasi::enkripsi('TOKEN-RAHASIA')]);
+
+        $this->withUnencryptedCookie('_fbp', 'fb.1.123.456')
+            ->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
+            ->post('/daftar', ['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->assertRedirect();
+
+        $eventId = session('pendaftaran_event_id');
+        $this->assertStringStartsWith('lead-', $eventId);
+
+        Http::assertSent(function (Request $request) use ($eventId) {
+            $event = $request['data'][0];
+
+            return str_contains($request->url(), '/123456789012345/events?access_token=TOKEN-RAHASIA')
+                && $event['event_name'] === 'Lead'
+                && $event['event_id'] === $eventId
+                && $event['user_data']['ph'] === [hash('sha256', '6281234567890')]
+                && $event['user_data']['fn'] === [hash('sha256', 'rani')]
+                && $event['user_data']['fbp'] === 'fb.1.123.456';
+        });
+
+        $this->get('/kontak')->assertSee("fbq('track', 'Lead'", false)->assertSee($eventId, false);
+    }
+
+    public function test_tanpa_token_capi_tidak_mengirim_ke_meta(): void
+    {
+        Http::fake();
+        Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345']);
+
+        $this->post('/daftar', ['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung']);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_halaman_integrasi_menyimpan_token_terenkripsi_dan_memvalidasi_id(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/integrasi-seo')->assertOk();
+
+        Livewire::test(IntegrasiSeo::class)
+            ->fillForm(['integrasi.ga4_id' => 'UA-12345'])
+            ->call('simpan')
+            ->assertHasFormErrors(['integrasi.ga4_id']);
+
+        Livewire::test(IntegrasiSeo::class)
+            ->fillForm([
+                'integrasi.ga4_id' => 'G-AB12CD34EF',
+                'integrasi.google_verifikasi' => '<meta name="google-site-verification" content="abcDEF123" />',
+                'integrasi.meta_pixel_id' => '123456789012345',
+                'integrasi.meta_capi_token' => 'TOKEN-BARU',
+                'seo.deskripsi' => 'Deskripsi situs baru.',
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('abcDEF123', Integrasi::get('google_verifikasi'));
+        $this->assertSame('TOKEN-BARU', Integrasi::get('meta_capi_token'));
+        $this->assertNotSame('TOKEN-BARU', Pengaturan::ambil('integrasi.meta_capi_token'));
+
+        // Menyimpan ulang tanpa mengisi token tidak menghapus token lama.
+        Livewire::test(IntegrasiSeo::class)->fillForm(['integrasi.ga4_id' => 'G-ZZ99ZZ99ZZ'])->call('simpan')->assertHasNoFormErrors();
+        $this->assertSame('TOKEN-BARU', Integrasi::get('meta_capi_token'));
+
+        $this->get('/')->assertSee('<meta name="description" content="Deskripsi situs baru.">', false);
+    }
+
+    public function test_robots_dan_llms_txt(): void
+    {
+        $this->artikelLengkap();
+
+        $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin')->assertSee(route('sitemap'));
+        $this->get('/llms.txt')->assertOk()->assertSee('# Bimbel Gambar Villa Merah')->assertSee('Cara Lolos Tes Gambar ITB');
+    }
+
+    public function test_dashboard_admin_menampilkan_statistik(): void
+    {
+        $this->artikelLengkap();
+        $this->get('/', ['User-Agent' => 'Mozilla/5.0 Chrome/130']);
+
+        $this->actingAs(User::factory()->create())->get('/admin')->assertOk();
+    }
+}

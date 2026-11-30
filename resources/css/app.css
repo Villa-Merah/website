@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Palet resmi Navy & Kuning */
+    --color-navy-gelap: #0a1a4b;
+    --color-navy-terang: #1b398f;
+    --color-navy-kartu: #1a2957;
+    --color-garis: #2e3f72;
+    --color-kuning: #fccb2a;
+    --color-putih: #f3f5ff;
+    --color-abu: #c3cbe3;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        @apply bg-navy-gelap font-sans text-abu antialiased;
+        background-image: radial-gradient(120% 80% at 100% 0%, var(--color-navy-terang) 0%, var(--color-navy-gelap) 60%);
+        background-attachment: fixed;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-extrabold tracking-tight text-balance text-putih;
+    }
+
+    ::selection {
+        @apply bg-kuning text-navy-gelap;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-kuning;
+    }
+}
+
+@layer components {
+    .btn-cta {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-kuning px-6 py-3 font-bold text-navy-gelap shadow-lg shadow-kuning/10 transition hover:-translate-y-0.5 hover:brightness-105;
+    }
+
+    .btn-ghost {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-garis px-6 py-3 font-semibold text-putih transition hover:border-kuning hover:text-kuning;
+    }
+
+    .kartu {
+        @apply rounded-2xl border border-garis bg-navy-kartu p-6;
+    }
+
+    .label {
+        @apply inline-flex items-center gap-2 rounded-full bg-kuning px-3 py-1 text-xs font-bold tracking-wider text-navy-gelap uppercase;
+    }
+
+    .sorot {
+        @apply text-kuning;
+    }
+
+    /* Isi artikel dari editor admin */
+    .isi-artikel {
+        @apply text-lg leading-relaxed;
+
+        & > * + * { @apply mt-5; }
+        & h2 { @apply mt-10 text-2xl md:text-3xl; }
+        & h3 { @apply mt-8 text-xl; }
+        & a { @apply font-semibold text-kuning underline underline-offset-4; }
+        & strong { @apply text-putih; }
+        & ul { @apply list-disc pl-6; }
+        & ol { @apply list-decimal pl-6; }
+        & li + li { @apply mt-2; }
+        & blockquote { @apply border-l-4 border-kuning pl-5 text-putih italic; }
+        & img { @apply h-auto max-w-full rounded-2xl border border-garis; }
+        & p:has(> img:only-child) { @apply my-8; }
+        & [style*="text-align: center"] img { @apply mx-auto; }
+        & [style*="text-align: right"] img, & [style*="text-align: end"] img { @apply ml-auto; }
+        & mark { @apply rounded bg-kuning/80 px-1 text-navy-gelap; }
+        & .lead { @apply text-xl text-putih; }
+        & hr { @apply border-garis; }
+        & table { @apply w-full border-collapse text-base; }
+        & th { @apply border border-garis bg-kuning px-3 py-2 text-left text-navy-gelap; }
+        & td { @apply border border-garis px-3 py-2; }
+        & code { @apply rounded bg-navy-kartu px-1.5 py-0.5 text-base text-putih; }
+    }
+
+    .input {
+        @apply block min-h-12 w-full rounded-xl border border-garis bg-navy-gelap px-4 py-3 text-putih placeholder:text-abu/60 focus:border-kuning focus:outline-none;
+    }
+}
+
+/*
+ * Section terang (pita putih) di antara section navy.
+ * Token warna dibalik di dalam section: "putih" = teks utama, "navy-kartu" = isi kartu.
+ * Sengaja di luar @layer supaya menang atas utilitas di dalam section ini.
+ */
+.section-terang {
+    --color-putih: #0a1a4b;
+    --color-abu: color-mix(in srgb, #0a1a4b 78%, #f3f5ff);
+    --color-navy-kartu: #ffffff;
+    --color-garis: color-mix(in srgb, #2e3f72 18%, #f3f5ff);
+
+    background-color: #f3f5ff;
+    color: var(--color-abu);
+
+    & .kartu {
+        box-shadow: 0 18px 40px -28px rgb(10 26 75 / 0.45);
+    }
+
+    & .sorot {
+        color: var(--color-navy-terang);
+        background-image: linear-gradient(transparent 64%, rgb(252 203 42 / 0.75) 64%);
+    }
+
+    & .text-kuning {
+        color: var(--color-navy-terang);
+    }
+
+    & .btn-ghost:hover {
+        border-color: var(--color-navy-terang);
+        color: var(--color-navy-terang);
+    }
+}

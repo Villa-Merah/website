@@ -1,0 +1,221 @@
+// Menu navigasi mobile
+const menuButton = document.querySelector('[data-menu-button]');
+const menu = document.querySelector('[data-menu]');
+
+menuButton?.addEventListener('click', () => {
+    const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!isOpen));
+    menu.classList.toggle('hidden', isOpen);
+});
+
+// Banner persetujuan cookie (opt-in) + Google Consent Mode, Meta & TikTok consent
+const banner = document.querySelector('[data-cookie-banner]');
+
+const terapkanPersetujuan = ({ analitik, pemasaran }) => {
+    window.gtag?.('consent', 'update', {
+        analytics_storage: analitik ? 'granted' : 'denied',
+        ad_storage: pemasaran ? 'granted' : 'denied',
+        ad_user_data: pemasaran ? 'granted' : 'denied',
+        ad_personalization: pemasaran ? 'granted' : 'denied',
+    });
+    window.fbq?.('consent', pemasaran ? 'grant' : 'revoke');
+    if (window.ttq) {
+        pemasaran ? window.ttq.grantConsent() : window.ttq.revokeConsent();
+    }
+    window.dataLayer?.push({ event: 'persetujuan_cookie', analitik, pemasaran });
+};
+
+const simpanPersetujuan = (pilihan) => {
+    const nilai = JSON.stringify({ v: banner.dataset.versi, ...pilihan, t: Date.now() });
+    const enamBulan = 60 * 60 * 24 * 180;
+    document.cookie = `vm_consent=${encodeURIComponent(nilai)}; Max-Age=${enamBulan}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+
+    terapkanPersetujuan(pilihan);
+
+    fetch(banner.dataset.urlCatat, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
+        },
+        body: JSON.stringify({ analitik: pilihan.analitik, pemasaran: pilihan.pemasaran }),
+        keepalive: true,
+    }).catch(() => {});
+
+    banner.classList.add('hidden');
+};
+
+if (banner) {
+    const detail = banner.querySelector('[data-cookie-detail]');
+    const tombolAtur = banner.querySelector('[data-cookie-aksi="atur"]');
+
+    banner.querySelector('[data-cookie-aksi="semua"]').addEventListener('click', () => simpanPersetujuan({ analitik: true, pemasaran: true }));
+    banner.querySelector('[data-cookie-aksi="tolak"]').addEventListener('click', () => simpanPersetujuan({ analitik: false, pemasaran: false }));
+    tombolAtur.addEventListener('click', () => {
+        const terbuka = detail.classList.toggle('hidden') === false;
+        tombolAtur.setAttribute('aria-expanded', String(terbuka));
+    });
+    detail.addEventListener('submit', (event) => {
+        event.preventDefault();
+        simpanPersetujuan({ analitik: detail.analitik.checked, pemasaran: detail.pemasaran.checked });
+    });
+
+    // Link "Pengaturan cookie" di footer membuka banner lagi.
+    document.querySelectorAll('[data-buka-cookie]').forEach((tautan) => {
+        tautan.addEventListener('click', (event) => {
+            event.preventDefault();
+            banner.classList.remove('hidden');
+            detail.classList.remove('hidden');
+            tombolAtur.setAttribute('aria-expanded', 'true');
+            banner.querySelector('[data-cookie-aksi="semua"]').focus();
+        });
+    });
+}
+
+// Pop-up promo: pemicu (langsung/tunda/scroll/keluar), frekuensi, hitung mundur, statistik
+const promo = document.querySelector('[data-promo]');
+
+if (promo) {
+    const d = promo.dataset;
+    const sesi = (() => { try { return window.sessionStorage; } catch { return null; } })();
+    const lokal = (() => { try { return window.localStorage; } catch { return null; } })();
+    let sudahTampil = false;
+
+    const catat = (aksi) => {
+        const data = new FormData();
+        data.append('aksi', aksi);
+        data.append('pratinjau', d.pratinjau);
+        data.append('_token', document.querySelector('meta[name="csrf-token"]')?.content);
+        navigator.sendBeacon?.(d.urlCatat, data);
+    };
+
+    const bolehTampil = () => {
+        if (d.frekuensi === 'selalu') return true;
+        if (d.frekuensi === 'sesi') return !sesi?.getItem(d.kunci);
+        const terakhir = Number(lokal?.getItem(d.kunci) || 0);
+        if (d.frekuensi === 'sekali') return !terakhir;
+        return Date.now() - terakhir > Number(d.hari) * 86400000;
+    };
+
+    const tandaiTampil = () => {
+        sesi?.setItem(d.kunci, '1');
+        lokal?.setItem(d.kunci, String(Date.now()));
+    };
+
+    const tampilkan = () => {
+        if (sudahTampil || !bolehTampil()) return;
+        // Tunggu banner cookie selesai dipilih agar tidak menumpuk.
+        const bannerCookie = document.querySelector('[data-cookie-banner]');
+        if (bannerCookie && !bannerCookie.classList.contains('hidden')) {
+            setTimeout(tampilkan, 1500);
+            return;
+        }
+        sudahTampil = true;
+        tandaiTampil();
+        promo.showModal();
+        catat('tampil');
+        window.dataLayer?.push({ event: 'view_promotion', ecommerce: { items: [{ promotion_id: d.id, promotion_name: d.nama }] } });
+    };
+
+    const tutup = () => {
+        promo.close();
+        catat('tutup');
+    };
+
+    promo.querySelectorAll('[data-promo-tutup]').forEach((tombol) => tombol.addEventListener('click', tutup));
+    promo.addEventListener('cancel', () => catat('tutup')); // tombol ESC
+    promo.addEventListener('click', (event) => { if (event.target === promo) tutup(); }); // klik di luar kotak
+    promo.querySelector('[data-promo-klik]')?.addEventListener('click', () => {
+        promo.close();
+        catat('klik');
+        window.dataLayer?.push({ event: 'select_promotion', ecommerce: { items: [{ promotion_id: d.id, promotion_name: d.nama }] } });
+    });
+
+    if (d.pemicu === 'langsung') {
+        tampilkan();
+    } else if (d.pemicu === 'tunda') {
+        setTimeout(tampilkan, Number(d.tunda) * 1000);
+    } else if (d.pemicu === 'scroll') {
+        const cekScroll = () => {
+            const persen = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight * 100;
+            if (persen >= Number(d.scroll)) {
+                window.removeEventListener('scroll', cekScroll);
+                tampilkan();
+            }
+        };
+        window.addEventListener('scroll', cekScroll, { passive: true });
+    } else if (d.pemicu === 'keluar') {
+        document.addEventListener('mouseout', (event) => { if (!event.relatedTarget && event.clientY <= 0) tampilkan(); });
+        // Di HP tidak ada "mouse keluar": tampilkan setelah 30 detik sebagai gantinya.
+        if (window.matchMedia('(pointer: coarse)').matches) setTimeout(tampilkan, 30000);
+    }
+
+    // Hitung mundur ke tanggal selesai promo yang sebenarnya.
+    const hitung = promo.querySelector('[data-promo-hitung]');
+    if (hitung) {
+        const selesai = new Date(hitung.dataset.promoHitung).getTime();
+        const perbarui = () => {
+            const sisa = Math.max(0, selesai - Date.now());
+            const hari = Math.floor(sisa / 86400000);
+            const jam = Math.floor((sisa % 86400000) / 3600000);
+            const menit = Math.floor((sisa % 3600000) / 60000);
+            const detik = Math.floor((sisa % 60000) / 1000);
+            hitung.textContent = sisa === 0 ? 'hari ini' : `dalam ${hari ? `${hari} hari ` : ''}${String(jam).padStart(2, '0')}:${String(menit).padStart(2, '0')}:${String(detik).padStart(2, '0')}`;
+        };
+        perbarui();
+        setInterval(perbarui, 1000);
+    }
+}
+
+// Video YouTube: muat iframe hanya saat diklik
+document.querySelectorAll('[data-youtube]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0`;
+        iframe.title = button.dataset.youtubeTitle;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.className = 'aspect-video w-full';
+        button.replaceWith(iframe);
+    });
+});
+
+// Tombol share artikel: catat klik ke server + event analytics
+const shareBox = document.querySelector('[data-share]');
+
+if (shareBox) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    const status = document.querySelector('[data-share-status]');
+
+    shareBox.querySelectorAll('[data-share-platform]').forEach((tombol) => {
+        tombol.addEventListener('click', async () => {
+            const platform = tombol.dataset.sharePlatform;
+            const data = new FormData();
+            data.append('platform', platform);
+            data.append('_token', token);
+            navigator.sendBeacon?.(shareBox.dataset.shareUrl, data);
+
+            window.dataLayer?.push({ event: 'share', method: platform, content_type: 'artikel' });
+            window.gtag?.('event', 'share', { method: platform, content_type: 'artikel' });
+
+            if (tombol.dataset.shareCopy) {
+                try {
+                    await navigator.clipboard.writeText(tombol.dataset.shareCopy);
+                    status.textContent = 'Tautan disalin.';
+                } catch {
+                    status.textContent = tombol.dataset.shareCopy;
+                }
+            }
+        });
+    });
+}
+
+// Setelah form pendaftaran terkirim, lanjut otomatis ke WhatsApp cabang
+const whatsappRedirect = document.querySelector('[data-wa-redirect]');
+
+if (whatsappRedirect) {
+    setTimeout(() => {
+        window.location.href = whatsappRedirect.getAttribute('href');
+    }, 2500);
+}

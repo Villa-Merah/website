@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Berurutan;
+use App\Support\GambarResponsif;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+
+#[Table('galeri')]
+#[Fillable(['kategori', 'judul', 'alt', 'gambar', 'berkas', 'tampil_beranda', 'aktif', 'urutan'])]
+class Galeri extends Model
+{
+    use Berurutan;
+
+    public const KATEGORI = [
+        'kegiatan' => 'Kegiatan Kelas',
+        'karya' => 'Karya Siswa',
+        'art_camp' => 'Art Camp',
+    ];
+
+    protected static function booted(): void
+    {
+        // Setiap ada unggahan baru, buat varian WebP untuk situs.
+        static::saving(function (Galeri $galeri) {
+            if ($galeri->berkas && $galeri->isDirty('berkas')) {
+                $galeri->gambar = GambarResponsif::buat($galeri->berkas, 'galeri');
+            }
+        });
+    }
+
+    public function isPortrait(): bool
+    {
+        $path = public_path("{$this->gambar}-800.webp");
+        [$lebar, $tinggi] = is_file($path) ? getimagesize($path) : [1, 1];
+
+        return $tinggi > $lebar;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['tampil_beranda' => 'boolean', 'aktif' => 'boolean'];
+    }
+}
