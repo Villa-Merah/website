@@ -1,0 +1,11 @@
+# Hosting (web.sivmi.id): document root = root proyek, jadi semua request
+# diteruskan ke folder public. File di luar public (mis. .env) tidak bisa diakses.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
