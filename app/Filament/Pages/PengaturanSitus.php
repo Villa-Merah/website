@@ -72,14 +72,7 @@ class PengaturanSitus extends Page
                             Textarea::make('hero.deskripsi')->label('Deskripsi')->required()->rows(3)->columnSpanFull(),
                             TagsInput::make('hero.poin')->label('Poin singkat di bawah tombol')->columnSpanFull(),
                         ]),
-                        Section::make('Foto pembuka')
-                            ->description('Tiga foto di kanan judul. Foto pertama tampil tegak (3:4), dua lainnya persegi.')
-                            ->components([
-                                Repeater::make('hero.foto')->hiddenLabel()->minItems(3)->maxItems(3)
-                                    ->addable(false)->deletable(false)->reorderable()->grid(3)
-                                    ->components(self::fieldFoto()),
-                            ]),
-                        Section::make('Kartu kecil di atas foto')->columns(2)->components([
+                        Section::make('Kartu kecil di kanan hero')->columns(2)->components([
                             TextInput::make('hero.kartu_label')->label('Label kuning')->required(),
                             TextInput::make('hero.kartu_isi')->label('Isi')->required(),
                         ]),
@@ -203,7 +196,6 @@ class PengaturanSitus extends Page
     {
         $data = $this->form->getState();
 
-        $data['hero']['foto'] = array_values(array_map(fn (array $foto) => $this->prosesFoto($foto), $data['hero']['foto'] ?? []));
         $data['sejarah'] = $this->prosesFoto($data['sejarah'] ?? []);
 
         foreach (self::KUNCI as $kunci) {

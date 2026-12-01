@@ -219,3 +219,39 @@ if (whatsappRedirect) {
         window.location.href = whatsappRedirect.getAttribute('href');
     }, 2500);
 }
+
+// Hero beranda: video latar, tombol jeda, dan header transparan di posisi teratas
+const heroVideo = document.querySelector('[data-hero-video]');
+const tombolJeda = document.querySelector('[data-hero-jeda]');
+const header = document.querySelector('[data-header]');
+
+if (heroVideo) {
+    const hematData = navigator.connection?.saveData === true;
+    const kurangiGerakan = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!hematData && !kurangiGerakan) {
+        heroVideo.play().then(() => {
+            tombolJeda?.classList.replace('hidden', 'grid');
+        }).catch(() => {});
+    }
+
+    tombolJeda?.addEventListener('click', () => {
+        const dijeda = !heroVideo.paused;
+        dijeda ? heroVideo.pause() : heroVideo.play();
+        tombolJeda.setAttribute('aria-pressed', String(dijeda));
+        tombolJeda.setAttribute('aria-label', dijeda ? 'Putar video latar' : 'Jeda video latar');
+        tombolJeda.querySelector('[data-ikon-jeda]').classList.toggle('hidden', dijeda);
+        tombolJeda.querySelector('[data-ikon-putar]').classList.toggle('hidden', !dijeda);
+    });
+}
+
+if (header && document.querySelector('[data-hero]')) {
+    const perbaruiHeader = () => {
+        const menuTerbuka = menuButton?.getAttribute('aria-expanded') === 'true';
+        header.classList.toggle('header-transparan', window.scrollY < 24 && !menuTerbuka);
+    };
+
+    perbaruiHeader();
+    window.addEventListener('scroll', perbaruiHeader, { passive: true });
+    menuButton?.addEventListener('click', perbaruiHeader);
+}

@@ -130,3 +130,20 @@
         color: var(--color-navy-terang);
     }
 }
+
+/* Header di atas video hero: transparan selama halaman di posisi teratas (diatur resources/js/app.js). */
+.header-transparan {
+    border-color: transparent;
+    background-color: transparent;
+    backdrop-filter: none;
+}
+
+/* Hover kuning di kartu (mis. kartu artikel) tidak terbaca di atas putih. */
+.section-terang .group:hover .group-hover\:text-kuning {
+    color: var(--color-navy-terang);
+}
+
+/* Pita CTA kuning langsung menempel bila section sebelumnya putih. */
+.section-terang + .cta-penutup {
+    margin-top: 0;
+}

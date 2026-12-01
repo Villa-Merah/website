@@ -58,28 +58,24 @@ class AdminTest extends TestCase
         $this->get('/')->assertSee('FSRD &amp; Arsitektur', false)->assertSee('Setiap hari, 09.00 – 18.00');
     }
 
-    public function test_foto_pembuka_bisa_diganti_dari_pengaturan(): void
+    public function test_foto_gedung_bisa_diganti_dari_pengaturan(): void
     {
         Storage::fake('public');
         $this->actingAs(User::factory()->create());
 
-        $komponen = Livewire::test(PengaturanSitus::class);
-        $kunciFoto = array_key_first($komponen->get('data.hero.foto'));
-
-        $komponen
-            ->set("data.hero.foto.{$kunciFoto}.berkas", UploadedFile::fake()->image('baru.jpg', 1200, 1600))
+        Livewire::test(PengaturanSitus::class)
+            ->set('data.sejarah.berkas', UploadedFile::fake()->image('baru.jpg', 1600, 1200))
             ->set('data.alasan.judul_sorot', 'pengajar berpengalaman')
             ->call('simpan')
             ->assertHasNoFormErrors();
 
-        $fotoPertama = Pengaturan::ambil('hero.foto')[0];
+        $sejarah = Pengaturan::ambil('sejarah');
 
-        $this->assertStringStartsWith('storage/situs/', $fotoPertama['gambar']);
-        $this->assertArrayNotHasKey('berkas', $fotoPertama);
-        Storage::disk('public')->assertExists(str($fotoPertama['gambar'])->after('storage/').'-800.webp');
-        $this->assertSame('images/gedung-villa-merah', Pengaturan::ambil('sejarah.gambar'));
+        $this->assertStringStartsWith('storage/situs/', $sejarah['gambar']);
+        $this->assertArrayNotHasKey('berkas', $sejarah);
+        Storage::disk('public')->assertExists(str($sejarah['gambar'])->after('storage/').'-800.webp');
 
-        $this->get('/')->assertSee($fotoPertama['gambar'].'-800.webp', false)->assertSee('pengajar berpengalaman');
+        $this->get('/')->assertSee($sejarah['gambar'].'-800.webp', false)->assertSee('pengajar berpengalaman');
     }
 
     public function test_editor_artikel_bisa_menyisipkan_gambar(): void

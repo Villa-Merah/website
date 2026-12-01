@@ -71,16 +71,11 @@ class KontenSeeder extends Seeder
         $bawaan = [
             'hero' => [
                 'label' => 'Trial class setiap Sabtu & Minggu',
-                'judul_awal' => 'Masuk',
-                'judul_sorot' => 'Seni Rupa, Desain & Arsitektur',
-                'judul_akhir' => 'impianmu.',
-                'deskripsi' => 'Bimbel gambar yang menyiapkanmu sesuai jalur masuk: portofolio untuk SNBP & SNBT, dan tes gambar untuk jalur mandiri. Mulai dari dasar, bukan bakat semata.',
+                'judul_awal' => 'Masuk Seni Rupa, Desain & Arsitektur',
+                'judul_sorot' => 'impianmu.',
+                'judul_akhir' => '',
+                'deskripsi' => 'Portofolio untuk SNBP & SNBT, tes gambar untuk jalur mandiri. Mulai dari dasar, bukan bakat semata.',
                 'poin' => ['3 cabang + kelas online', 'Kelas kecil 12 siswa (Gold)', 'FSRD, DKV & Arsitektur'],
-                'foto' => [
-                    ['gambar' => 'images/kelas-proporsi-wajah', 'alt' => 'Pengajar menjelaskan proporsi wajah di papan tulis kepada siswa yang sedang menggambar'],
-                    ['gambar' => 'images/kelas-papan-figur', 'alt' => 'Siswa menggambar di meja kelas sementara pengajar menerangkan anatomi figur di papan'],
-                    ['gambar' => 'images/kelas-gambar-figur', 'alt' => 'Siswa berlatih menggambar figur manusia bersama di satu meja panjang'],
-                ],
                 'kartu_label' => 'Siap 2 jalur',
                 'kartu_isi' => 'Portofolio SNBP/SNBT + tes gambar Mandiri dalam satu persiapan.',
             ],

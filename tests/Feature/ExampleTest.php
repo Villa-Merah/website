@@ -63,11 +63,30 @@ class ExampleTest extends TestCase
         }
     }
 
+    public function test_hero_beranda_memuat_video_tombol_jeda_dan_whatsapp(): void
+    {
+        $this->get('/')
+            ->assertSee('data-hero-video', false)
+            ->assertSee('data-hero-jeda', false)
+            ->assertSee('href="https://wa.me/', false)
+            ->assertSee('header-transparan', false);
+
+        $this->get('/program')->assertDontSee('header-transparan', false);
+    }
+
     public function test_teks_hero_bisa_diubah_lewat_pengaturan(): void
     {
         Pengaturan::simpan('hero', [...Pengaturan::ambil('hero'), 'judul_sorot' => 'Kampus Seni Impian']);
 
         $this->get('/')->assertSee('Kampus Seni Impian');
+    }
+
+    public function test_section_panduan_beranda_tetap_tampil_saat_belum_ada_artikel(): void
+    {
+        $this->get('/')
+            ->assertSee('Panduan gratis')
+            ->assertSee('Baca peta jalur masuk')
+            ->assertDontSee('Baca semua panduan');
     }
 
     public function test_artikel_terbit_tampil_draf_dan_terjadwal_tidak(): void

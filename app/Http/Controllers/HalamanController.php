@@ -22,12 +22,12 @@ class HalamanController extends Controller
 
         return view('pages.beranda', [
             'hero' => Pengaturan::ambil('hero', []),
+            'waUtama' => Cabang::query()->terurut()->value('wa'),
             'pilihan' => Pengaturan::ambil('pilihan', []),
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
             'alumni' => Alumni::query()->aktif()->terurut()->get(),
-            'jalur' => JalurMasuk::query()->terurut()->get(),
             'faq' => Faq::query()->aktif()->terurut()->get(),
             'testimoni' => Testimoni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'video' => Video::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),

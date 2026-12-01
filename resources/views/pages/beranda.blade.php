@@ -1,57 +1,99 @@
 <x-layouts.app>
-    {{-- Hero --}}
-    <section class="relative isolate -mt-px overflow-hidden">
-        {{-- Video latar: diam (poster) bagi yang memilih kurangi gerakan. --}}
+    {{-- Hero: video latar di bawah header transparan (lihat layout & resources/js/app.js). --}}
+    @php
+        $buktiHero = collect($kelulusan['statistik'] ?? [])->first(fn (array $statistik): bool => filled($statistik['nilai'] ?? null));
+        $ikonPoin = fn (string $poin): string => match (true) {
+            str($poin)->lower()->contains(['cabang', 'online', 'kota']) => 'lokasi',
+            str($poin)->lower()->contains(['siswa', 'kelas kecil', 'pengajar']) => 'orang',
+            default => 'pensil',
+        };
+    @endphp
+    <section class="relative isolate -mt-24 overflow-hidden" data-hero>
         <div class="absolute inset-0 -z-10" aria-hidden="true">
             <img src="{{ asset('videos/hero-poster.webp') }}" alt="" width="1600" height="900" fetchpriority="high" class="size-full object-cover">
-            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" autoplay muted loop playsinline preload="auto" poster="{{ asset('videos/hero-poster.webp') }}">
+            {{-- Diputar oleh JS, kecuali mode hemat data atau "kurangi gerakan" aktif. --}}
+            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" muted loop playsinline preload="none" poster="{{ asset('videos/hero-poster.webp') }}" data-hero-video>
                 <source src="{{ asset('videos/hero-720.mp4') }}" type="video/mp4" media="(max-width: 767px)">
                 <source src="{{ asset('videos/hero-1080.mp4') }}" type="video/mp4">
             </video>
-            <div class="absolute inset-0 bg-linear-to-r from-navy-gelap/95 via-navy-gelap/75 to-navy-terang/40"></div>
-            <div class="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-navy-gelap to-transparent"></div>
+            {{-- Gelap di sisi teks (kiri bawah), video lebih terlihat di kanan atas. --}}
+            <div class="absolute inset-0 bg-linear-to-tr from-navy-gelap via-navy-gelap/75 to-navy-terang/10 max-md:via-navy-gelap/80 max-md:to-navy-gelap/45"></div>
+            <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-navy-gelap/70 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-navy-gelap to-transparent"></div>
         </div>
 
-        <div class="mx-auto flex min-h-[min(78svh,52rem)] max-w-6xl flex-col justify-center gap-10 px-4 pt-16 pb-14 md:pt-24 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-            <span class="label">{{ $hero['label'] ?? '' }}</span>
-            <h1 class="mt-5 text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">
-                {{ $hero['judul_awal'] ?? '' }} <span class="sorot">{{ $hero['judul_sorot'] ?? '' }}</span> {{ $hero['judul_akhir'] ?? '' }}
-            </h1>
-            <p class="mt-6 max-w-xl text-lg">
-                {{ $hero['deskripsi'] ?? '' }}
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('kontak') }}#daftar" class="btn-cta">Daftar Trial Class</a>
-                <a href="{{ route('program') }}" class="btn-ghost">Lihat Program</a>
-            </div>
-            <ul class="mt-10 grid gap-3 text-sm sm:grid-cols-3">
-                @foreach ($hero['poin'] ?? [] as $poin)
-                    <li class="flex items-center gap-2"><span class="size-2 rounded-full bg-kuning" aria-hidden="true"></span>{{ $poin }}</li>
-                @endforeach
-            </ul>
-        </div>
+        <div class="mx-auto flex min-h-[min(88svh,56rem)] max-w-6xl flex-col justify-end gap-10 px-4 pt-40 pb-24 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <span class="label">{{ $hero['label'] ?? '' }}</span>
+                <h1 class="mt-5 text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">
+                    {{ $hero['judul_awal'] ?? '' }} <span class="sorot">{{ $hero['judul_sorot'] ?? '' }}</span> {{ $hero['judul_akhir'] ?? '' }}
+                </h1>
+                <p class="mt-6 max-w-xl text-lg text-putih/85">{{ $hero['deskripsi'] ?? '' }}</p>
 
-        <div class="grid w-full max-w-80 gap-3">
-            <div class="grid grid-cols-3 gap-3 max-sm:hidden">
-                @foreach (array_slice(array_values($hero['foto'] ?? []), 0, 3) as $foto)
-                    <div class="aspect-square overflow-hidden rounded-xl border border-garis shadow-xl shadow-navy-gelap">
-                        <x-foto :path="$foto['gambar']" :alt="$foto['alt']" sizes="100px" />
-                    </div>
-                @endforeach
-            </div>
-            @if (filled($hero['kartu_label'] ?? null))
-                <div class="kartu bg-navy-kartu/85 p-4 shadow-2xl shadow-navy-gelap backdrop-blur">
-                    <p class="text-xs font-bold tracking-widest text-kuning uppercase">{{ $hero['kartu_label'] }}</p>
-                    <p class="mt-1 text-sm text-putih">{{ $hero['kartu_isi'] ?? '' }}</p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('kontak') }}#daftar" class="btn-cta">Daftar Trial Class</a>
+                    @if ($waUtama)
+                        <a href="https://wa.me/{{ $waUtama }}?text={{ rawurlencode('Halo Villa Merah, saya mau tanya soal program bimbel gambar.') }}" class="btn-ghost bg-navy-gelap/40 backdrop-blur" target="_blank" rel="noopener">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+                            Tanya via WhatsApp
+                        </a>
+                    @endif
                 </div>
-            @endif
+
+                <ul class="mt-10 flex flex-wrap gap-2">
+                    @foreach ($hero['poin'] ?? [] as $poin)
+                        <li class="inline-flex items-center gap-2 rounded-full border border-garis bg-navy-gelap/50 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-putih backdrop-blur">
+                            <span class="grid size-7 place-items-center rounded-full bg-kuning text-navy-gelap" aria-hidden="true">
+                                @switch($ikonPoin($poin))
+                                    @case('lokasi')
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                        @break
+                                    @case('orang')
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+                                        @break
+                                    @default
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="M14.5 6.5l3 3"/></svg>
+                                @endswitch
+                            </span>
+                            {{ $poin }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div class="grid w-full max-w-72 gap-3">
+                {{-- Bukti: angka kelulusan pertama yang sudah diisi di admin. --}}
+                @if ($buktiHero)
+                    <div class="rounded-2xl bg-kuning p-5 text-navy-gelap shadow-2xl shadow-navy-gelap/40">
+                        <p class="text-4xl font-extrabold">{{ $buktiHero['nilai'] }}</p>
+                        <p class="mt-1 text-sm font-semibold">{{ $buktiHero['label'] }}</p>
+                    </div>
+                @endif
+                @if (filled($hero['kartu_label'] ?? null))
+                    <div class="kartu bg-navy-kartu/80 p-4 shadow-2xl shadow-navy-gelap backdrop-blur">
+                        <p class="text-xs font-bold tracking-widest text-kuning uppercase">{{ $hero['kartu_label'] }}</p>
+                        <p class="mt-1 text-sm text-putih">{{ $hero['kartu_isi'] ?? '' }}</p>
+                    </div>
+                @endif
+            </div>
         </div>
-        </div>
+
+        {{-- Penanda scroll --}}
+        <a href="#mulai" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-putih/70 transition hover:text-kuning md:flex" aria-label="Gulir ke bagian berikutnya">
+            <span>Gulir</span>
+            <svg class="size-5 motion-safe:animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+
+        {{-- Tombol jeda video (WCAG 2.2.2) --}}
+        <button type="button" class="absolute right-4 bottom-6 hidden size-11 place-items-center rounded-full border border-garis bg-navy-gelap/70 text-putih backdrop-blur transition hover:border-kuning hover:text-kuning" aria-label="Jeda video latar" aria-pressed="false" data-hero-jeda>
+            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-ikon-jeda><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            <svg class="ml-0.5 hidden size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-ikon-putar><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+        </button>
     </section>
 
+
     {{-- 1. NAVY: pilih jalur, langsung setelah hero --}}
-    <section class="pt-10 pb-20 md:pb-24">
+    <section id="mulai" class="pt-10 pb-20 md:pb-24">
         <div class="mx-auto max-w-6xl px-4">
             <x-section-heading :label="$pilihan['label'] ?? null" class="mx-auto text-center">
                 {{ $pilihan['judul'] ?? '' }}
@@ -75,29 +117,120 @@
         </div>
     </section>
 
-    {{-- 2. PUTIH: edukasi (jalur masuk + kenapa Villa Merah) --}}
+    {{-- 2. PUTIH: gedung bersejarah --}}
     <section class="section-terang py-20 md:py-24">
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
-            <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class="aspect-square md:aspect-4/3">
+                    @if (filled($sejarah['gambar'] ?? null))
+                        <x-foto :path="$sejarah['gambar']" :alt="$sejarah['alt'] ?? ''" sizes="(min-width: 1024px) 50vw, 100vw" class="object-[50%_35%] shadow-2xl shadow-navy-gelap/25" />
+                    @endif
+                </div>
                 <div>
-                    <x-section-heading label="Penting dipahami">
-                        Bentuk tes ditentukan <span class="sorot">jalur masuk</span>, bukan kampusnya.
-                        <x-slot:description>Salah persiapan berarti waktu terbuang. Kenali dulu jalurmu.</x-slot:description>
+                    <span class="label">{{ $sejarah['label'] ?? '' }}</span>
+                    <h2 class="mt-4 text-3xl md:text-4xl">{{ $sejarah['judul'] ?? '' }}</h2>
+                    <p class="mt-4 text-lg">{{ $sejarah['isi'] ?? '' }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @php
+        $statistikTerisi = collect($kelulusan['statistik'] ?? [])->filter(fn (array $statistik): bool => filled($statistik['nilai'] ?? null));
+        $testimoniTerisi = $testimoni->filter(fn ($item): bool => filled($item['kutipan']));
+    @endphp
+    {{-- 3. NAVY: bukti (testimoni + data kelulusan) --}}
+    <section class="py-20 md:py-24">
+        <div class="mx-auto grid max-w-6xl gap-24 px-4">
+            <div>
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <x-section-heading label="Kata alumni">
+                        Mereka sudah sampai di <span class="sorot">kampus impian</span>.
                     </x-section-heading>
-                    <a href="{{ route('jalur-masuk') }}" class="btn-ghost mt-8">Pelajari jalur masuk lengkap</a>
+                    <a href="{{ route('testimoni') }}" class="btn-ghost">Semua testimoni</a>
+                </div>
+                <div class="mt-12 grid gap-5 md:grid-cols-3">
+                    @foreach ($video as $item)
+                        <x-youtube :id="$item->youtube_id" :judul="$item->judul" :label="$item->label" />
+                    @endforeach
                 </div>
 
-                <ol class="grid gap-4 sm:grid-cols-2">
-                    @foreach ($jalur as $nomor => $item)
-                        <li class="kartu p-5">
-                            <span class="grid size-9 place-items-center rounded-lg bg-kuning text-sm font-extrabold text-navy-gelap">0{{ $nomor + 1 }}</span>
-                            <p class="mt-3 font-bold text-putih">{{ $item->nama }}</p>
-                            <p class="mt-1 text-sm">{{ $item->penilaian }}</p>
-                        </li>
-                    @endforeach
-                </ol>
+                {{-- Testimoni tanpa kutipan tidak ditampilkan di beranda. --}}
+                @if ($testimoniTerisi->isNotEmpty())
+                    <div class="mt-5 grid gap-5 md:grid-cols-3">
+                        @foreach ($testimoniTerisi as $item)
+                            @include('pages.partials.kartu-testimoni', ['testimoni' => $item])
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
+            <div id="kelulusan" class="scroll-mt-24">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <x-section-heading label="Data kelulusan">
+                        Alumni Villa Merah <span class="sorot">diterima</span> di kampus impiannya.
+                        <x-slot:description>Rekap kelulusan seleksi {{ $kelulusan['periode'] ?? '' }}.</x-slot:description>
+                    </x-section-heading>
+                    <a href="{{ route('testimoni') }}" class="btn-ghost">Cerita alumni</a>
+                </div>
+
+                {{-- Angka yang belum diisi di admin tidak ditampilkan. --}}
+                @if ($statistikTerisi->isNotEmpty())
+                    <dl class="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                        @foreach ($statistikTerisi as $statistik)
+                            <div class="kartu p-5">
+                                <dt class="text-sm">{{ $statistik['label'] }}</dt>
+                                <dd class="mt-2 text-4xl font-extrabold text-putih">{{ $statistik['nilai'] }}</dd>
+                                <span class="mt-3 block h-1 w-10 rounded-full bg-kuning" aria-hidden="true"></span>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endif
+
+                @php($kampusTujuan = array_filter($kelulusan['kampus'] ?? []))
+                <div @class(['mt-10 grid gap-8', 'lg:grid-cols-[0.8fr_1.2fr]' => $kampusTujuan !== []])>
+                    @if ($kampusTujuan !== [])
+                        <div>
+                            <h3 class="text-lg">Kampus tujuan alumni</h3>
+                            <ul class="mt-4 flex flex-wrap gap-2">
+                                @foreach ($kampusTujuan as $kampus)
+                                    <li class="rounded-lg border border-garis bg-navy-kartu px-3 py-1.5 text-sm font-semibold text-putih">{{ $kampus }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div class="overflow-x-auto rounded-xl border border-garis bg-navy-kartu shadow-sm">
+                        <table class="w-full min-w-md text-left text-sm">
+                            <caption class="sr-only">Daftar alumni yang diterima</caption>
+                            <thead class="bg-kuning text-navy-gelap">
+                                <tr>
+                                    @foreach (['Nama', 'Kampus', 'Jurusan', 'Jalur', 'Tahun'] as $kolom)
+                                        <th scope="col" class="px-4 py-3 font-extrabold">{{ $kolom }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-garis">
+                                @foreach ($alumni as $orang)
+                                    <tr>
+                                        <th scope="row" class="px-4 py-3 font-bold text-putih">{{ $orang->nama }}</th>
+                                        <td class="px-4 py-3">{{ $orang->kampus }}</td>
+                                        <td class="px-4 py-3">{{ $orang->jurusan }}</td>
+                                        <td class="px-4 py-3">{{ $orang->jalur }}</td>
+                                        <td class="px-4 py-3">{{ $orang->tahun }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 4. PUTIH: kenapa Villa Merah --}}
+    <section class="section-terang py-20 md:py-24">
+        <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div>
                 <x-section-heading :label="$alasan['label'] ?? null">
                     {{ $alasan['judul_awal'] ?? '' }} <span class="sorot">{{ $alasan['judul_sorot'] ?? '' }}</span> {{ $alasan['judul_akhir'] ?? '' }}
@@ -122,7 +255,7 @@
         </div>
     </section>
 
-    {{-- 3. NAVY: visual (karya siswa + Art Camp) --}}
+    {{-- 5. NAVY: visual (karya siswa + Art Camp) --}}
     <section class="py-20 md:py-24">
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div>
@@ -162,127 +295,38 @@
         </div>
     </section>
 
-    {{-- 4. PUTIH: bukti (data kelulusan + testimoni) --}}
-    @php
-        $statistikTerisi = collect($kelulusan['statistik'] ?? [])->filter(fn (array $statistik): bool => filled($statistik['nilai'] ?? null));
-        $testimoniTerisi = $testimoni->filter(fn ($item): bool => filled($item['kutipan']));
-    @endphp
-    <section id="kelulusan" class="section-terang py-20 md:py-24">
+    {{-- 6. PUTIH: artikel + FAQ, lalu pita CTA kuning --}}
+    <section class="section-terang py-20 md:py-24">
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
-            <div>
+            <div id="panduan" class="scroll-mt-24">
                 <div class="flex flex-wrap items-end justify-between gap-6">
-                    <x-section-heading label="Data kelulusan">
-                        Alumni Villa Merah <span class="sorot">diterima</span> di kampus impiannya.
-                        <x-slot:description>Rekap kelulusan seleksi {{ $kelulusan['periode'] ?? '' }}.</x-slot:description>
+                    <x-section-heading label="Panduan gratis">
+                        Biar nggak salah langkah menuju <span class="sorot">FSRD &amp; Arsitektur</span>.
+                        <x-slot:description>Tips portofolio, jadwal seleksi, dan pembahasan tes gambar dari tim pengajar Villa Merah. Baca dulu, putuskan kemudian.</x-slot:description>
                     </x-section-heading>
-                    <a href="{{ route('testimoni') }}" class="btn-ghost">Cerita alumni</a>
-                </div>
-
-                {{-- Angka yang belum diisi di admin tidak ditampilkan. --}}
-                @if ($statistikTerisi->isNotEmpty())
-                    <dl class="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        @foreach ($statistikTerisi as $statistik)
-                            <div class="kartu p-5">
-                                <dt class="text-sm">{{ $statistik['label'] }}</dt>
-                                <dd class="mt-2 text-4xl font-extrabold text-putih">{{ $statistik['nilai'] }}</dd>
-                                <span class="mt-3 block h-1 w-10 rounded-full bg-kuning" aria-hidden="true"></span>
-                            </div>
-                        @endforeach
-                    </dl>
-                @endif
-
-                <div class="mt-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-                    <div>
-                        <h3 class="text-lg">Kampus tujuan alumni</h3>
-                        <ul class="mt-4 flex flex-wrap gap-2">
-                            @foreach ($kelulusan['kampus'] ?? [] as $kampus)
-                                <li class="rounded-lg border border-garis bg-navy-kartu px-3 py-1.5 text-sm font-semibold text-putih">{{ $kampus }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    <div class="overflow-x-auto rounded-xl border border-garis bg-navy-kartu shadow-sm">
-                        <table class="w-full min-w-md text-left text-sm">
-                            <caption class="sr-only">Daftar alumni yang diterima</caption>
-                            <thead class="bg-kuning text-navy-gelap">
-                                <tr>
-                                    @foreach (['Nama', 'Kampus', 'Jurusan', 'Jalur', 'Tahun'] as $kolom)
-                                        <th scope="col" class="px-4 py-3 font-extrabold">{{ $kolom }}</th>
-                                    @endforeach
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-garis">
-                                @foreach ($alumni as $orang)
-                                    <tr>
-                                        <th scope="row" class="px-4 py-3 font-bold text-putih">{{ $orang->nama }}</th>
-                                        <td class="px-4 py-3">{{ $orang->kampus }}</td>
-                                        <td class="px-4 py-3">{{ $orang->jurusan }}</td>
-                                        <td class="px-4 py-3">{{ $orang->jalur }}</td>
-                                        <td class="px-4 py-3">{{ $orang->tahun }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <div class="flex flex-wrap items-end justify-between gap-6">
-                    <x-section-heading label="Kata alumni">
-                        Mereka sudah sampai di <span class="sorot">kampus impian</span>.
-                    </x-section-heading>
-                    <a href="{{ route('testimoni') }}" class="btn-ghost">Semua testimoni</a>
-                </div>
-                <div class="mt-12 grid gap-5 md:grid-cols-3">
-                    @foreach ($video as $item)
-                        <x-youtube :id="$item->youtube_id" :judul="$item->judul" :label="$item->label" />
-                    @endforeach
-                </div>
-
-                {{-- Testimoni tanpa kutipan tidak ditampilkan di beranda. --}}
-                @if ($testimoniTerisi->isNotEmpty())
-                    <div class="mt-5 grid gap-5 md:grid-cols-3">
-                        @foreach ($testimoniTerisi as $item)
-                            @include('pages.partials.kartu-testimoni', ['testimoni' => $item])
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
-    </section>
-
-    {{-- 5. NAVY: penutup (gedung, artikel, FAQ) lalu pita CTA kuning --}}
-    <section class="py-20 md:py-24">
-        <div class="mx-auto grid max-w-6xl gap-24 px-4">
-            <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                <div class="aspect-square md:aspect-4/3">
-                    @if (filled($sejarah['gambar'] ?? null))
-                        <x-foto :path="$sejarah['gambar']" :alt="$sejarah['alt'] ?? ''" sizes="(min-width: 1024px) 50vw, 100vw" class="object-[50%_35%]" />
+                    @if ($artikel->isNotEmpty())
+                        <a href="{{ route('artikel.index') }}" class="btn-ghost">Baca semua panduan</a>
                     @endif
                 </div>
-                <div>
-                    <span class="label">{{ $sejarah['label'] ?? '' }}</span>
-                    <h2 class="mt-4 text-3xl md:text-4xl">{{ $sejarah['judul'] ?? '' }}</h2>
-                    <p class="mt-4 text-lg">{{ $sejarah['isi'] ?? '' }}</p>
-                </div>
-            </div>
 
-            @if ($artikel->isNotEmpty())
-                <div>
-                    <div class="flex flex-wrap items-end justify-between gap-6">
-                        <x-section-heading label="Artikel">
-                            Info terbaru seputar <span class="sorot">jalur masuk</span> dan portofolio.
-                        </x-section-heading>
-                        <a href="{{ route('artikel.index') }}" class="btn-ghost">Semua artikel</a>
-                    </div>
+                @if ($artikel->isNotEmpty())
                     <div class="mt-12 grid gap-5 md:grid-cols-3">
                         @foreach ($artikel as $item)
                             <x-kartu-artikel :artikel="$item" />
                         @endforeach
                     </div>
-                </div>
-            @endif
+                @else
+                    {{-- Belum ada artikel terbit: arahkan ke peta jalur masuk yang sudah ada. --}}
+                    <div class="kartu mt-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:p-8">
+                        <div class="max-w-xl">
+                            <p class="text-xs font-bold tracking-widest text-kuning uppercase">Mulai dari sini</p>
+                            <h3 class="mt-2 text-xl md:text-2xl">Peta jalur masuk: kapan portofolio, kapan tes gambar?</h3>
+                            <p class="mt-2">SNBP, SNBT, dan seleksi mandiri punya bentuk penilaian yang berbeda. Kenali dulu sebelum mulai latihan.</p>
+                        </div>
+                        <a href="{{ route('jalur-masuk') }}" class="btn-cta shrink-0">Baca peta jalur masuk</a>
+                    </div>
+                @endif
+            </div>
 
             <div class="mx-auto w-full max-w-3xl">
                 <x-section-heading label="FAQ" class="mx-auto text-center">Pertanyaan yang sering muncul</x-section-heading>

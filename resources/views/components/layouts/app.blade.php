@@ -91,7 +91,7 @@
         @include('partials.tracking-body')
         <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-kuning focus:px-4 focus:py-2 focus:font-bold focus:text-navy-gelap">Lewati ke konten</a>
 
-        <header class="sticky top-0 z-40 border-b border-garis/70 bg-navy-gelap/85 backdrop-blur">
+        <header @class(["sticky top-0 z-40 border-b border-garis/70 bg-navy-gelap/85 backdrop-blur transition-colors duration-300", "header-transparan" => request()->routeIs("beranda")]) data-header>
             <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Navigasi utama">
                 <a href="{{ route('beranda') }}" class="flex items-center gap-3" aria-label="Bimbel Gambar Villa Merah, ke beranda">
                     {{-- [TODO] Ganti dengan logo asli (SVG) --}}
