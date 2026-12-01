@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Alumni;
+use App\Support\InfografisKelulusan;
 use Database\Seeders\AlumniKelulusan2026Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -41,6 +42,19 @@ class KelulusanTest extends TestCase
         $this->get('/kelulusan?cari=tongji')->assertOk()->assertSee('Elliot Neuville Toha')->assertDontSee('Angeliem Kezha Luceta');
 
         $this->get('/kelulusan?cari=zzzz-tidak-ada')->assertOk()->assertSee('Tidak ada data yang cocok');
+    }
+
+    public function test_infografis_kelulusan_dihitung_dari_data_alumni(): void
+    {
+        $infografis = InfografisKelulusan::dari(Alumni::query()->aktif()->where('tahun', '2026')->get());
+
+        $this->assertSame(262, $infografis['total']);
+        $this->assertSame(['label' => 'ITB Bandung', 'nilai' => 129], $infografis['kampus'][0]);
+        $this->assertSame(262, array_sum(array_column($infografis['kampus'], 'nilai')));
+        $this->assertSame(262, array_sum(array_column($infografis['jalur'], 'nilai')));
+        $this->assertSame(['label' => 'Arsitektur', 'nilai' => 42], $infografis['rumpun'][1]);
+
+        $this->get('/')->assertSee('Kampus tujuan terbanyak')->assertSee('Jalur penerimaan')->assertSee('Rumpun jurusan');
     }
 
     public function test_beranda_hanya_menampilkan_alumni_pilihan_dan_tautan_daftar_lengkap(): void

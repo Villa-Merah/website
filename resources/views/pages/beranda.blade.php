@@ -194,8 +194,21 @@
                 @php
                     $kampusTujuan = array_filter($kelulusan['kampus'] ?? []);
                 @endphp
-                <div @class(['mt-10 grid gap-8', 'lg:grid-cols-[0.8fr_1.2fr]' => $kampusTujuan !== []])>
-                    @if ($kampusTujuan !== [])
+
+                {{-- Infografis: dihitung otomatis dari data Alumni (lihat App\Support\InfografisKelulusan). --}}
+                @if ($infografis['total'] > 0)
+                    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+                        <x-grafik-batang judul="Kampus tujuan terbanyak" :data="$infografis['kampus']" :total="$infografis['total']" />
+                        <div class="grid content-start gap-5">
+                            <x-grafik-batang judul="Jalur penerimaan" :data="$infografis['jalur']" :total="$infografis['total']" />
+                            <x-grafik-batang judul="Rumpun jurusan" :data="$infografis['rumpun']" :total="$infografis['total']" />
+                        </div>
+                    </div>
+                    <p class="mt-3 text-xs text-abu">Dihitung dari {{ $infografis['total'] }} penerimaan; satu siswa bisa diterima di lebih dari satu kampus.</p>
+                @endif
+
+                <div @class(['mt-10 grid gap-8', 'lg:grid-cols-[0.8fr_1.2fr]' => $kampusTujuan !== [] && $infografis['total'] === 0])>
+                    @if ($kampusTujuan !== [] && $infografis['total'] === 0)
                         <div>
                             <h3 class="text-lg">Kampus tujuan alumni</h3>
                             <ul class="mt-4 flex flex-wrap gap-2">

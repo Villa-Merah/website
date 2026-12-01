@@ -12,6 +12,7 @@ use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Models\Testimoni;
 use App\Models\Video;
+use App\Support\InfografisKelulusan;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,6 +31,7 @@ class HalamanController extends Controller
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
             'alumni' => Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'jumlahPenerimaan' => Alumni::query()->aktif()->count(),
+            'infografis' => InfografisKelulusan::dari(Alumni::query()->aktif()->get(['kampus', 'kelompok'])),
             'faq' => Faq::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'testimoni' => Testimoni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'video' => Video::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
