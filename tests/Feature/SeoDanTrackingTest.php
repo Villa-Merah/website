@@ -173,24 +173,32 @@ class SeoDanTrackingTest extends TestCase
             ->call('simpan')
             ->assertHasFormErrors(['integrasi.ga4_id']);
 
+        // Isian password yang terisi otomatis browser (bukan token Meta) ditolak.
+        Livewire::test(IntegrasiSeo::class)
+            ->fillForm(['integrasi.meta_capi_token' => 'Rahasia123'])
+            ->call('simpan')
+            ->assertHasFormErrors(['integrasi.meta_capi_token']);
+
+        $token = 'EAA'.str_repeat('Bx7Kq2', 20);
+
         Livewire::test(IntegrasiSeo::class)
             ->fillForm([
                 'integrasi.ga4_id' => 'G-AB12CD34EF',
                 'integrasi.google_verifikasi' => '<meta name="google-site-verification" content="abcDEF123" />',
                 'integrasi.meta_pixel_id' => '123456789012345',
-                'integrasi.meta_capi_token' => 'TOKEN-BARU',
+                'integrasi.meta_capi_token' => $token,
                 'seo.deskripsi' => 'Deskripsi situs baru.',
             ])
             ->call('simpan')
             ->assertHasNoFormErrors();
 
         $this->assertSame('abcDEF123', Integrasi::get('google_verifikasi'));
-        $this->assertSame('TOKEN-BARU', Integrasi::get('meta_capi_token'));
-        $this->assertNotSame('TOKEN-BARU', Pengaturan::ambil('integrasi.meta_capi_token'));
+        $this->assertSame($token, Integrasi::get('meta_capi_token'));
+        $this->assertNotSame($token, Pengaturan::ambil('integrasi.meta_capi_token'));
 
         // Menyimpan ulang tanpa mengisi token tidak menghapus token lama.
         Livewire::test(IntegrasiSeo::class)->fillForm(['integrasi.ga4_id' => 'G-ZZ99ZZ99ZZ'])->call('simpan')->assertHasNoFormErrors();
-        $this->assertSame('TOKEN-BARU', Integrasi::get('meta_capi_token'));
+        $this->assertSame($token, Integrasi::get('meta_capi_token'));
 
         $this->get('/')->assertSee('<meta name="description" content="Deskripsi situs baru.">', false);
     }

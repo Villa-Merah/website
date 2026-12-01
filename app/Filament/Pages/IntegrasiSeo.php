@@ -76,7 +76,7 @@ class IntegrasiSeo extends Page
                             ->helperText('Tampil di tab browser & Google untuk halaman yang tidak punya judul sendiri. Maks. 60–70 karakter.'),
                         Textarea::make('seo.deskripsi')->label('Meta deskripsi bawaan')->rows(3)->maxLength(170)
                             ->helperText('120–160 karakter. Dipakai juga di llms.txt untuk mesin AI.'),
-                        TextInput::make('seo.kata_kunci')->label('Meta keywords')->placeholder('bimbel gambar, les gambar FSRD, persiapan tes gambar arsitektur')
+                        TextInput::make('seo.kata_kunci')->label('Meta keywords')->autocomplete('off')->placeholder('bimbel gambar, les gambar FSRD, persiapan tes gambar arsitektur')
                             ->helperText('Google tidak lagi memakai meta keywords untuk ranking, tapi beberapa mesin lain masih membacanya.'),
                         FileUpload::make('seo.gambar_og')->label('Gambar share bawaan (Open Graph)')->image()->disk('public')->directory('situs/og')->visibility('public')
                             ->maxSize(5 * 1024)
@@ -113,6 +113,10 @@ class IntegrasiSeo extends Page
                             ->columns(2)
                             ->components([
                                 TextInput::make('integrasi.meta_capi_token')->label('Access token CAPI')->password()->revealable()
+                                    // "new-password" mencegah browser mengisi otomatis dengan password login yang tersimpan.
+                                    ->autocomplete('new-password')
+                                    ->regex('/^\s*EAA[A-Za-z0-9]{50,}\s*$/')
+                                    ->validationMessages(['regex' => 'Token Meta selalu diawali "EAA" dan panjangnya ratusan karakter. Salin ulang dari Events Manager.'])
                                     ->placeholder($tokenTersimpan ? '•••••• tersimpan (kosongkan untuk tidak mengubah)' : 'Events Manager → Pengaturan → Buat token akses')
                                     ->columnSpanFull(),
                                 TextInput::make('integrasi.meta_test_event_code')->label('Test event code (opsional)')->placeholder('TEST12345')

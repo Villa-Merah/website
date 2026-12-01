@@ -10,11 +10,11 @@
     @endphp
     <section class="relative isolate -mt-24 overflow-hidden" data-hero>
         <div class="absolute inset-0 -z-10" aria-hidden="true">
-            <img src="{{ asset('videos/hero-poster.webp') }}" alt="" width="1600" height="900" fetchpriority="high" class="size-full object-cover">
+            <img src="{{ asset('videos/hero-2-poster.webp') }}" alt="" width="1600" height="900" fetchpriority="high" class="size-full object-cover">
             {{-- Diputar oleh JS, kecuali mode hemat data atau "kurangi gerakan" aktif. --}}
-            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" muted loop playsinline preload="none" poster="{{ asset('videos/hero-poster.webp') }}" data-hero-video>
-                <source src="{{ asset('videos/hero-720.mp4') }}" type="video/mp4" media="(max-width: 767px)">
-                <source src="{{ asset('videos/hero-1080.mp4') }}" type="video/mp4">
+            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" muted loop playsinline preload="none" poster="{{ asset('videos/hero-2-poster.webp') }}" data-hero-video>
+                <source src="{{ asset('videos/hero-2-720.mp4') }}" type="video/mp4" media="(max-width: 767px)">
+                <source src="{{ asset('videos/hero-2-1080.mp4') }}" type="video/mp4">
             </video>
             {{-- Gelap di sisi teks (kiri bawah), video lebih terlihat di kanan atas. --}}
             <div class="absolute inset-0 bg-linear-to-tr from-navy-gelap via-navy-gelap/75 to-navy-terang/10 max-md:via-navy-gelap/80 max-md:to-navy-gelap/45"></div>
