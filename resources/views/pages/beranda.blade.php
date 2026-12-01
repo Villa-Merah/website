@@ -22,7 +22,7 @@
             <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-navy-gelap to-transparent"></div>
         </div>
 
-        <div class="mx-auto flex min-h-[min(88svh,56rem)] max-w-6xl flex-col justify-end gap-10 px-4 pt-40 pb-24 lg:flex-row lg:items-end lg:justify-between">
+        <div class="mx-auto flex min-h-[min(88svh,56rem)] max-w-6xl flex-col justify-start gap-10 px-4 pt-36 pb-32 md:pt-52 lg:flex-row lg:items-start lg:justify-between">
             <div class="max-w-2xl">
                 <span class="label">{{ $hero['label'] ?? '' }}</span>
                 <h1 class="mt-5 text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">
