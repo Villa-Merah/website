@@ -73,8 +73,8 @@ class PengaturanSitus extends Page
                             TagsInput::make('hero.poin')->label('Poin singkat di bawah tombol')->columnSpanFull(),
                         ]),
                         Section::make('Kartu kecil di kanan hero')->columns(2)->components([
-                            TextInput::make('hero.kartu_label')->label('Label kuning')->required(),
-                            TextInput::make('hero.kartu_isi')->label('Isi')->required(),
+                            TextInput::make('hero.kartu_label')->label('Label kuning')->helperText('Kosongkan untuk menyembunyikan kartu.'),
+                            TextInput::make('hero.kartu_isi')->label('Isi'),
                         ]),
                     ]),
                     Tab::make('Kamu yang mana?')->components([

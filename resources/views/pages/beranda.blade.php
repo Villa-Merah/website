@@ -246,9 +246,33 @@
                     @endforeach
                 </div>
 
-                @if ($fotoKegiatan)
-                    <div class="mt-5 aspect-21/9 max-md:aspect-video">
-                        <x-foto :path="$fotoKegiatan->gambar" :alt="$fotoKegiatan->alt" sizes="(min-width: 1152px) 1152px, 100vw" />
+                {{-- Slider foto kegiatan (Galeri kategori "Kegiatan" yang tampil di beranda). Diatur resources/js/app.js. --}}
+                @if ($galeriKegiatan->isNotEmpty())
+                    <div class="relative mt-5" data-slider aria-roledescription="carousel" aria-label="Foto kegiatan Villa Merah">
+                        <div class="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-slider-track tabindex="0">
+                            @foreach ($galeriKegiatan as $foto)
+                                <figure class="relative aspect-21/9 w-full shrink-0 snap-start max-md:aspect-video" data-slide aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}">
+                                    <x-foto :path="$foto->gambar" :alt="$foto->alt" sizes="(min-width: 1152px) 1152px, 100vw" :eager="false" class="rounded-none border-0" />
+                                    @if (filled($foto->judul))
+                                        <figcaption class="absolute bottom-4 left-4 rounded-lg bg-kuning px-3 py-1.5 text-sm font-bold text-navy-gelap shadow-lg">{{ $foto->judul }}</figcaption>
+                                    @endif
+                                </figure>
+                            @endforeach
+                        </div>
+
+                        @if ($galeriKegiatan->count() > 1)
+                            <button type="button" class="absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-navy-gelap/70 text-white backdrop-blur transition hover:bg-kuning hover:text-navy-gelap" data-slider-sebelumnya aria-label="Foto sebelumnya">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                            </button>
+                            <button type="button" class="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-navy-gelap/70 text-white backdrop-blur transition hover:bg-kuning hover:text-navy-gelap" data-slider-berikutnya aria-label="Foto berikutnya">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                            </button>
+                            <div class="mt-4 flex justify-center gap-2">
+                                @foreach ($galeriKegiatan as $foto)
+                                    <button type="button" class="h-2.5 w-2.5 rounded-full bg-navy-gelap/20 transition-all aria-[current=true]:w-7 aria-[current=true]:bg-kuning" data-slider-titik aria-label="Foto {{ $loop->iteration }}" @if ($loop->first) aria-current="true" @endif></button>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>

@@ -5,7 +5,9 @@
         @if ($artikel->sampul)
             <x-foto :path="$artikel->sampul" alt="" sizes="(min-width: 768px) 33vw, 100vw" class="rounded-none border-0 transition duration-500 group-hover:scale-105" />
         @else
-            <div class="grid h-full place-items-center text-4xl font-extrabold text-garis" aria-hidden="true">VM</div>
+            <div class="grid h-full place-items-center" aria-hidden="true">
+                <img src="{{ asset('images/logo-villa-merah-96.webp') }}" alt="" width="64" height="64" loading="lazy" class="size-16 opacity-40">
+            </div>
         @endif
     </div>
     <div class="flex grow flex-col p-5">

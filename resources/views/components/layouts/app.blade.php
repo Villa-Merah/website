@@ -34,6 +34,7 @@
         '@type' => 'EducationalOrganization',
         'name' => 'Bimbel Gambar Villa Merah',
         'url' => url('/'),
+        'logo' => asset('images/logo-villa-merah-512.png'),
         'description' => $description,
         'sameAs' => $sosialSitus->pluck('url')->all(),
         'location' => collect($cabang)->map(fn ($item) => [
@@ -77,7 +78,9 @@
 
         @include('partials.verifikasi')
 
-        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+        <link rel="icon" type="image/png" href="{{ asset('icon-192.png') }}" sizes="192x192">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -96,8 +99,7 @@
         <header @class(["sticky top-0 z-40 border-b border-garis/70 bg-navy-gelap/85 backdrop-blur transition-colors duration-300", "header-transparan" => request()->routeIs("beranda")]) data-header>
             <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Navigasi utama">
                 <a href="{{ route('beranda') }}" class="flex items-center gap-3" aria-label="Bimbel Gambar Villa Merah, ke beranda">
-                    {{-- [TODO] Ganti dengan logo asli (SVG) --}}
-                    <span class="grid size-10 place-items-center rounded-xl bg-kuning text-sm font-extrabold text-navy-gelap">VM</span>
+                    <img src="{{ asset('images/logo-villa-merah-96.webp') }}" srcset="{{ asset('images/logo-villa-merah-96.webp') }} 1x, {{ asset('images/logo-villa-merah-192.webp') }} 2x" alt="" width="44" height="44" class="size-11 shrink-0">
                     <span class="leading-tight">
                         <span class="block text-sm font-extrabold tracking-wide text-putih">VILLA MERAH</span>
                         <span class="block text-xs text-abu">Bimbel Gambar</span>
@@ -160,7 +162,10 @@
         <footer class="mt-24 border-t border-garis bg-navy-gelap [main:has(>.cta-penutup:last-child)+&]:mt-0 [main:has(>.cta-penutup:last-child)+&]:border-t-0">
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
                 <div>
-                    <p class="text-lg font-extrabold text-putih">Bimbel Gambar <span class="sorot">Villa Merah</span></p>
+                    <p class="flex items-center gap-3 text-lg font-extrabold text-putih">
+                        <img src="{{ asset('images/logo-villa-merah-96.webp') }}" alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0">
+                        <span>Bimbel Gambar <span class="sorot">Villa Merah</span></span>
+                    </p>
                     <p class="mt-3 text-sm">Persiapan masuk PTN jurusan Seni Rupa, Desain, dan Arsitektur.</p>
                     <p class="mt-3 text-sm">Layanan: {{ $jamLayanan }}</p>
                     <ul class="mt-4 flex flex-wrap gap-3 text-sm">

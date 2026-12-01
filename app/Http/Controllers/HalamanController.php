@@ -31,7 +31,7 @@ class HalamanController extends Controller
             'faq' => Faq::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'testimoni' => Testimoni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'video' => Video::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
-            'fotoKegiatan' => $galeriBeranda->get('kegiatan', collect())->first(),
+            'galeriKegiatan' => $galeriBeranda->get('kegiatan', collect())->take(8)->values(),
             'karya' => $galeriBeranda->get('karya', collect())->take(4),
             'artCamp' => $galeriBeranda->get('art_camp', collect())->take(3),
             'artikel' => Artikel::query()->terbit()->latest('terbit_pada')->take(3)->get(),

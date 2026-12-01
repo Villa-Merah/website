@@ -272,3 +272,61 @@ if (header && document.querySelector('[data-hero]')) {
     window.addEventListener('scroll', perbaruiHeader, { passive: true });
     menuButton?.addEventListener('click', perbaruiHeader);
 }
+
+// Slider foto (mis. foto kegiatan di beranda): tombol, titik, geser jari, dan putar otomatis.
+document.querySelectorAll('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector('[data-slider-track]');
+    const slides = [...slider.querySelectorAll('[data-slide]')];
+    const titik = [...slider.querySelectorAll('[data-slider-titik]')];
+
+    if (slides.length < 2) {
+        return;
+    }
+
+    const aktifSekarang = () => Math.round(track.scrollLeft / track.clientWidth);
+
+    const keSlide = (indeks) => {
+        const tujuan = (indeks + slides.length) % slides.length;
+        track.scrollTo({ left: slides[tujuan].offsetLeft, behavior: 'smooth' });
+    };
+
+    let tungguScroll;
+    track.addEventListener('scroll', () => {
+        clearTimeout(tungguScroll);
+        tungguScroll = setTimeout(() => {
+            const aktif = aktifSekarang();
+            titik.forEach((tombol, i) => tombol.setAttribute('aria-current', String(i === aktif)));
+        }, 80);
+    }, { passive: true });
+
+    slider.querySelector('[data-slider-sebelumnya]')?.addEventListener('click', () => keSlide(aktifSekarang() - 1));
+    slider.querySelector('[data-slider-berikutnya]')?.addEventListener('click', () => keSlide(aktifSekarang() + 1));
+    titik.forEach((tombol, i) => tombol.addEventListener('click', () => keSlide(i)));
+
+    track.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            keSlide(aktifSekarang() + 1);
+        } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            keSlide(aktifSekarang() - 1);
+        }
+    });
+
+    // Putar otomatis tiap 5 detik; berhenti saat disentuh/di-hover/difokus atau saat tidak terlihat.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    let dijeda = false;
+    let terlihat = false;
+    ['mouseenter', 'focusin', 'touchstart'].forEach((nama) => slider.addEventListener(nama, () => { dijeda = true; }, { passive: true }));
+    ['mouseleave', 'focusout'].forEach((nama) => slider.addEventListener(nama, () => { dijeda = false; }));
+    new IntersectionObserver(([entri]) => { terlihat = entri.isIntersecting; }, { threshold: 0.4 }).observe(slider);
+
+    setInterval(() => {
+        if (!dijeda && terlihat && !document.hidden) {
+            keSlide(aktifSekarang() + 1);
+        }
+    }, 5000);
+});

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Artikel;
+use App\Models\Galeri;
 use App\Models\Pengaturan;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,6 +73,18 @@ class ExampleTest extends TestCase
             ->assertSee('header-transparan', false);
 
         $this->get('/program')->assertDontSee('header-transparan', false);
+    }
+
+    public function test_foto_kegiatan_beranda_tampil_sebagai_slider(): void
+    {
+        Galeri::query()->where('kategori', 'kegiatan')->update(['tampil_beranda' => true, 'aktif' => true]);
+        $jumlah = Galeri::query()->where('kategori', 'kegiatan')->count();
+
+        $html = $this->get('/')->assertOk()->assertSee('data-slider', false)->getContent();
+
+        $this->assertGreaterThan(1, $jumlah);
+        $this->assertSame(min($jumlah, 8), substr_count($html, 'data-slide '));
+        $this->assertSame(min($jumlah, 8), substr_count($html, 'data-slider-titik'));
     }
 
     public function test_teks_hero_bisa_diubah_lewat_pengaturan(): void
