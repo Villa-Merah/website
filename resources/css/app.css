@@ -93,6 +93,13 @@
         & code { @apply rounded bg-navy-kartu px-1.5 py-0.5 text-base text-putih; }
     }
 
+    /* Jawaban FAQ (poin dari baris "- ") */
+    .isi-faq {
+        & > * + * { @apply mt-3; }
+        & ul { @apply list-disc space-y-1 pl-5; }
+        & li::marker { @apply text-kuning; }
+    }
+
     .input {
         @apply block min-h-12 w-full rounded-xl border border-garis bg-navy-gelap px-4 py-3 text-putih placeholder:text-abu/60 focus:border-kuning focus:outline-none;
     }

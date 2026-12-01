@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -42,8 +43,13 @@ class FaqResource extends Resource
             ->columns(2)
             ->components([
                 TextInput::make('tanya')->label('Pertanyaan')->required()->maxLength(255)->columnSpanFull(),
-                Textarea::make('jawab')->label('Jawaban')->required()->rows(4)->columnSpanFull(),
+                Textarea::make('jawab')->label('Jawaban')->required()->rows(6)->columnSpanFull()
+                    ->helperText('Baris yang diawali "- " tampil sebagai poin. Pisahkan paragraf dengan baris kosong.'),
+                TextInput::make('kategori')->maxLength(60)
+                    ->datalist(['Seputar Villa Merah', 'Jalur Masuk PTN', 'Portofolio Seni & Desain'])
+                    ->helperText('Pengelompokan di halaman FAQ.'),
                 Toggle::make('aktif')->default(true),
+                Toggle::make('tampil_beranda')->label('Tampil di beranda'),
             ]);
     }
 
@@ -55,7 +61,12 @@ class FaqResource extends Resource
             ->paginated(false)
             ->columns([
                 TextColumn::make('tanya')->label('Pertanyaan')->searchable()->wrap(),
+                TextColumn::make('kategori')->badge()->sortable(),
                 ToggleColumn::make('aktif'),
+                ToggleColumn::make('tampil_beranda')->label('Beranda'),
+            ])
+            ->filters([
+                SelectFilter::make('kategori')->options(fn (): array => Faq::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori', 'kategori')->all()),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -32,7 +32,8 @@ class KontenSeeder extends Seeder
 
         $this->isiJikaKosong(Program::class, collect($konten['program']));
         $this->isiJikaKosong(JalurMasuk::class, collect($konten['jalur']));
-        $this->isiJikaKosong(Faq::class, collect($konten['faq']));
+        $this->isiJikaKosong(Faq::class, collect($konten['faq'])
+            ->map(fn (array $item) => [...$item, 'kategori' => 'Seputar Villa Merah', 'tampil_beranda' => true]));
 
         $this->isiJikaKosong(Testimoni::class, collect($konten['testimoni'])
             ->map(fn (array $item, int $urutan) => [...$item, 'tampil_beranda' => $urutan < 3]));

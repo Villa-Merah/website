@@ -18,6 +18,10 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'lms' => [
+        'url' => env('LMS_URL', 'https://lmsvillamerah.sivmi.id'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

@@ -18,12 +18,14 @@
     $menu = [
         'beranda' => 'Beranda',
         'program' => 'Program',
-        'jalur-masuk' => 'Jalur Masuk',
         'galeri' => 'Galeri',
         'testimoni' => 'Testimoni',
         'artikel.index' => 'Artikel',
+        'faq' => 'FAQ',
         'kontak' => 'Kontak',
     ];
+    $urlLms = config('services.lms.url');
+    $ikonLuar = '<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
     $cabang = $cabangSitus;
 
@@ -114,6 +116,11 @@
                                @if (request()->routeIs($routeName, str($routeName)->before('.index').'.*')) aria-current="page" @endif>{{ $label }}</a>
                         </li>
                     @endforeach
+                    @if ($urlLms)
+                        <li>
+                            <a href="{{ $urlLms }}" class="inline-flex items-center gap-1.5 rounded-lg border border-garis px-3 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning" target="_blank" rel="noopener">Akses LMS {!! $ikonLuar !!}</a>
+                        </li>
+                    @endif
                 </ul>
 
                 <div class="flex items-center gap-2">
@@ -133,6 +140,9 @@
                                @class(['block rounded-lg px-3 py-3 font-semibold', 'text-kuning' => request()->routeIs($routeName, str($routeName)->before('.index').'.*'), 'text-putih' => ! request()->routeIs($routeName, str($routeName)->before('.index').'.*')])>{{ $label }}</a>
                         </li>
                     @endforeach
+                    @if ($urlLms)
+                        <li><a href="{{ $urlLms }}" class="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-putih" target="_blank" rel="noopener">Akses LMS {!! $ikonLuar !!}</a></li>
+                    @endif
                     <li class="pt-2"><a href="{{ route('kontak') }}#daftar" class="btn-cta w-full">Daftar Trial Class</a></li>
                 </ul>
             </div>

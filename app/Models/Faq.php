@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('faq')]
-#[Fillable(['tanya', 'jawab', 'aktif', 'urutan'])]
+#[Fillable(['tanya', 'jawab', 'kategori', 'aktif', 'tampil_beranda', 'urutan'])]
 class Faq extends Model
 {
     use Berurutan;
@@ -18,6 +18,6 @@ class Faq extends Model
      */
     protected function casts(): array
     {
-        return ['aktif' => 'boolean'];
+        return ['aktif' => 'boolean', 'tampil_beranda' => 'boolean'];
     }
 }
