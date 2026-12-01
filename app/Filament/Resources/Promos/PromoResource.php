@@ -19,6 +19,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -95,9 +96,10 @@ class PromoResource extends Resource
                             ->disabled(fn (Get $get): bool => blank($get('selesai_pada'))),
                     ]),
                     Section::make('Hasil')->visibleOn('edit')->components([
-                        TextInput::make('jumlah_tampil')->label('Tampil')->disabled()->dehydrated(false),
-                        TextInput::make('jumlah_klik')->label('Klik tombol')->disabled()->dehydrated(false),
-                        TextInput::make('jumlah_tutup')->label('Ditutup')->disabled()->dehydrated(false),
+                        // Hanya tampilan (bukan isian), supaya tidak ikut divalidasi saat promo disimpan.
+                        TextEntry::make('jumlah_tampil')->label('Tampil')->numeric(),
+                        TextEntry::make('jumlah_klik')->label('Klik tombol')->numeric(),
+                        TextEntry::make('jumlah_tutup')->label('Ditutup')->numeric(),
                     ]),
                 ]),
             ]);

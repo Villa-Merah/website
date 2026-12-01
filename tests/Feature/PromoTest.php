@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Promos\Pages\CreatePromo;
+use App\Filament\Resources\Promos\Pages\EditPromo;
 use App\Models\Promo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -120,6 +121,23 @@ class PromoTest extends TestCase
             ->assertSee('Diskon Art Camp')
             ->assertSee('Mode pratinjau admin')
             ->assertSee('data-frekuensi="selalu"', false);
+    }
+
+    public function test_promo_yang_sudah_punya_statistik_tetap_bisa_disimpan(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $promo = Promo::query()->create(['nama_internal' => 'Promo Lama', 'judul' => 'Diskon Lama', 'tombol_teks' => 'Info', 'tujuan' => 'whatsapp', 'pemicu' => 'langsung', 'frekuensi' => 'sesi']);
+        $promo->forceFill(['jumlah_tampil' => 5, 'jumlah_klik' => 0, 'jumlah_tutup' => 5])->save();
+
+        Livewire::test(EditPromo::class, ['record' => $promo->getRouteKey()])
+            ->assertSee('Klik tombol')
+            ->fillForm(['judul' => 'Diskon Spesial 5 JT'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $promo->refresh();
+        $this->assertSame('Diskon Spesial 5 JT', $promo->judul);
+        $this->assertSame(5, $promo->jumlah_tampil);
     }
 
     public function test_tamu_tidak_bisa_memakai_mode_pratinjau(): void
