@@ -1,7 +1,6 @@
 <x-layouts.app>
     {{-- Hero: video latar di bawah header transparan (lihat layout & resources/js/app.js). --}}
     @php
-        $buktiHero = collect($kelulusan['statistik'] ?? [])->first(fn (array $statistik): bool => filled($statistik['nilai'] ?? null));
         $ikonPoin = fn (string $poin): string => match (true) {
             str($poin)->lower()->contains(['cabang', 'online', 'kota']) => 'lokasi',
             str($poin)->lower()->contains(['siswa', 'kelas kecil', 'pengajar']) => 'orang',
@@ -74,13 +73,6 @@
             </div>
 
             <div class="grid w-full max-w-72 gap-3">
-                {{-- Bukti: angka kelulusan pertama yang sudah diisi di admin. --}}
-                @if ($buktiHero)
-                    <div class="rounded-2xl bg-kuning p-5 text-navy-gelap shadow-2xl shadow-navy-gelap/40">
-                        <p class="text-4xl font-extrabold">{{ $buktiHero['nilai'] }}</p>
-                        <p class="mt-1 text-sm font-semibold">{{ $buktiHero['label'] }}</p>
-                    </div>
-                @endif
                 @if (filled($hero['kartu_label'] ?? null))
                     <div class="kartu bg-navy-kartu/80 p-4 shadow-2xl shadow-navy-gelap backdrop-blur">
                         <p class="text-xs font-bold tracking-widest text-kuning uppercase">{{ $hero['kartu_label'] }}</p>
