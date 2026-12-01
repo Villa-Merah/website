@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Artikel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,21 @@ class ArtikelController extends Controller
             'artikel' => $artikel,
             'lainnya' => Artikel::query()->terbit()->whereKeyNot($artikel->getKey())->latest('terbit_pada')->take(3)->get(),
         ]);
+    }
+
+    /**
+     * Alamat artikel di web lama (WordPress) berbentuk "/{slug}/".
+     * Alihkan permanen ke "/artikel/{slug}" supaya peringkat Google dan tautan lama tetap jalan.
+     */
+    public function alihkanAlamatLama(Request $request): RedirectResponse
+    {
+        $slug = trim($request->path(), '/');
+
+        $artikel = str_contains($slug, '/') ? null : Artikel::query()->terbit()->where('slug', $slug)->first();
+
+        abort_if($artikel === null, 404);
+
+        return redirect()->route('artikel.show', $artikel, 301);
     }
 
     /**

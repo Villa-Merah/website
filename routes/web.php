@@ -44,3 +44,6 @@ Route::post('/daftar', [PendaftaranController::class, 'store'])
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');
+
+// Alamat artikel web lama (/{slug}/) → /artikel/{slug}; selain itu 404.
+Route::fallback([ArtikelController::class, 'alihkanAlamatLama']);
