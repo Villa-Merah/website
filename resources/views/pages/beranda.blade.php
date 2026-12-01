@@ -183,7 +183,7 @@
                         Alumni Villa Merah <span class="sorot">diterima</span> di kampus impiannya.
                         <x-slot:description>Rekap kelulusan seleksi {{ $kelulusan['periode'] ?? '' }}.</x-slot:description>
                     </x-section-heading>
-                    <a href="{{ route('testimoni') }}" class="btn-ghost">Cerita alumni</a>
+                    <a href="{{ route('kelulusan') }}" class="btn-ghost">Data lengkap</a>
                 </div>
 
                 {{-- Angka yang belum diisi di admin tidak ditampilkan. --}}
@@ -219,7 +219,7 @@
                             <caption class="sr-only">Daftar alumni yang diterima</caption>
                             <thead class="bg-kuning text-navy-gelap">
                                 <tr>
-                                    @foreach (['Nama', 'Kampus', 'Jurusan', 'Jalur', 'Tahun'] as $kolom)
+                                    @foreach (['Nama', 'Sekolah', 'Kampus', 'Jurusan'] as $kolom)
                                         <th scope="col" class="px-4 py-3 font-extrabold">{{ $kolom }}</th>
                                     @endforeach
                                 </tr>
@@ -228,16 +228,19 @@
                                 @foreach ($alumni as $orang)
                                     <tr>
                                         <th scope="row" class="px-4 py-3 font-bold text-putih">{{ $orang->nama }}</th>
-                                        <td class="px-4 py-3">{{ $orang->kampus }}</td>
+                                        <td class="px-4 py-3">{{ $orang->sekolah ?: '–' }}</td>
+                                        <td class="px-4 py-3 font-semibold text-putih">{{ $orang->kampus }}</td>
                                         <td class="px-4 py-3">{{ $orang->jurusan }}</td>
-                                        <td class="px-4 py-3">{{ $orang->jalur }}</td>
-                                        <td class="px-4 py-3">{{ $orang->tahun }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 </div>
+
+                @if ($jumlahPenerimaan > $alumni->count())
+                    <a href="{{ route('kelulusan') }}" class="btn-cta mt-6">Lihat semua {{ $jumlahPenerimaan }} penerimaan &rarr;</a>
+                @endif
             </div>
         </div>
     </section>

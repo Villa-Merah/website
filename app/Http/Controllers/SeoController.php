@@ -14,7 +14,7 @@ class SeoController extends Controller
     {
         return response()
             ->view('sitemap', [
-                'halaman' => ['beranda', 'program', 'jalur-masuk', 'galeri', 'testimoni', 'kontak', 'faq', 'artikel.index', 'privasi'],
+                'halaman' => ['beranda', 'program', 'jalur-masuk', 'galeri', 'testimoni', 'kontak', 'faq', 'kelulusan', 'artikel.index', 'privasi'],
                 'artikel' => Artikel::query()->terbit()->where('noindex', false)->latest('terbit_pada')->get(['slug', 'updated_at']),
             ])
             ->header('Content-Type', 'application/xml');
@@ -51,6 +51,7 @@ class SeoController extends Controller
             '- [Galeri karya siswa]('.route('galeri').')',
             '- [Testimoni alumni]('.route('testimoni').')',
             '- [FAQ jalur masuk PTN & portofolio]('.route('faq').')',
+            '- [Data kelulusan alumni]('.route('kelulusan').'): daftar alumni yang diterima PTN, IUP, kampus swasta, dan luar negeri',
             '- [Kontak & trial class]('.route('kontak').'): trial class setiap Sabtu dan Minggu',
             '',
             '## Cabang',

@@ -1,0 +1,56 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Alumni;
+use Database\Seeders\AlumniKelulusan2026Seeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KelulusanTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(AlumniKelulusan2026Seeder::class);
+    }
+
+    public function test_seeder_memuat_262_penerimaan_dan_aman_dijalankan_ulang(): void
+    {
+        $jumlah = Alumni::query()->where('tahun', '2026')->count();
+        $this->seed(AlumniKelulusan2026Seeder::class);
+
+        $this->assertSame(262, $jumlah);
+        $this->assertSame(262, Alumni::query()->where('tahun', '2026')->count());
+        $this->assertSame(192, Alumni::query()->where('kelompok', 'PTN Seni Rupa & Desain')->count());
+        $this->assertSame(10, Alumni::query()->where('tampil_beranda', true)->count());
+    }
+
+    public function test_halaman_kelulusan_bisa_difilter_dan_dicari(): void
+    {
+        $this->get('/kelulusan')->assertOk()->assertSee('Abieza Kiana W')->assertSee('Elliot Neuville Toha');
+
+        $this->get('/kelulusan?kelompok='.urlencode('Swasta Arsitektur'))
+            ->assertOk()->assertSee('Angeliem Kezha Luceta')->assertDontSee('Abieza Kiana W');
+
+        $this->get('/kelulusan?cari=tongji')->assertOk()->assertSee('Elliot Neuville Toha')->assertDontSee('Angeliem Kezha Luceta');
+
+        $this->get('/kelulusan?cari=zzzz-tidak-ada')->assertOk()->assertSee('Tidak ada data yang cocok');
+    }
+
+    public function test_beranda_hanya_menampilkan_alumni_pilihan_dan_tautan_daftar_lengkap(): void
+    {
+        $jumlah = Alumni::query()->aktif()->count();
+
+        $this->get('/')
+            ->assertSee('Abieza Kiana W')
+            ->assertDontSee('Excel Maria')
+            ->assertSee("Lihat semua {$jumlah} penerimaan", false)
+            ->assertSee(route('kelulusan'), false);
+    }
+}

@@ -12,6 +12,7 @@ use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Models\Testimoni;
 use App\Models\Video;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HalamanController extends Controller
@@ -27,7 +28,8 @@ class HalamanController extends Controller
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
-            'alumni' => Alumni::query()->aktif()->terurut()->get(),
+            'alumni' => Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
+            'jumlahPenerimaan' => Alumni::query()->aktif()->count(),
             'faq' => Faq::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'testimoni' => Testimoni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'video' => Video::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
@@ -35,6 +37,31 @@ class HalamanController extends Controller
             'karya' => $galeriBeranda->get('karya', collect())->take(4),
             'artCamp' => $galeriBeranda->get('art_camp', collect())->take(3),
             'artikel' => Artikel::query()->terbit()->latest('terbit_pada')->take(3)->get(),
+        ]);
+    }
+
+    /**
+     * Daftar lengkap penerimaan alumni, bisa difilter per kelompok dan dicari nama/sekolah/kampus.
+     */
+    public function kelulusan(Request $request): View
+    {
+        $kelompok = in_array($request->query('kelompok'), Alumni::KELOMPOK, true) ? $request->query('kelompok') : null;
+        $cari = trim((string) $request->query('cari'));
+        $semua = Alumni::query()->aktif()->terurut()->get();
+
+        $hasil = $semua
+            ->when($kelompok, fn ($daftar) => $daftar->where('kelompok', $kelompok))
+            ->when($cari !== '', fn ($daftar) => $daftar->filter(fn (Alumni $alumni): bool => str($alumni->nama.' '.$alumni->sekolah.' '.$alumni->kampus.' '.$alumni->jurusan)->lower()->contains(str($cari)->lower())))
+            ->groupBy(fn (Alumni $alumni): string => $alumni->kelompok ?: 'Lainnya')
+            ->sortBy(fn ($daftar, string $nama): int => ($urutan = array_search($nama, Alumni::KELOMPOK, true)) === false ? 99 : $urutan);
+
+        return view('pages.kelulusan', [
+            'kelulusan' => Pengaturan::ambil('kelulusan', []),
+            'hasil' => $hasil,
+            'jumlahPerKelompok' => $semua->countBy(fn (Alumni $alumni): string => $alumni->kelompok ?: 'Lainnya'),
+            'jumlahSemua' => $semua->count(),
+            'kelompok' => $kelompok,
+            'cari' => $cari,
         ]);
     }
 

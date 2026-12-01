@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use UnitEnum;
 
@@ -42,11 +43,14 @@ class AlumniResource extends Resource
             ->columns(2)
             ->components([
                 TextInput::make('nama')->required()->maxLength(255)->helperText('Hanya dengan izin siswa.'),
+                TextInput::make('sekolah')->maxLength(255)->placeholder('SMAN 2 Bandung'),
                 TextInput::make('kampus')->required()->maxLength(255)->placeholder('ITB'),
                 TextInput::make('jurusan')->required()->maxLength(255)->placeholder('FSRD'),
                 Select::make('jalur')->options(['SNBP' => 'SNBP', 'SNBT' => 'SNBT', 'Mandiri' => 'Mandiri']),
                 TextInput::make('tahun')->maxLength(10)->placeholder('2026'),
+                TextInput::make('kelompok')->maxLength(60)->datalist(Alumni::KELOMPOK)->helperText('Pengelompokan di halaman Kelulusan.'),
                 Toggle::make('aktif')->default(true),
+                Toggle::make('tampil_beranda')->label('Tampil di tabel beranda'),
             ]);
     }
 
@@ -55,14 +59,20 @@ class AlumniResource extends Resource
         return $table
             ->reorderable('urutan')
             ->defaultSort('urutan')
-            ->paginated(false)
+            ->paginated([25, 50, 100, 'all'])
+            ->defaultPaginationPageOption(50)
             ->columns([
-                TextColumn::make('nama')->searchable()->weight('bold'),
-                TextColumn::make('kampus'),
+                TextColumn::make('nama')->searchable()->weight('bold')->description(fn (Alumni $record): ?string => $record->sekolah),
+                TextColumn::make('kampus')->searchable(),
                 TextColumn::make('jurusan'),
-                TextColumn::make('jalur')->badge(),
+                TextColumn::make('kelompok')->badge(),
                 TextColumn::make('tahun'),
                 ToggleColumn::make('aktif'),
+                ToggleColumn::make('tampil_beranda')->label('Beranda'),
+            ])
+            ->filters([
+                SelectFilter::make('kelompok')->options(array_combine(Alumni::KELOMPOK, Alumni::KELOMPOK)),
+                SelectFilter::make('tahun')->options(fn (): array => Alumni::query()->whereNotNull('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun', 'tahun')->all()),
             ])
             ->recordActions([
                 EditAction::make(),

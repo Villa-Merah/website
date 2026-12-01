@@ -18,6 +18,7 @@ Route::middleware(CatatKunjungan::class)->group(function () {
         Route::get('/testimoni', 'testimoni')->name('testimoni');
         Route::get('/kontak', 'kontak')->name('kontak');
         Route::get('/faq', 'faq')->name('faq');
+        Route::get('/kelulusan', 'kelulusan')->name('kelulusan');
     });
 
     Route::get('/kebijakan-privasi', [PrivasiController::class, 'kebijakan'])->name('privasi');
