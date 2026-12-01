@@ -330,3 +330,49 @@ document.querySelectorAll('[data-slider]').forEach((slider) => {
         }
     }, 5000);
 });
+
+// Sumber kunjungan pertama di sesi ini (utm_source atau domain perujuk luar), dipakai saat klik WhatsApp.
+try {
+    if (!sessionStorage.getItem('vm_sumber')) {
+        const utm = new URLSearchParams(location.search).get('utm_source');
+        let host = '';
+        try {
+            host = document.referrer ? new URL(document.referrer).hostname : '';
+        } catch {}
+        const luar = host && host !== location.hostname ? host.replace(/^(www\.|m\.|l\.|lm\.)/, '') : '';
+        sessionStorage.setItem('vm_sumber', utm || luar || 'langsung');
+    }
+} catch {}
+
+// Klik tautan WhatsApp (wa.me/<nomor>): catat ke dashboard + event "Contact" Pixel & CAPI (ID sama = tidak dobel).
+const urlKlikWa = document.querySelector('meta[name="url-klik-wa"]')?.content;
+
+document.addEventListener('click', (event) => {
+    const tautan = event.target.closest?.('a[href*="wa.me/"]');
+    const nomor = tautan?.href.match(/wa\.me\/(\d{8,15})/)?.[1];
+
+    if (!tautan || !nomor || !urlKlikWa) {
+        return;
+    }
+
+    const eventId = `wa-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    window.fbq?.('track', 'Contact', {}, { eventID: eventId });
+    window.dataLayer?.push({ event: 'klik_whatsapp', nomor_cabang: nomor });
+
+    let sumber = '';
+    try {
+        sumber = sessionStorage.getItem('vm_sumber') || '';
+    } catch {}
+
+    const data = new FormData();
+    data.append('_token', document.querySelector('meta[name="csrf-token"]')?.content ?? '');
+    data.append('nomor', nomor);
+    data.append('halaman', location.pathname);
+    data.append('sumber', sumber === 'langsung' ? '' : sumber);
+    data.append('event_id', eventId);
+
+    // sendBeacon tetap terkirim walau halaman berpindah ke WhatsApp.
+    if (!navigator.sendBeacon?.(urlKlikWa, data)) {
+        fetch(urlKlikWa, { method: 'POST', body: data, keepalive: true }).catch(() => {});
+    }
+});

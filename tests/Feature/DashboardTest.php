@@ -8,6 +8,7 @@ use App\Filament\Widgets\GrafikPendaftar;
 use App\Filament\Widgets\GrafikPengunjung;
 use App\Filament\Widgets\HalamanTeratas;
 use App\Filament\Widgets\KesehatanKonten;
+use App\Filament\Widgets\KlikWhatsappTeratas;
 use App\Filament\Widgets\PendaftarPerCabang;
 use App\Filament\Widgets\PendaftarTerbaru;
 use App\Filament\Widgets\PerformaPromo;
@@ -64,7 +65,7 @@ class DashboardTest extends TestCase
         return collect([
             RingkasanPengunjung::class, GrafikPengunjung::class, SumberPengunjung::class, GrafikPendaftar::class,
             CorongKonversi::class, PendaftarTerbaru::class, PendaftarPerCabang::class, HalamanTeratas::class,
-            PerformaPromo::class, ArtikelTeratas::class, KesehatanKonten::class,
+            PerformaPromo::class, ArtikelTeratas::class, KesehatanKonten::class, KlikWhatsappTeratas::class,
         ])->mapWithKeys(fn (string $widget) => [class_basename($widget) => [$widget]])->all();
     }
 

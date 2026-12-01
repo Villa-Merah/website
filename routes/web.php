@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\HalamanController;
+use App\Http\Controllers\KlikWhatsappController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PrivasiController;
 use App\Http\Controllers\PromoController;
@@ -34,6 +35,10 @@ Route::post('/artikel/{artikel}/bagikan', [ArtikelController::class, 'bagikan'])
 Route::post('/promo/{promo}/catat', [PromoController::class, 'catat'])
     ->middleware('throttle:30,1')
     ->name('promo.catat');
+
+Route::post('/whatsapp/klik', [KlikWhatsappController::class, 'catat'])
+    ->middleware('throttle:30,1')
+    ->name('whatsapp.klik');
 
 Route::post('/persetujuan-cookie', [PrivasiController::class, 'catat'])
     ->middleware('throttle:10,1')

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
+use App\Models\KlikWhatsapp;
 use App\Models\Pendaftaran;
 use App\Models\PersetujuanCookie;
 use App\Support\PeriodeDashboard;
@@ -34,7 +35,7 @@ class RingkasanPengunjung extends StatsOverviewWidget
 
     protected function getColumns(): int|array
     {
-        return ['md' => 3, 'xl' => 6];
+        return ['md' => 2, 'xl' => 4];
     }
 
     protected function getStats(): array
@@ -54,6 +55,12 @@ class RingkasanPengunjung extends StatsOverviewWidget
         $konversiLalu = $harianLalu->sum('unik') > 0 ? $pendaftarLalu / $harianLalu->sum('unik') * 100 : 0;
         $belumDihubungi = Pendaftaran::query()->where('status', 'baru')->count();
 
+        $klikWa = KlikWhatsapp::query()->whereBetween('tanggal', $periode->rentangWaktu());
+        $jumlahKlikWa = (clone $klikWa)->count();
+        $pengunjungKlikWa = (clone $klikWa)->distinct()->count('pengunjung');
+        $jumlahKlikWaLalu = KlikWhatsapp::query()->whereBetween('tanggal', $lalu->rentangWaktu())->count();
+        $konversiWa = $unik > 0 ? min(100, $pengunjungKlikWa / $unik * 100) : 0;
+
         $persetujuan = PersetujuanCookie::query()->whereBetween('created_at', $periode->rentangWaktu());
         $totalPersetujuan = (clone $persetujuan)->count();
         $setujuPemasaran = $totalPersetujuan > 0 ? (clone $persetujuan)->where('pemasaran', true)->count() / $totalPersetujuan * 100 : null;
@@ -67,8 +74,13 @@ class RingkasanPengunjung extends StatsOverviewWidget
                 ->icon(Heroicon::OutlinedEye),
             $this->bandingkan(Stat::make('Pendaftar trial class', $this->angka($pendaftar)), $pendaftar, $pendaftarLalu)
                 ->icon(Heroicon::OutlinedUserPlus),
-            $this->bandingkan(Stat::make('Konversi', number_format($konversi, 1, ',', '.').'%'), $konversi, $konversiLalu)
+            $this->bandingkan(Stat::make('Konversi form', number_format($konversi, 1, ',', '.').'%'), $konversi, $konversiLalu)
                 ->icon(Heroicon::OutlinedArrowTrendingUp),
+            $this->bandingkan(Stat::make('Klik WhatsApp', $this->angka($jumlahKlikWa)), $jumlahKlikWa, $jumlahKlikWaLalu)
+                ->icon(Heroicon::OutlinedChatBubbleOvalLeft),
+            Stat::make('Konversi WA', number_format($konversiWa, 1, ',', '.').'%')
+                ->description($this->angka($pengunjungKlikWa).' dari '.$this->angka($unik).' pengunjung klik WA')
+                ->icon(Heroicon::OutlinedChatBubbleLeftRight),
             Stat::make('Belum dihubungi', $this->angka($belumDihubungi))
                 ->description($belumDihubungi > 0 ? 'Klik untuk menindaklanjuti' : 'Semua sudah ditindaklanjuti')
                 ->descriptionIcon($belumDihubungi > 0 ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckCircle)

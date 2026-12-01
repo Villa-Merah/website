@@ -53,6 +53,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#0A1A4B">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="url-klik-wa" content="{{ route('whatsapp.klik') }}">
 
         <title>{{ $judulHalaman }}</title>
         <meta name="description" content="{{ $description }}">
