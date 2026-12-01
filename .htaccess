@@ -2,6 +2,13 @@
 # diteruskan ke folder public. File di luar public (mis. .env) tidak bisa diakses.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Hapus garis miring di akhir URL di sini (bukan di public/.htaccess),
+    # supaya alamat hasil redirect tidak berisi "/public".
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
