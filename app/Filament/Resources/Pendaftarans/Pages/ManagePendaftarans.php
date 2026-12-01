@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Pendaftarans\Pages;
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
 use App\Models\Pendaftaran;
 use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Support\Icons\Heroicon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,6 +17,8 @@ class ManagePendaftarans extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            CreateAction::make()->label('Tambah lead manual')->icon(Heroicon::OutlinedPlus)
+                ->modalHeading('Tambah lead dari WhatsApp / Instagram / cabang'),
             Action::make('ekspor')
                 ->label('Unduh CSV')
                 ->icon(Heroicon::OutlinedArrowDownTray)

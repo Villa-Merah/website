@@ -51,8 +51,11 @@ class RingkasanPengunjung extends StatsOverviewWidget
         $tayangan = $harian->sum('tayangan');
         $pendaftar = Pendaftaran::query()->whereBetween('created_at', $periode->rentangWaktu())->count();
         $pendaftarLalu = Pendaftaran::query()->whereBetween('created_at', $lalu->rentangWaktu())->count();
-        $konversi = $unik > 0 ? $pendaftar / $unik * 100 : 0;
-        $konversiLalu = $harianLalu->sum('unik') > 0 ? $pendaftarLalu / $harianLalu->sum('unik') * 100 : 0;
+        // Konversi form: hanya lead dari form website (lead WA/IG/cabang tidak berasal dari kunjungan yang tercatat).
+        $pendaftarForm = Pendaftaran::query()->where('sumber', 'form')->whereBetween('created_at', $periode->rentangWaktu())->count();
+        $pendaftarFormLalu = Pendaftaran::query()->where('sumber', 'form')->whereBetween('created_at', $lalu->rentangWaktu())->count();
+        $konversi = $unik > 0 ? $pendaftarForm / $unik * 100 : 0;
+        $konversiLalu = $harianLalu->sum('unik') > 0 ? $pendaftarFormLalu / $harianLalu->sum('unik') * 100 : 0;
         $belumDihubungi = Pendaftaran::query()->where('status', 'baru')->count();
 
         $klikWa = KlikWhatsapp::query()->whereBetween('tanggal', $periode->rentangWaktu());

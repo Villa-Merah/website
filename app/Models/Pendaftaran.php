@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Jobs\KirimPendaftaranKeMeta;
+use App\Support\Integrasi;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('pendaftaran')]
-#[Fillable(['nama', 'whatsapp', 'email', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin', 'akses_lms_dikirim_pada'])]
+#[Fillable(['sumber', 'izin_pemasaran', 'nama', 'whatsapp', 'email', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin', 'akses_lms_dikirim_pada'])]
 class Pendaftaran extends Model
 {
     public const PERAN = ['Siswa', 'Orang tua'];
@@ -15,6 +17,17 @@ class Pendaftaran extends Model
     public const KELAS = ['X', 'XI', 'XII', 'Alumni', 'SD / SMP'];
 
     public const MINAT = ['Seni Rupa & Desain', 'Arsitektur', 'Belum yakin'];
+
+    /**
+     * Asal lead. "form" = form pendaftaran situs; lainnya diinput admin.
+     */
+    public const SUMBER = [
+        'form' => 'Form website',
+        'whatsapp' => 'Chat WhatsApp',
+        'instagram' => 'DM Instagram',
+        'datang' => 'Datang ke cabang',
+        'lainnya' => 'Lainnya',
+    ];
 
     public const STATUS = [
         'baru' => 'Baru',
@@ -29,7 +42,34 @@ class Pendaftaran extends Model
      */
     protected function casts(): array
     {
-        return ['akses_lms_dikirim_pada' => 'datetime'];
+        return ['akses_lms_dikirim_pada' => 'datetime', 'capi_daftar_dikirim_pada' => 'datetime', 'izin_pemasaran' => 'boolean'];
+    }
+
+    protected static function booted(): void
+    {
+        // Lead yang menjadi siswa ("Mendaftar program") dilaporkan sekali ke Meta CAPI, bila ada izin.
+        static::created(function (Pendaftaran $pendaftaran): void {
+            if ($pendaftaran->status === 'daftar') {
+                $pendaftaran->laporkanPendaftaranKeMeta();
+            }
+        });
+
+        static::updated(function (Pendaftaran $pendaftaran): void {
+            if ($pendaftaran->status === 'daftar' && $pendaftaran->wasChanged('status')) {
+                $pendaftaran->laporkanPendaftaranKeMeta();
+            }
+        });
+    }
+
+    /**
+     * Kirim event "CompleteRegistration" ke Meta CAPI (sekali, hanya bila ada izin & CAPI aktif).
+     */
+    public function laporkanPendaftaranKeMeta(): void
+    {
+        if ($this->izin_pemasaran && ! $this->capi_daftar_dikirim_pada
+            && Integrasi::aktif('meta_pixel_id') && Integrasi::aktif('meta_capi_token')) {
+            KirimPendaftaranKeMeta::dispatchAfterResponse($this);
+        }
     }
 
     /**

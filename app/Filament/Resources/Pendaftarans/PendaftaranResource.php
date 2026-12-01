@@ -15,6 +15,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -49,6 +50,14 @@ class PendaftaranResource extends Resource
         return $jumlahBaru > 0 ? (string) $jumlahBaru : null;
     }
 
+    /**
+     * Data lead dari form website dikunci (hanya status & catatan admin yang diubah).
+     */
+    public static function dariForm(?Pendaftaran $record = null): bool
+    {
+        return $record?->sumber === 'form';
+    }
+
     public static function opsiCabang(): array
     {
         return [...Cabang::query()->terurut()->pluck('nama', 'kode')->all(), 'online' => 'Kelas Online'];
@@ -59,14 +68,23 @@ class PendaftaranResource extends Resource
         return $schema
             ->columns(2)
             ->components([
-                TextInput::make('nama')->disabled(),
-                TextInput::make('whatsapp')->disabled(),
+                Select::make('sumber')->label('Sumber lead')->options(Pendaftaran::SUMBER)->default('whatsapp')->required()
+                    ->disableOptionWhen(fn (string $value): bool => $value === 'form')
+                    ->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record))
+                    ->dehydrated(fn (?Pendaftaran $record): bool => ! self::dariForm($record)),
+                Toggle::make('izin_pemasaran')->label('Izin pengukuran iklan (Meta)')->inline(false)
+                    ->helperText('Lead dari form: otomatis dari pilihan cookie. Lead manual: aktifkan hanya bila calon siswa/orang tua setuju nomor HP-nya (di-hash) dipakai untuk mengukur iklan.')
+                    ->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record))
+                    ->dehydrated(fn (?Pendaftaran $record): bool => ! self::dariForm($record)),
+                TextInput::make('nama')->required()->maxLength(100)->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
+                TextInput::make('whatsapp')->label('Nomor WhatsApp')->required()->tel()->regex('/^(\+62|62|0)8[0-9]{7,12}$/')
+                    ->placeholder('081234567890')->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
                 TextInput::make('email')->email()->maxLength(150)->helperText('Dipakai untuk mengirim akses LMS.'),
-                TextInput::make('peran')->disabled(),
-                TextInput::make('kelas')->disabled(),
-                TextInput::make('minat')->disabled(),
-                Select::make('cabang')->options(self::opsiCabang())->disabled(),
-                Textarea::make('catatan')->label('Catatan pendaftar')->disabled()->columnSpanFull(),
+                Select::make('peran')->options(array_combine(Pendaftaran::PERAN, Pendaftaran::PERAN))->required()->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
+                Select::make('kelas')->options(array_combine(Pendaftaran::KELAS, Pendaftaran::KELAS))->required()->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
+                Select::make('minat')->options(array_combine(Pendaftaran::MINAT, Pendaftaran::MINAT))->required()->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
+                Select::make('cabang')->options(self::opsiCabang())->required()->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
+                Textarea::make('catatan')->label('Catatan pendaftar')->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record))->columnSpanFull(),
                 Select::make('status')->options(Pendaftaran::STATUS)->required(),
                 Textarea::make('catatan_admin')->label('Catatan admin')->rows(3)->columnSpanFull(),
             ]);
@@ -82,6 +100,7 @@ class PendaftaranResource extends Resource
                     ->description(fn (Pendaftaran $record): string => "{$record->peran} · Kelas {$record->kelas}"),
                 TextColumn::make('whatsapp')->searchable()->copyable(),
                 TextColumn::make('minat')->badge(),
+                TextColumn::make('sumber')->formatStateUsing(fn (string $state): string => Pendaftaran::SUMBER[$state] ?? $state)->badge()->color('gray'),
                 TextColumn::make('cabang')->formatStateUsing(fn (string $state): string => self::opsiCabang()[$state] ?? $state),
                 SelectColumn::make('status')->options(Pendaftaran::STATUS)->selectablePlaceholder(false),
                 TextColumn::make('akses_lms_dikirim_pada')->label('Akses LMS')->since()->placeholder('Belum dikirim')
@@ -89,6 +108,7 @@ class PendaftaranResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->options(Pendaftaran::STATUS),
+                SelectFilter::make('sumber')->options(Pendaftaran::SUMBER),
                 SelectFilter::make('cabang')->options(fn (): array => self::opsiCabang()),
                 SelectFilter::make('minat')->options(array_combine(Pendaftaran::MINAT, Pendaftaran::MINAT)),
             ])

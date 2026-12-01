@@ -18,7 +18,12 @@ class PendaftaranController extends Controller
      */
     public function store(StorePendaftaranRequest $request): RedirectResponse
     {
-        $pendaftaran = Pendaftaran::create($request->validated());
+        $pendaftaran = Pendaftaran::create([
+            ...$request->validated(),
+            'sumber' => 'form',
+            // Izin pengukuran iklan mengikuti pilihan cookie pemasaran pengunjung.
+            'izin_pemasaran' => Persetujuan::pemasaran($request),
+        ]);
 
         // ID yang sama dipakai Pixel (browser) dan CAPI (server) agar tidak dihitung dua kali.
         $eventId = 'lead-'.$pendaftaran->id.'-'.Str::lower(Str::random(8));
