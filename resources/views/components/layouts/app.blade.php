@@ -118,15 +118,20 @@
                     @endforeach
                     @if ($urlLms)
                         <li>
-                            <a href="{{ $urlLms }}" class="inline-flex items-center gap-1.5 rounded-lg border border-garis px-3 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning" target="_blank" rel="noopener">Akses LMS {!! $ikonLuar !!}</a>
+                            <a href="{{ $urlLms }}" class="inline-flex items-center gap-1.5 rounded-lg border border-garis px-3 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning" target="_blank" rel="noopener" title="Khusus siswa terdaftar">Akses LMS {!! $ikonLuar !!}</a>
                         </li>
                     @endif
                 </ul>
 
                 <div class="flex items-center gap-2">
                     <a href="{{ route('kontak') }}#daftar" class="btn-cta hidden min-h-11 px-4 py-2 text-sm sm:inline-flex">Daftar Trial Class</a>
-                    <button type="button" class="grid size-11 place-items-center rounded-xl border border-garis text-putih lg:hidden" data-menu-button aria-expanded="false" aria-controls="menu-mobile">
+                    {{-- Tombol menu berkedip sampai pengunjung pernah membukanya (diingat di browser). --}}
+                    <button type="button" class="menu-kedip relative grid size-11 place-items-center rounded-xl border border-garis text-putih lg:hidden" data-menu-button aria-expanded="false" aria-controls="menu-mobile">
                         <span class="sr-only">Buka menu</span>
+                        <span class="absolute -top-1 -right-1 flex size-3" aria-hidden="true" data-menu-penanda>
+                            <span class="absolute inline-flex size-full rounded-full bg-kuning opacity-75 motion-safe:animate-ping"></span>
+                            <span class="relative inline-flex size-3 rounded-full bg-kuning"></span>
+                        </span>
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
                 </div>
@@ -141,7 +146,7 @@
                         </li>
                     @endforeach
                     @if ($urlLms)
-                        <li><a href="{{ $urlLms }}" class="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-putih" target="_blank" rel="noopener">Akses LMS {!! $ikonLuar !!}</a></li>
+                        <li><a href="{{ $urlLms }}" class="flex items-center gap-2 rounded-lg px-3 py-3 font-semibold text-putih" target="_blank" rel="noopener">Akses LMS {!! $ikonLuar !!} <span class="text-xs font-normal text-abu">khusus siswa terdaftar</span></a></li>
                     @endif
                     <li class="pt-2"><a href="{{ route('kontak') }}#daftar" class="btn-cta w-full">Daftar Trial Class</a></li>
                 </ul>

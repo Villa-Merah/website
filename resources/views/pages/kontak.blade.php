@@ -35,6 +35,11 @@
                             <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" value="{{ old('whatsapp') }}" required autocomplete="tel" placeholder="0812 3456 7890" class="input" @error('whatsapp') aria-invalid="true" aria-describedby="whatsapp-error" @enderror>
                             @error('whatsapp') <p id="whatsapp-error" class="mt-2 text-sm text-kuning">{{ $message }}</p> @enderror
                         </div>
+                        <div class="sm:col-span-2">
+                            <label for="email" class="mb-2 block text-sm font-bold text-putih">Email <span class="font-normal text-abu">(opsional, untuk akses LMS setelah terdaftar)</span></label>
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" placeholder="nama@email.com" class="input" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                            @error('email') <p id="email-error" class="mt-2 text-sm text-kuning">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <fieldset>

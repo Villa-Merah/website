@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('pendaftaran')]
-#[Fillable(['nama', 'whatsapp', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin'])]
+#[Fillable(['nama', 'whatsapp', 'email', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin', 'akses_lms_dikirim_pada'])]
 class Pendaftaran extends Model
 {
     public const PERAN = ['Siswa', 'Orang tua'];
@@ -23,6 +23,14 @@ class Pendaftaran extends Model
         'daftar' => 'Mendaftar program',
         'batal' => 'Tidak lanjut',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['akses_lms_dikirim_pada' => 'datetime'];
+    }
 
     /**
      * Cabang yang menangani pendaftar ini (pendaftar online ke cabang bawaan).

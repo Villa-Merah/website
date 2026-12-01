@@ -138,6 +138,18 @@
     }
 }
 
+/* Tombol menu HP berkedip kuning sampai pernah dibuka (lihat resources/js/app.js). */
+@keyframes kedip-menu {
+    0%, 100% { border-color: var(--color-garis); box-shadow: 0 0 0 0 rgb(252 203 42 / 0); }
+    50% { border-color: var(--color-kuning); box-shadow: 0 0 0 4px rgb(252 203 42 / 0.25); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .menu-kedip {
+        animation: kedip-menu 1.4s ease-in-out infinite;
+    }
+}
+
 /* Header di atas video hero: transparan selama halaman di posisi teratas (diatur resources/js/app.js). */
 .header-transparan {
     border-color: transparent;

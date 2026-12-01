@@ -2,7 +2,24 @@
 const menuButton = document.querySelector('[data-menu-button]');
 const menu = document.querySelector('[data-menu]');
 
+// Kedip tombol menu dihentikan setelah pengunjung pernah membuka menu.
+const hentikanKedipMenu = () => {
+    menuButton?.classList.remove('menu-kedip');
+    menuButton?.querySelector('[data-menu-penanda]')?.remove();
+};
+
+try {
+    if (localStorage.getItem('vm_menu_dibuka') === '1') {
+        hentikanKedipMenu();
+    }
+} catch {}
+
 menuButton?.addEventListener('click', () => {
+    hentikanKedipMenu();
+    try {
+        localStorage.setItem('vm_menu_dibuka', '1');
+    } catch {}
+
     const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
     menuButton.setAttribute('aria-expanded', String(!isOpen));
     menu.classList.toggle('hidden', isOpen);

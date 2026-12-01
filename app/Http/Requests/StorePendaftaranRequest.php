@@ -25,6 +25,7 @@ class StorePendaftaranRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:100'],
             'whatsapp' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
+            'email' => ['nullable', 'email:rfc', 'max:150'],
             'peran' => ['required', Rule::in(Pendaftaran::PERAN)],
             'kelas' => ['required', Rule::in(Pendaftaran::KELAS)],
             'minat' => ['required', Rule::in(Pendaftaran::MINAT)],
@@ -51,6 +52,7 @@ class StorePendaftaranRequest extends FormRequest
         return [
             'nama' => 'nama',
             'whatsapp' => 'nomor WhatsApp',
+            'email' => 'email',
             'peran' => 'peran',
             'kelas' => 'kelas',
             'minat' => 'minat jurusan',
@@ -68,6 +70,7 @@ class StorePendaftaranRequest extends FormRequest
             'required' => ':Attribute wajib diisi.',
             'in' => 'Pilih :attribute dari daftar.',
             'max' => ':Attribute maksimal :max karakter.',
+            'email' => 'Format :attribute belum benar.',
             'whatsapp.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
         ];
     }
