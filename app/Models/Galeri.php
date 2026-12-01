@@ -20,6 +20,27 @@ class Galeri extends Model
         'art_camp' => 'Art Camp',
     ];
 
+    /**
+     * Pilihan rasio slider foto kegiatan di beranda (nilai CSS aspect-ratio).
+     */
+    public const RASIO_SLIDER = [
+        '21/9' => 'Sinematik lebar (21:9)',
+        '16/9' => 'Lebar (16:9)',
+        '3/2' => 'Foto kamera (3:2)',
+        '4/3' => 'Standar (4:3)',
+        '1/1' => 'Persegi (1:1)',
+        '4/5' => 'Tegak (4:5)',
+    ];
+
+    /**
+     * Bagian foto yang tetap terlihat saat terpotong oleh rasio slider (nilai CSS object-position).
+     */
+    public const FOKUS_SLIDER = [
+        'center' => 'Tengah',
+        'center top' => 'Atas',
+        'center bottom' => 'Bawah',
+    ];
+
     protected static function booted(): void
     {
         // Setiap ada unggahan baru, buat varian WebP untuk situs.

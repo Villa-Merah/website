@@ -87,6 +87,18 @@ class ExampleTest extends TestCase
         $this->assertSame(min($jumlah, 8), substr_count($html, 'data-slider-titik'));
     }
 
+    public function test_ukuran_slider_foto_kegiatan_diatur_dari_pengaturan(): void
+    {
+        Galeri::query()->where('kategori', 'kegiatan')->update(['tampil_beranda' => true, 'aktif' => true]);
+
+        Pengaturan::simpan('alasan', [...Pengaturan::ambil('alasan'), 'slider_rasio' => '4/3', 'slider_rasio_hp' => '1/1', 'slider_fokus' => 'center top']);
+        $this->get('/')->assertSee('--rasio-slider: 4/3; --rasio-slider-hp: 1/1; --fokus-slider: center top', false);
+
+        // Nilai di luar daftar pilihan diabaikan (kembali ke bawaan).
+        Pengaturan::simpan('alasan', [...Pengaturan::ambil('alasan'), 'slider_rasio' => '1/1;color:red', 'slider_rasio_hp' => null, 'slider_fokus' => 'x']);
+        $this->get('/')->assertSee('--rasio-slider: 21/9; --rasio-slider-hp: 16/9; --fokus-slider: center', false)->assertDontSee('color:red', false);
+    }
+
     public function test_teks_hero_bisa_diubah_lewat_pengaturan(): void
     {
         Pengaturan::simpan('hero', [...Pengaturan::ambil('hero'), 'judul_sorot' => 'Kampus Seni Impian']);

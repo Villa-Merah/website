@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Cabang;
+use App\Models\Galeri;
 use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Support\GambarResponsif;
@@ -101,6 +102,15 @@ class PengaturanSitus extends Page
                             ->components([
                                 TextInput::make('judul')->required(),
                                 Textarea::make('isi')->required()->rows(2),
+                            ]),
+                        Section::make('Slider foto kegiatan')
+                            ->description('Foto diatur di menu Galeri: kategori "Kegiatan Kelas" yang dicentang tampil di beranda (maks. 8).')
+                            ->columns(3)
+                            ->components([
+                                Select::make('alasan.slider_rasio')->label('Ukuran di desktop')->options(Galeri::RASIO_SLIDER)->default('21/9')->selectablePlaceholder(false),
+                                Select::make('alasan.slider_rasio_hp')->label('Ukuran di HP')->options(Galeri::RASIO_SLIDER)->default('16/9')->selectablePlaceholder(false),
+                                Select::make('alasan.slider_fokus')->label('Fokus foto')->options(Galeri::FOKUS_SLIDER)->default('center')->selectablePlaceholder(false)
+                                    ->helperText('Bagian foto yang tetap terlihat bila terpotong.'),
                             ]),
                     ]),
                     Tab::make('Sejarah Gedung')->columns(2)->components([

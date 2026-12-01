@@ -187,7 +187,9 @@
                     </dl>
                 @endif
 
-                @php($kampusTujuan = array_filter($kelulusan['kampus'] ?? []))
+                @php
+                    $kampusTujuan = array_filter($kelulusan['kampus'] ?? []);
+                @endphp
                 <div @class(['mt-10 grid gap-8', 'lg:grid-cols-[0.8fr_1.2fr]' => $kampusTujuan !== []])>
                     @if ($kampusTujuan !== [])
                         <div>
@@ -248,11 +250,16 @@
 
                 {{-- Slider foto kegiatan (Galeri kategori "Kegiatan" yang tampil di beranda). Diatur resources/js/app.js. --}}
                 @if ($galeriKegiatan->isNotEmpty())
-                    <div class="relative mt-5" data-slider aria-roledescription="carousel" aria-label="Foto kegiatan Villa Merah">
+                    @php
+                        $rasioSlider = array_key_exists($alasan['slider_rasio'] ?? '', \App\Models\Galeri::RASIO_SLIDER) ? $alasan['slider_rasio'] : '21/9';
+                        $rasioSliderHp = array_key_exists($alasan['slider_rasio_hp'] ?? '', \App\Models\Galeri::RASIO_SLIDER) ? $alasan['slider_rasio_hp'] : '16/9';
+                        $fokusSlider = array_key_exists($alasan['slider_fokus'] ?? '', \App\Models\Galeri::FOKUS_SLIDER) ? $alasan['slider_fokus'] : 'center';
+                    @endphp
+                    <div class="relative mt-5" style="--rasio-slider: {{ $rasioSlider }}; --rasio-slider-hp: {{ $rasioSliderHp }}; --fokus-slider: {{ $fokusSlider }}" data-slider aria-roledescription="carousel" aria-label="Foto kegiatan Villa Merah">
                         <div class="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-slider-track tabindex="0">
                             @foreach ($galeriKegiatan as $foto)
-                                <figure class="relative aspect-21/9 w-full shrink-0 snap-start max-md:aspect-video" data-slide aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}">
-                                    <x-foto :path="$foto->gambar" :alt="$foto->alt" sizes="(min-width: 1152px) 1152px, 100vw" :eager="false" class="rounded-none border-0" />
+                                <figure class="relative aspect-(--rasio-slider-hp) w-full shrink-0 snap-start md:aspect-(--rasio-slider)" data-slide aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}">
+                                    <x-foto :path="$foto->gambar" :alt="$foto->alt" sizes="(min-width: 1152px) 1152px, 100vw" :eager="false" class="rounded-none border-0 object-(--fokus-slider)" />
                                     @if (filled($foto->judul))
                                         <figcaption class="absolute bottom-4 left-4 rounded-lg bg-kuning px-3 py-1.5 text-sm font-bold text-navy-gelap shadow-lg">{{ $foto->judul }}</figcaption>
                                     @endif
