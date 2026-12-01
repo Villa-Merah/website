@@ -16,6 +16,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -30,6 +31,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
 use UnitEnum;
 
 /**
@@ -73,6 +75,24 @@ class PengaturanSitus extends Page
                             Textarea::make('hero.deskripsi')->label('Deskripsi')->required()->rows(3)->columnSpanFull(),
                             TagsInput::make('hero.poin')->label('Poin singkat di bawah tombol')->columnSpanFull(),
                         ]),
+                        Section::make('Video latar')
+                            ->description('Video tidak dikompres otomatis di server. Kompres dulu sebelum diunggah: MP4 (H.264), 10–20 detik, tanpa teks, ujung video menyambung ke awal. Suara otomatis dimatikan.')
+                            ->columns(3)
+                            ->components([
+                                FileUpload::make('hero.video')->label('Video desktop')
+                                    ->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(40 * 1024)
+                                    ->disk('public')->directory('situs/video')->visibility('public')
+                                    ->helperText('1920×1080 atau 1280×720, maks. 40 MB (ideal di bawah 6 MB). Kosong = video bawaan.'),
+                                FileUpload::make('hero.video_hp')->label('Video HP (opsional)')
+                                    ->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(20 * 1024)
+                                    ->disk('public')->directory('situs/video')->visibility('public')
+                                    ->helperText('Versi lebih kecil (mis. 1280×720, di bawah 3 MB). Kosong = memakai video desktop.'),
+                                FileUpload::make('hero.poster')->label('Gambar diam (poster)')
+                                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(3 * 1024)
+                                    ->disk('public')->directory('situs/video')->visibility('public')
+                                    ->helperText('Frame pertama video, tampil sebelum video berjalan dan saat mode hemat data. Sangat disarankan.'),
+                                Toggle::make('hero.video_bawaan')->label('Kembali ke video bawaan (hapus video unggahan)')->columnSpanFull(),
+                            ]),
                         Section::make('Kartu kecil di kanan hero')->columns(2)->components([
                             TextInput::make('hero.kartu_label')->label('Label kuning')->helperText('Kosongkan untuk menyembunyikan kartu.'),
                             TextInput::make('hero.kartu_isi')->label('Isi'),
@@ -202,11 +222,46 @@ class PengaturanSitus extends Page
         return $foto;
     }
 
+    /**
+     * Video latar hero: hapus file lama yang diganti, atau semua file unggahan bila kembali ke video bawaan.
+     *
+     * @param  array<string, mixed>  $hero
+     * @param  array<string, mixed>  $lama
+     * @return array<string, mixed>
+     */
+    private function prosesVideo(array $hero, array $lama): array
+    {
+        $kembaliKeBawaan = (bool) ($hero['video_bawaan'] ?? false);
+        unset($hero['video_bawaan']);
+
+        foreach (['video', 'video_hp', 'poster'] as $kunci) {
+            $baru = $kembaliKeBawaan ? null : ($hero[$kunci] ?? null);
+            $sebelumnya = $lama[$kunci] ?? null;
+
+            if (filled($sebelumnya) && $sebelumnya !== $baru && str_starts_with((string) $sebelumnya, 'situs/video/')) {
+                Storage::disk('public')->delete($sebelumnya);
+            }
+
+            $hero[$kunci] = $baru;
+        }
+
+        // Bersihkan file yatim di folder video (mis. unggahan yang batal dipakai).
+        $dipakai = array_filter([$hero['video'], $hero['video_hp'], $hero['poster']]);
+        foreach (Storage::disk('public')->files('situs/video') as $file) {
+            if (! in_array($file, $dipakai, true)) {
+                Storage::disk('public')->delete($file);
+            }
+        }
+
+        return $hero;
+    }
+
     public function simpan(): void
     {
         $data = $this->form->getState();
 
         $data['sejarah'] = $this->prosesFoto($data['sejarah'] ?? []);
+        $data['hero'] = $this->prosesVideo($data['hero'] ?? [], Pengaturan::ambil('hero', []));
 
         foreach (self::KUNCI as $kunci) {
             Pengaturan::simpan($kunci, $data[$kunci] ?? null);

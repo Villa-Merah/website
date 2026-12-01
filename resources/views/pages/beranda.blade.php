@@ -8,13 +8,25 @@
             default => 'pensil',
         };
     @endphp
+    @php
+        // Video latar: unggahan admin (Pengaturan Situs → Pembuka → Video latar), atau video bawaan.
+        $videoUnggahan = filled($hero['video'] ?? null);
+        $jenisVideo = fn (string $path): string => str_ends_with(strtolower($path), '.webm') ? 'video/webm' : 'video/mp4';
+        $videoDesktop = $videoUnggahan ? asset('storage/'.$hero['video']) : asset('videos/hero-2-1080.mp4');
+        $videoHp = filled($hero['video_hp'] ?? null) ? asset('storage/'.$hero['video_hp']) : ($videoUnggahan ? null : asset('videos/hero-2-720.mp4'));
+        $posterVideo = filled($hero['poster'] ?? null) ? asset('storage/'.$hero['poster']) : ($videoUnggahan ? null : asset('videos/hero-2-poster.webp'));
+    @endphp
     <section class="relative isolate -mt-24 overflow-hidden" data-hero>
-        <div class="absolute inset-0 -z-10" aria-hidden="true">
-            <img src="{{ asset('videos/hero-2-poster.webp') }}" alt="" width="1600" height="900" fetchpriority="high" class="size-full object-cover">
+        <div class="absolute inset-0 -z-10 bg-navy-gelap" aria-hidden="true">
+            @if ($posterVideo)
+                <img src="{{ $posterVideo }}" alt="" width="1600" height="900" fetchpriority="high" class="size-full object-cover">
+            @endif
             {{-- Diputar oleh JS, kecuali mode hemat data atau "kurangi gerakan" aktif. --}}
-            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" muted loop playsinline preload="none" poster="{{ asset('videos/hero-2-poster.webp') }}" data-hero-video>
-                <source src="{{ asset('videos/hero-2-720.mp4') }}" type="video/mp4" media="(max-width: 767px)">
-                <source src="{{ asset('videos/hero-2-1080.mp4') }}" type="video/mp4">
+            <video class="absolute inset-0 size-full object-cover motion-reduce:hidden" muted loop playsinline preload="none" @if ($posterVideo) poster="{{ $posterVideo }}" @endif data-hero-video>
+                @if ($videoHp)
+                    <source src="{{ $videoHp }}" type="{{ $jenisVideo($videoHp) }}" media="(max-width: 767px)">
+                @endif
+                <source src="{{ $videoDesktop }}" type="{{ $jenisVideo($videoDesktop) }}">
             </video>
             {{-- Gelap di sisi teks (kiri bawah), video lebih terlihat di kanan atas. --}}
             <div class="absolute inset-0 bg-linear-to-tr from-navy-gelap via-navy-gelap/75 to-navy-terang/10 max-md:via-navy-gelap/80 max-md:to-navy-gelap/45"></div>
@@ -23,12 +35,12 @@
         </div>
 
         <div class="mx-auto flex min-h-[min(88svh,56rem)] max-w-6xl flex-col justify-start gap-10 px-4 pt-36 pb-32 md:pt-52 lg:flex-row lg:items-start lg:justify-between">
-            <div class="max-w-2xl">
-                <span class="label">{{ $hero['label'] ?? '' }}</span>
-                <h1 class="mt-5 text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">
+            <div class="max-w-4xl">
+                <span class="label md:px-4 md:py-1.5 md:text-sm">{{ $hero['label'] ?? '' }}</span>
+                <h1 class="mt-5 text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl xl:text-[5rem]">
                     {{ $hero['judul_awal'] ?? '' }} <span class="sorot">{{ $hero['judul_sorot'] ?? '' }}</span> {{ $hero['judul_akhir'] ?? '' }}
                 </h1>
-                <p class="mt-6 max-w-xl text-lg text-putih/85">{{ $hero['deskripsi'] ?? '' }}</p>
+                <p class="mt-6 max-w-2xl text-xl text-putih/85 md:text-2xl">{{ $hero['deskripsi'] ?? '' }}</p>
 
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ route('kontak') }}#daftar" class="btn-cta">Daftar Trial Class</a>
@@ -42,7 +54,7 @@
 
                 <ul class="mt-10 flex flex-wrap gap-2">
                     @foreach ($hero['poin'] ?? [] as $poin)
-                        <li class="inline-flex items-center gap-2 rounded-full border border-garis bg-navy-gelap/50 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-putih backdrop-blur">
+                        <li class="inline-flex items-center gap-2 rounded-full border border-garis bg-navy-gelap/50 py-1.5 pr-4 pl-1.5 text-sm font-semibold md:py-2 md:pr-5 md:text-base text-putih backdrop-blur">
                             <span class="grid size-7 place-items-center rounded-full bg-kuning text-navy-gelap" aria-hidden="true">
                                 @switch($ikonPoin($poin))
                                     @case('lokasi')
