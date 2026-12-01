@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Artikel;
 use App\Models\Galeri;
 use App\Models\Pengaturan;
+use App\Models\Program;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -97,6 +98,20 @@ class ExampleTest extends TestCase
         // Nilai di luar daftar pilihan diabaikan (kembali ke bawaan).
         Pengaturan::simpan('alasan', [...Pengaturan::ambil('alasan'), 'slider_rasio' => '1/1;color:red', 'slider_rasio_hp' => null, 'slider_fokus' => 'x']);
         $this->get('/')->assertSee('--rasio-slider: 21/9; --rasio-slider-hp: 16/9; --fokus-slider: center', false)->assertDontSee('color:red', false);
+    }
+
+    public function test_halaman_program_menampilkan_tabel_perbandingan_dan_panduan(): void
+    {
+        Program::query()->where('kode', 'srd-intensif')->update(['label' => 'Populer', 'untuk' => 'Kelas XII', 'biaya' => 'Rp 9.000.000']);
+
+        $this->get('/program')
+            ->assertOk()
+            ->assertSee('Jalur seleksi')
+            ->assertSee('Rp 9.000.000')
+            ->assertSee('Hubungi kami')
+            ->assertSee('Populer')
+            ->assertSee('Mana yang')
+            ->assertSee('id="panduan"', false);
     }
 
     public function test_teks_hero_bisa_diubah_lewat_pengaturan(): void

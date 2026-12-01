@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
 #[Table('program')]
-#[Fillable(['kode', 'kategori', 'judul', 'ringkas', 'paket', 'sorotan', 'aktif', 'urutan'])]
+#[Fillable(['kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'aktif', 'urutan'])]
 class Program extends Model
 {
     use Berurutan;

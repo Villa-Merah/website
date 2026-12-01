@@ -80,6 +80,19 @@ class KontenSeeder extends Seeder
                 'kartu_label' => 'Siap 2 jalur',
                 'kartu_isi' => 'Portofolio SNBP/SNBT + tes gambar Mandiri dalam satu persiapan.',
             ],
+            'halaman_program' => [
+                'judul_awal' => 'Satu tujuan,',
+                'judul_sorot' => 'banyak jalan masuk.',
+                'deskripsi' => 'Pilih berdasarkan jurusan tujuan, jalur seleksi, dan cara belajar yang paling cocok dengan jadwalmu. Semua program mencakup review karya personal oleh pengajar.',
+                'konsultasi_judul' => 'Belum yakin? Konsultasi gratis 15 menit.',
+                'konsultasi_isi' => 'Kami bantu petakan jalur seleksi & program.',
+                'panduan' => [
+                    ['kondisi' => 'Kelas XII', 'isi' => 'Nilai rapor bagus & sekolah eligible → Intensif SNBP. Ingin jaga-jaga → Intensif SNBP + SNBT.'],
+                    ['kondisi' => 'Kelas X–XI', 'isi' => 'Mulai membangun dasar dan portofolio sejak dini → Minat Seni atau Hybrid.'],
+                    ['kondisi' => 'Luar kota', 'isi' => 'Tidak di Bandung/Jakarta → Kelas Online (live bersama pengajar).'],
+                    ['kondisi' => 'Gap year', 'isi' => 'Sudah lulus dan ingin coba lagi → Intensif SNBT + Seleksi Mandiri.'],
+                ],
+            ],
             'pilihan' => [
                 'label' => 'Mulai dari sini',
                 'judul' => 'Kamu yang mana?',

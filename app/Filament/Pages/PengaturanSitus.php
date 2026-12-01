@@ -40,7 +40,7 @@ use UnitEnum;
  */
 class PengaturanSitus extends Page
 {
-    private const KUNCI = ['hero', 'pilihan', 'alasan', 'sejarah', 'kelulusan', 'jam_layanan', 'cabang_online', 'sosial'];
+    private const KUNCI = ['hero', 'pilihan', 'alasan', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -131,6 +131,23 @@ class PengaturanSitus extends Page
                                 Select::make('alasan.slider_rasio_hp')->label('Ukuran di HP')->options(Galeri::RASIO_SLIDER)->default('16/9')->selectablePlaceholder(false),
                                 Select::make('alasan.slider_fokus')->label('Fokus foto')->options(Galeri::FOKUS_SLIDER)->default('center')->selectablePlaceholder(false)
                                     ->helperText('Bagian foto yang tetap terlihat bila terpotong.'),
+                            ]),
+                    ]),
+                    Tab::make('Halaman Program')->components([
+                        Grid::make(2)->components([
+                            TextInput::make('halaman_program.judul_awal')->label('Judul: awal')->placeholder('Satu tujuan,'),
+                            TextInput::make('halaman_program.judul_sorot')->label('Judul: kata sorotan (kuning)')->placeholder('banyak jalan masuk.'),
+                        ]),
+                        Textarea::make('halaman_program.deskripsi')->label('Deskripsi')->rows(2),
+                        Section::make('Banner konsultasi')->columns(2)->components([
+                            TextInput::make('halaman_program.konsultasi_judul')->label('Judul')->placeholder('Belum yakin? Konsultasi gratis 15 menit.'),
+                            TextInput::make('halaman_program.konsultasi_isi')->label('Isi')->placeholder('Kami bantu petakan jalur seleksi & program.'),
+                        ]),
+                        Repeater::make('halaman_program.panduan')->label('Panduan "Mana yang cocok untukku?"')->reorderable()->maxItems(8)->grid(2)
+                            ->components([
+                                TextInput::make('kondisi')->required()->placeholder('Kelas XII'),
+                                Textarea::make('isi')->label('Rekomendasi')->required()->rows(2)
+                                    ->placeholder('Nilai rapor bagus & sekolah eligible → Intensif SNBP.'),
                             ]),
                     ]),
                     Tab::make('Sejarah Gedung')->columns(2)->components([

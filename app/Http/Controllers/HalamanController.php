@@ -76,7 +76,11 @@ class HalamanController extends Controller
 
     public function program(): View
     {
-        return view('pages.program', ['program' => Program::query()->aktif()->terurut()->get()]);
+        return view('pages.program', [
+            'program' => Program::query()->aktif()->terurut()->get(),
+            'halaman' => Pengaturan::ambil('halaman_program', []),
+            'waUtama' => Cabang::query()->terurut()->value('wa'),
+        ]);
     }
 
     public function jalurMasuk(): View

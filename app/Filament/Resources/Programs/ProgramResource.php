@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -49,6 +50,19 @@ class ProgramResource extends Resource
                 TextInput::make('sorotan')->maxLength(255)->helperText('Satu kalimat keunggulan, tampil di kotak kuning.'),
                 Textarea::make('ringkas')->label('Ringkasan')->required()->rows(3)->columnSpanFull(),
                 TagsInput::make('paket')->placeholder('Ketik nama paket lalu Enter')->columnSpanFull(),
+                Section::make('Tabel perbandingan')
+                    ->description('Tampil di tabel halaman Program. Kolom yang kosong ditampilkan sebagai "–".')
+                    ->columns(3)->columnSpanFull()
+                    ->components([
+                        TextInput::make('label')->label('Label kecil')->maxLength(40)->datalist(['Populer', 'Paket hemat', 'Unggulan', 'Baru'])
+                            ->helperText('Mis. "Populer". Tulis hanya bila benar.'),
+                        TextInput::make('untuk')->label('Untuk')->maxLength(100)->placeholder('Kelas XII & alumni'),
+                        TextInput::make('jalur')->label('Jalur seleksi')->maxLength(100)->placeholder('SNBP / SNBT / Mandiri'),
+                        TextInput::make('format')->label('Format')->maxLength(100)->placeholder('Tatap muka / Hybrid / Online'),
+                        TextInput::make('durasi')->label('Durasi')->maxLength(60)->placeholder('± 6 bulan'),
+                        TextInput::make('biaya')->label('Biaya')->maxLength(60)->placeholder('Rp 9.000.000')
+                            ->helperText('Kosongkan untuk "Hubungi kami".'),
+                    ]),
                 Toggle::make('aktif')->default(true),
             ]);
     }
@@ -62,6 +76,8 @@ class ProgramResource extends Resource
             ->columns([
                 TextColumn::make('judul')->searchable()->weight('bold'),
                 TextColumn::make('kategori')->badge(),
+                TextColumn::make('untuk'),
+                TextColumn::make('biaya')->placeholder('Hubungi kami'),
                 ToggleColumn::make('aktif'),
             ])
             ->recordActions([
