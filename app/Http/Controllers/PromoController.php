@@ -18,8 +18,9 @@ class PromoController extends Controller
     {
         $data = $request->validate(['aksi' => ['required', Rule::in(array_keys(self::KOLOM))]]);
 
-        // Pratinjau admin tidak ikut dihitung.
-        if (! $request->boolean('pratinjau')) {
+        // Pratinjau admin tidak ikut dihitung, begitu juga promo yang sedang tidak tayang
+        // (mencegah statistik digelembungkan lewat ID promo lama/nonaktif).
+        if (! $request->boolean('pratinjau') && Promo::query()->tayang()->whereKey($promo->getKey())->exists()) {
             $promo->increment(self::KOLOM[$data['aksi']]);
         }
 

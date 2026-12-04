@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
 use App\Models\KlikWhatsapp;
 use App\Models\Pendaftaran;
@@ -16,6 +17,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 class RingkasanPengunjung extends StatsOverviewWidget
 {
     use InteractsWithPageFilters;
+    use KhususSuperadmin;
 
     protected static ?int $sort = 1;
 

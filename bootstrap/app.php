@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\TambahHeaderKeamanan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cookie Meta Pixel dibuat oleh JavaScript Meta, bukan Laravel; dibaca apa adanya untuk CAPI.
         // vm_consent ditulis banner cookie (JavaScript) agar pilihan pengunjung terbaca di server.
         $middleware->encryptCookies(except: ['_fbp', '_fbc', 'vm_consent']);
+
+        // Global (termasuk panel admin Filament yang memakai grup middleware sendiri).
+        $middleware->append(TambahHeaderKeamanan::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

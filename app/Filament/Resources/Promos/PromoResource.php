@@ -6,6 +6,7 @@ use App\Filament\Resources\Promos\Pages\CreatePromo;
 use App\Filament\Resources\Promos\Pages\EditPromo;
 use App\Filament\Resources\Promos\Pages\ListPromos;
 use App\Models\Promo;
+use App\Support\GambarResponsif;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -61,7 +62,7 @@ class PromoResource extends Resource
                         TextInput::make('judul')->required()->maxLength(255)->placeholder('Gratis biaya pendaftaran'),
                         Textarea::make('deskripsi')->rows(3)->maxLength(500)->columnSpanFull()
                             ->helperText('Singkat dan jujur. Tulis syarat utama, mis. "untuk 10 pendaftar pertama bulan ini".'),
-                        FileUpload::make('berkas')->label('Gambar (opsional)')->image()->disk('public')->directory('promo/asli')->visibility('public')
+                        FileUpload::make('berkas')->label('Gambar (opsional)')->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)->disk('public')->directory('promo/asli')->visibility('public')
                             ->maxSize(10 * 1024)->helperText('Rasio 16:9 paling pas. Otomatis diperkecil ke WebP.')->columnSpanFull(),
                     ]),
                     Section::make('Tombol aksi')->columns(2)->components([

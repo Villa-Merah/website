@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Models\Pendaftaran;
 use App\Support\PeriodeDashboard;
 use Filament\Widgets\ChartWidget;
@@ -11,6 +12,7 @@ use Illuminate\Support\Carbon;
 class GrafikPendaftar extends ChartWidget
 {
     use InteractsWithPageFilters;
+    use KhususSuperadmin;
 
     protected static ?int $sort = 4;
 

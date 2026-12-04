@@ -133,7 +133,7 @@ class SeoDanTrackingTest extends TestCase
 
         $this->withUnencryptedCookie('_fbp', 'fb.1.123.456')
             ->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
-            ->post('/daftar', ['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->kirimDaftar(['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
             ->assertRedirect();
 
         $eventId = session('pendaftaran_event_id');
@@ -158,7 +158,7 @@ class SeoDanTrackingTest extends TestCase
         Http::fake();
         Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345']);
 
-        $this->post('/daftar', ['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung']);
+        $this->kirimDaftar(['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung']);
 
         Http::assertNothingSent();
     }

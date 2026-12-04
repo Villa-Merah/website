@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Support\PeriodeDashboard;
 use App\Support\StatistikPengunjung;
 use Filament\Widgets\ChartWidget;
@@ -10,6 +11,7 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 class SumberPengunjung extends ChartWidget
 {
     use InteractsWithPageFilters;
+    use KhususSuperadmin;
 
     protected static ?int $sort = 3;
 

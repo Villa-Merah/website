@@ -1,5 +1,6 @@
 @use('App\Models\Pendaftaran')
 @use('App\Models\Pengaturan')
+@use('App\Support\PenjagaForm')
 
 <x-layouts.app title="Kontak & Daftar Trial Class" description="Daftar trial class Bimbel Gambar Villa Merah setiap Sabtu dan Minggu. Cabang Bandung, Jakarta Selatan, Jakarta Pusat, dan kelas online.">
     <section class="mx-auto max-w-6xl px-4 pt-14 md:pt-20">
@@ -23,6 +24,15 @@
 
                 <form method="POST" action="{{ route('daftar') }}" class="mt-6 grid gap-5" novalidate>
                     @csrf
+                    <input type="hidden" name="{{ PenjagaForm::TOKEN }}" value="{{ PenjagaForm::token() }}">
+                    {{-- Honeypot: tersembunyi dari pengunjung, biasanya diisi bot. --}}
+                    <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+                        <label for="{{ PenjagaForm::HONEYPOT }}">Jangan diisi</label>
+                        <input id="{{ PenjagaForm::HONEYPOT }}" name="{{ PenjagaForm::HONEYPOT }}" type="text" value="" tabindex="-1" autocomplete="off">
+                    </div>
+                    @if ($errors->hasAny([PenjagaForm::TOKEN, PenjagaForm::HONEYPOT]))
+                        <p class="rounded-lg border border-kuning/50 bg-kuning/10 px-4 py-3 text-sm text-kuning" role="alert">{{ $errors->first(PenjagaForm::TOKEN) ?: $errors->first(PenjagaForm::HONEYPOT) }}</p>
+                    @endif
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>

@@ -4,6 +4,11 @@ namespace App\Providers;
 
 use App\Models\Cabang;
 use App\Models\Pengaturan;
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +27,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Batas wajar halaman publik per IP: pengunjung normal dan crawler mesin pencari
+        // jauh di bawah ini, tapi banjir request (yang menulis data kunjungan) tertahan.
+        RateLimiter::for('publik', fn (Request $request) => Limit::perMinute(180)->by($request->ip()));
+
+        // RBAC: Superadmin lolos semua pemeriksaan, kecuali menghapus akun pengguna
+        // (diputuskan UserPolicy agar Superadmin tidak menghapus akunnya sendiri).
+        Gate::before(function (User $user, string $kemampuan, array $argumen): ?bool {
+            if (! $user->adalahSuperadmin()) {
+                return null;
+            }
+
+            if ($kemampuan === 'delete' && ($argumen[0] ?? null) instanceof User) {
+                return null;
+            }
+
+            return true;
+        });
+
         // Data yang dipakai layout di setiap halaman publik (navbar, footer, JSON-LD).
         View::composer('components.layouts.app', function ($view) {
             $view->with([

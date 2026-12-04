@@ -10,7 +10,7 @@ use App\Http\Controllers\SeoController;
 use App\Http\Middleware\CatatKunjungan;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(CatatKunjungan::class)->group(function () {
+Route::middleware(['throttle:publik', CatatKunjungan::class])->group(function () {
     Route::controller(HalamanController::class)->group(function () {
         Route::get('/', 'beranda')->name('beranda');
         Route::get('/program', 'program')->name('program');

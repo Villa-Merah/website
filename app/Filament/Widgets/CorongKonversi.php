@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Models\Pendaftaran;
 use App\Support\PeriodeDashboard;
 use App\Support\StatistikPengunjung;
@@ -15,6 +16,7 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 class CorongKonversi extends ChartWidget
 {
     use InteractsWithPageFilters;
+    use KhususSuperadmin;
 
     protected static ?int $sort = 5;
 

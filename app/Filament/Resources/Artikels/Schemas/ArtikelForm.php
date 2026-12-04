@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Artikels\Schemas;
 
 use App\Models\Artikel;
+use App\Support\GambarResponsif;
 use App\Support\SkorEeat;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -123,7 +124,11 @@ class ArtikelForm
                         DateTimePicker::make('terbit_pada')
                             ->label('Tanggal terbit')
                             ->seconds(false)
-                            ->helperText('Kosongkan untuk menyimpan sebagai draf. Isi tanggal mendatang untuk menjadwalkan.'),
+                            // Hanya Superadmin yang menerbitkan; Kontributor menyimpan draf.
+                            ->disabled(fn (): bool => ! (auth()->user()?->adalahSuperadmin() ?? false))
+                            ->helperText(fn (): string => (auth()->user()?->adalahSuperadmin() ?? false)
+                                ? 'Kosongkan untuk menyimpan sebagai draf. Isi tanggal mendatang untuk menjadwalkan.'
+                                : 'Artikel kamu disimpan sebagai draf. Superadmin akan meninjau dan menerbitkannya.'),
                         TextInput::make('slug')
                             ->label('Slug (alamat URL)')
                             ->required()
@@ -142,7 +147,7 @@ class ArtikelForm
                             ->helperText('Tampil di kartu daftar artikel.'),
                         FileUpload::make('berkas_sampul')
                             ->label('Gambar sampul')
-                            ->image()
+                            ->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)
                             ->disk('public')
                             ->directory('artikel/asli')
                             ->visibility('public')

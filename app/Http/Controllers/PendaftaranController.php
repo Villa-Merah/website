@@ -6,6 +6,7 @@ use App\Http\Requests\StorePendaftaranRequest;
 use App\Jobs\KirimLeadKeMeta;
 use App\Models\Pendaftaran;
 use App\Support\Integrasi;
+use App\Support\PenjagaForm;
 use App\Support\Persetujuan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class PendaftaranController extends Controller
     public function store(StorePendaftaranRequest $request): RedirectResponse
     {
         $pendaftaran = Pendaftaran::create([
-            ...$request->validated(),
+            ...$request->safe()->except([PenjagaForm::HONEYPOT, PenjagaForm::TOKEN]),
             'sumber' => 'form',
             // Izin pengukuran iklan mengikuti pilihan cookie pemasaran pengunjung.
             'izin_pemasaran' => Persetujuan::pemasaran($request),
@@ -28,8 +29,10 @@ class PendaftaranController extends Controller
         // ID yang sama dipakai Pixel (browser) dan CAPI (server) agar tidak dihitung dua kali.
         $eventId = 'lead-'.$pendaftaran->id.'-'.Str::lower(Str::random(8));
 
-        // CAPI hanya dikirim jika pengunjung menyetujui cookie pemasaran.
-        if (Integrasi::aktif('meta_pixel_id') && Integrasi::aktif('meta_capi_token') && Persetujuan::pemasaran($request)) {
+        // CAPI hanya dikirim jika pengunjung menyetujui cookie pemasaran, dan sekali per nomor
+        // per 24 jam, supaya kiriman berulang (atau spam) tidak menggandakan Lead di Meta.
+        if (Integrasi::aktif('meta_pixel_id') && Integrasi::aktif('meta_capi_token') && Persetujuan::pemasaran($request)
+            && ! $pendaftaran->pernahDaftarDalam24Jam()) {
             KirimLeadKeMeta::dispatchAfterResponse($pendaftaran, $eventId, [
                 'ip' => $request->ip(),
                 'user_agent' => $request->userAgent(),

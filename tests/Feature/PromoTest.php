@@ -76,7 +76,7 @@ class PromoTest extends TestCase
         $this->promo();
 
         $this->followingRedirects()
-            ->post('/daftar', ['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->kirimDaftar(['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
             ->assertSee('Terima kasih, Rani!')
             ->assertDontSee('data-promo', false);
     }

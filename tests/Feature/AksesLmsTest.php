@@ -66,10 +66,10 @@ class AksesLmsTest extends TestCase
     {
         $data = ['nama' => 'Bima', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'];
 
-        $this->post('/daftar', [...$data, 'email' => 'bima@contoh.test'])->assertSessionHasNoErrors();
+        $this->kirimDaftar([...$data, 'email' => 'bima@contoh.test'])->assertSessionHasNoErrors();
         $this->assertSame('bima@contoh.test', Pendaftaran::query()->where('nama', 'Bima')->value('email'));
 
-        $this->post('/daftar', [...$data, 'nama' => 'Tanpa Email'])->assertSessionHasNoErrors();
-        $this->post('/daftar', [...$data, 'email' => 'salah'])->assertSessionHasErrors('email');
+        $this->kirimDaftar([...$data, 'nama' => 'Tanpa Email'])->assertSessionHasNoErrors();
+        $this->kirimDaftar([...$data, 'email' => 'salah'])->assertSessionHasErrors('email');
     }
 }

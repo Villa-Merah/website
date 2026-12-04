@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Pendaftarans;
 
+use App\Enums\Peran;
 use App\Filament\Resources\Pendaftarans\Pages\ManagePendaftarans;
 use App\Mail\AksesLms;
 use App\Models\Cabang;
 use App\Models\Pendaftaran;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -24,6 +26,7 @@ use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -45,9 +48,32 @@ class PendaftaranResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $jumlahBaru = Pendaftaran::query()->where('status', 'baru')->count();
+        $jumlahBaru = static::getEloquentQuery()->where('status', 'baru')->count();
 
         return $jumlahBaru > 0 ? (string) $jumlahBaru : null;
+    }
+
+    /**
+     * Pengajar hanya melihat lead cabangnya sendiri (pendaftar online ikut cabang
+     * yang menangani kelas online). Pengajar tanpa cabang tidak melihat lead apa pun.
+     *
+     * @return Builder<Pendaftaran>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+
+        return $user instanceof User && $user->punyaPeran(Peran::Pengajar)
+            ? $query->whereIn('cabang', $user->kodeCabangLead())
+            : $query;
+    }
+
+    private static function bolehUbah(Pendaftaran $record): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->can('update', $record);
     }
 
     /**
@@ -102,7 +128,8 @@ class PendaftaranResource extends Resource
                 TextColumn::make('minat')->badge(),
                 TextColumn::make('sumber')->formatStateUsing(fn (string $state): string => Pendaftaran::SUMBER[$state] ?? $state)->badge()->color('gray'),
                 TextColumn::make('cabang')->formatStateUsing(fn (string $state): string => self::opsiCabang()[$state] ?? $state),
-                SelectColumn::make('status')->options(Pendaftaran::STATUS)->selectablePlaceholder(false),
+                SelectColumn::make('status')->options(Pendaftaran::STATUS)->selectablePlaceholder(false)
+                    ->disabled(fn (Pendaftaran $record): bool => ! self::bolehUbah($record)),
                 TextColumn::make('akses_lms_dikirim_pada')->label('Akses LMS')->since()->placeholder('Belum dikirim')
                     ->tooltip(fn (Pendaftaran $record): ?string => $record->akses_lms_dikirim_pada ? $record->akses_lms_dikirim_pada->translatedFormat('d M Y, H:i').($record->email ? " ke {$record->email}" : '') : null),
             ])
@@ -140,6 +167,7 @@ class PendaftaranResource extends Resource
             ->icon(Heroicon::OutlinedAcademicCap)
             ->color('warning')
             ->visible(fn (Pendaftaran $record): bool => $record->status === 'daftar')
+            ->authorize('update')
             ->modalHeading(fn (Pendaftaran $record): string => "Kirim akses LMS ke {$record->nama}")
             ->modalDescription(fn (): string => 'Email dikirim dari '.config('mail.from.address').', berisi tombol masuk ke LMS dan pesan di bawah.')
             ->modalSubmitActionLabel('Kirim email')

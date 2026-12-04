@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
 use App\Models\Pendaftaran;
 use Filament\Actions\Action;
@@ -12,6 +13,8 @@ use Filament\Widgets\TableWidget;
 
 class PendaftarTerbaru extends TableWidget
 {
+    use KhususSuperadmin;
+
     protected static ?int $sort = 6;
 
     protected int|string|array $columnSpan = ['md' => 1, 'xl' => 3];

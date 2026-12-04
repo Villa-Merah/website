@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Artikels\ArtikelResource;
 use App\Models\Artikel;
 use App\Support\SkorEeat;
@@ -11,6 +12,8 @@ use Filament\Widgets\TableWidget;
 
 class ArtikelTeratas extends TableWidget
 {
+    use KhususSuperadmin;
+
     protected static ?int $sort = 10;
 
     protected int|string|array $columnSpan = 'full';

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
 use App\Models\Pendaftaran;
 use App\Support\PeriodeDashboard;
@@ -11,6 +12,7 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 class PendaftarPerCabang extends ChartWidget
 {
     use InteractsWithPageFilters;
+    use KhususSuperadmin;
 
     protected static ?int $sort = 7;
 

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Galeris;
 
 use App\Filament\Resources\Galeris\Pages\ManageGaleris;
 use App\Models\Galeri;
+use App\Support\GambarResponsif;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -47,7 +48,7 @@ class GaleriResource extends Resource
             ->components([
                 FileUpload::make('berkas')
                     ->label('Foto')
-                    ->image()
+                    ->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)
                     ->disk('public')
                     ->directory('galeri/asli')
                     ->visibility('public')

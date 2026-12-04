@@ -105,6 +105,21 @@ class Pendaftaran extends Model
     }
 
     /**
+     * Ada pendaftaran lain dari nomor WhatsApp yang sama dalam 24 jam terakhir?
+     * Nomor dibandingkan dalam bentuk 62xxx, apa pun format penulisannya.
+     */
+    public function pernahDaftarDalam24Jam(): bool
+    {
+        $inti = preg_replace('/^(\+62|62|0)/', '', $this->whatsapp);
+
+        return static::query()
+            ->whereKeyNot($this->getKey())
+            ->whereIn('whatsapp', ['0'.$inti, '62'.$inti, '+62'.$inti])
+            ->where('created_at', '>=', now()->subDay())
+            ->exists();
+    }
+
+    /**
      * Link wa.me untuk admin menghubungi pendaftar.
      */
     public function whatsappPendaftarUrl(): string

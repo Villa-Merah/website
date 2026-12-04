@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Artikels\ArtikelResource;
 use App\Filament\Resources\Galeris\GaleriResource;
 use App\Filament\Resources\Promos\PromoResource;
@@ -21,6 +22,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
  */
 class KesehatanKonten extends StatsOverviewWidget
 {
+    use KhususSuperadmin;
+
     protected static ?int $sort = 11;
 
     protected int|string|array $columnSpan = 'full';

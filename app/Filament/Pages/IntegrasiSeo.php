@@ -2,9 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Jobs\KirimLeadKeMeta;
 use App\Models\Pengaturan;
 use App\Models\PersetujuanCookie;
+use App\Support\GambarResponsif;
 use App\Support\Integrasi;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -35,6 +37,8 @@ use UnitEnum;
  */
 class IntegrasiSeo extends Page
 {
+    use KhususSuperadmin;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten Situs';
@@ -78,7 +82,7 @@ class IntegrasiSeo extends Page
                             ->helperText('120–160 karakter. Dipakai juga di llms.txt untuk mesin AI.'),
                         TextInput::make('seo.kata_kunci')->label('Meta keywords')->autocomplete('off')->placeholder('bimbel gambar, les gambar FSRD, persiapan tes gambar arsitektur')
                             ->helperText('Google tidak lagi memakai meta keywords untuk ranking, tapi beberapa mesin lain masih membacanya.'),
-                        FileUpload::make('seo.gambar_og')->label('Gambar share bawaan (Open Graph)')->image()->disk('public')->directory('situs/og')->visibility('public')
+                        FileUpload::make('seo.gambar_og')->label('Gambar share bawaan (Open Graph)')->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)->disk('public')->directory('situs/og')->visibility('public')
                             ->maxSize(5 * 1024)
                             ->helperText(fn (): string => 'Ukuran ideal 1200×630 px. Tampil saat link dibagikan di WhatsApp/Facebook. Kosongkan untuk tetap memakai gambar sekarang.'),
                         Text::make(new HtmlString('File untuk mesin pencari & AI dibuat otomatis: <a class="underline" href="'.route('sitemap').'" target="_blank">sitemap.xml</a>, <a class="underline" href="'.route('robots').'" target="_blank">robots.txt</a>, <a class="underline" href="'.route('llms').'" target="_blank">llms.txt</a>.')),

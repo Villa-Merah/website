@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Peran;
 use App\Support\GambarResponsif;
 use App\Support\SkorEeat;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -33,7 +35,18 @@ class Artikel extends Model
 
     protected static function booted(): void
     {
+        // Pemilik artikel = akun yang membuatnya (dasar hak akses Kontributor).
+        static::creating(function (Artikel $artikel) {
+            $artikel->penulis_id ??= auth()->id();
+        });
+
         static::saving(function (Artikel $artikel) {
+            // Kontributor tidak bisa menerbitkan/menjadwalkan; tanggal terbit hanya diisi Superadmin.
+            $pengguna = auth()->user();
+            if ($pengguna instanceof User && $pengguna->punyaPeran(Peran::Kontributor) && $artikel->isDirty('terbit_pada')) {
+                $artikel->terbit_pada = $artikel->getOriginal('terbit_pada');
+            }
+
             $artikel->slug = $artikel->slug ?: Str::slug($artikel->judul);
 
             if ($artikel->berkas_sampul && $artikel->isDirty('berkas_sampul')) {
@@ -42,6 +55,16 @@ class Artikel extends Model
 
             $artikel->skor_eeat = SkorEeat::hitung($artikel->attributesToArray())['skor'];
         });
+    }
+
+    /**
+     * Akun admin/kontributor yang membuat artikel (berbeda dari penulis_nama yang tampil di situs).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function pemilik(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'penulis_id');
     }
 
     /**

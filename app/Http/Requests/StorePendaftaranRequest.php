@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use App\Models\Cabang;
 use App\Models\Pendaftaran;
+use App\Support\PenjagaForm;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,6 +33,13 @@ class StorePendaftaranRequest extends FormRequest
             'minat' => ['required', Rule::in(Pendaftaran::MINAT)],
             'cabang' => ['required', Rule::in([...Cabang::query()->pluck('kode'), 'online'])],
             'catatan' => ['nullable', 'string', 'max:500'],
+            // Penjaga bot: honeypot harus kosong, token waktu harus sah.
+            PenjagaForm::HONEYPOT => ['prohibited'],
+            PenjagaForm::TOKEN => ['required', function (string $attribute, mixed $value, Closure $fail): void {
+                if ($pesan = PenjagaForm::periksa($value)) {
+                    $fail($pesan);
+                }
+            }],
         ];
     }
 
@@ -72,6 +81,8 @@ class StorePendaftaranRequest extends FormRequest
             'max' => ':Attribute maksimal :max karakter.',
             'email' => 'Format :attribute belum benar.',
             'whatsapp.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
+            PenjagaForm::HONEYPOT.'.prohibited' => 'Form tidak valid. Muat ulang halaman lalu kirim lagi.',
+            PenjagaForm::TOKEN.'.required' => 'Form tidak valid. Muat ulang halaman lalu kirim lagi.',
         ];
     }
 }

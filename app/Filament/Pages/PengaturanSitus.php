@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Models\Cabang;
 use App\Models\Galeri;
 use App\Models\Pengaturan;
@@ -40,6 +41,8 @@ use UnitEnum;
  */
 class PengaturanSitus extends Page
 {
+    use KhususSuperadmin;
+
     private const KUNCI = ['hero', 'pilihan', 'alasan', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
@@ -88,7 +91,7 @@ class PengaturanSitus extends Page
                                     ->disk('public')->directory('situs/video')->visibility('public')
                                     ->helperText('Versi lebih kecil (mis. 1280×720, di bawah 3 MB). Kosong = memakai video desktop.'),
                                 FileUpload::make('hero.poster')->label('Gambar diam (poster)')
-                                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(3 * 1024)
+                                    ->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)->maxSize(3 * 1024)
                                     ->disk('public')->directory('situs/video')->visibility('public')
                                     ->helperText('Frame pertama video, tampil sebelum video berjalan dan saat mode hemat data. Sangat disarankan.'),
                                 Toggle::make('hero.video_bawaan')->label('Kembali ke video bawaan (hapus video unggahan)')->columnSpanFull(),
@@ -211,7 +214,7 @@ class PengaturanSitus extends Page
                 ->imageHeight(140),
             FileUpload::make($awalan.'berkas')
                 ->label('Ganti foto')
-                ->image()
+                ->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)
                 ->disk('public')
                 ->directory('situs/asli')
                 ->visibility('public')

@@ -31,7 +31,7 @@ class PendaftaranTest extends TestCase
 
     public function test_pendaftaran_tersimpan_dan_diarahkan_ke_whatsapp_cabang(): void
     {
-        $this->post('/daftar', $this->dataValid())
+        $this->kirimDaftar($this->dataValid())
             ->assertRedirect(route('kontak').'#daftar')
             ->assertSessionHas('pendaftaran_nama', 'Rani Putri')
             ->assertSessionHas('pendaftaran_wa_url', fn (string $url) => str_starts_with($url, 'https://wa.me/6287881723674?text=')
@@ -46,7 +46,7 @@ class PendaftaranTest extends TestCase
 
     public function test_pendaftar_online_diarahkan_ke_admin_bandung(): void
     {
-        $this->post('/daftar', $this->dataValid(['cabang' => 'online']));
+        $this->kirimDaftar($this->dataValid(['cabang' => 'online']));
 
         $pendaftaran = Pendaftaran::sole();
 
@@ -55,7 +55,7 @@ class PendaftaranTest extends TestCase
 
     public function test_data_tidak_valid_ditolak(): void
     {
-        $this->post('/daftar', $this->dataValid(['nama' => '', 'whatsapp' => '12345', 'cabang' => 'surabaya']))
+        $this->kirimDaftar($this->dataValid(['nama' => '', 'whatsapp' => '12345', 'cabang' => 'surabaya']))
             ->assertSessionHasErrors(['nama', 'whatsapp', 'cabang']);
 
         $this->assertDatabaseCount('pendaftaran', 0);
@@ -64,7 +64,7 @@ class PendaftaranTest extends TestCase
     public function test_halaman_kontak_menampilkan_tombol_whatsapp_setelah_daftar(): void
     {
         $this->followingRedirects()
-            ->post('/daftar', $this->dataValid())
+            ->kirimDaftar($this->dataValid())
             ->assertOk()
             ->assertSee('Terima kasih, Rani Putri!')
             ->assertSee('data-wa-redirect', false);

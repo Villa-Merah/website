@@ -72,8 +72,8 @@ class CookieTest extends TestCase
         Http::fake();
         Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345', 'meta_capi_token' => Integrasi::enkripsi('TOKEN')]);
 
-        $this->post('/daftar', $this->dataDaftar());
-        $this->withUnencryptedCookie('vm_consent', $this->persetujuan(true, false))->post('/daftar', $this->dataDaftar());
+        $this->kirimDaftar($this->dataDaftar());
+        $this->withUnencryptedCookie('vm_consent', $this->persetujuan(true, false))->kirimDaftar($this->dataDaftar());
 
         Http::assertNothingSent();
     }
@@ -85,7 +85,7 @@ class CookieTest extends TestCase
         Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345', 'meta_capi_token' => Integrasi::enkripsi('TOKEN')]);
 
         $this->get('/')->assertDontSee('data-cookie-banner', false)->assertSee("fbq('consent', 'grant')", false);
-        $this->post('/daftar', $this->dataDaftar());
+        $this->kirimDaftar($this->dataDaftar());
 
         Http::assertSentCount(1);
     }

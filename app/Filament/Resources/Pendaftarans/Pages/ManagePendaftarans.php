@@ -22,6 +22,7 @@ class ManagePendaftarans extends ManageRecords
             Action::make('ekspor')
                 ->label('Unduh CSV')
                 ->icon(Heroicon::OutlinedArrowDownTray)
+                ->visible(fn (): bool => auth()->user()?->can('export', Pendaftaran::class) ?? false)
                 ->action(fn (): StreamedResponse => $this->eksporCsv()),
         ];
     }
@@ -31,6 +32,9 @@ class ManagePendaftarans extends ManageRecords
      */
     public function eksporCsv(): StreamedResponse
     {
+        // Method publik Livewire bisa dipanggil langsung, jadi izin dicek di sini juga.
+        abort_unless(auth()->user()?->can('export', Pendaftaran::class), 403);
+
         $cabang = PendaftaranResource::opsiCabang();
 
         return response()->streamDownload(function () use ($cabang) {

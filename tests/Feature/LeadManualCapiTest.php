@@ -103,8 +103,8 @@ class LeadManualCapiTest extends TestCase
         $data = ['nama' => 'Dewi', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'];
         $setuju = json_encode(['v' => Persetujuan::versi(), 'analitik' => true, 'pemasaran' => true, 't' => time()]);
 
-        $this->post('/daftar', $data);
-        $this->withUnencryptedCookie(Persetujuan::COOKIE, $setuju)->post('/daftar', [...$data, 'nama' => 'Eka']);
+        $this->kirimDaftar($data);
+        $this->withUnencryptedCookie(Persetujuan::COOKIE, $setuju)->kirimDaftar([...$data, 'nama' => 'Eka']);
 
         $this->assertFalse(Pendaftaran::query()->where('nama', 'Dewi')->value('izin_pemasaran'));
         $this->assertTrue(Pendaftaran::query()->where('nama', 'Eka')->value('izin_pemasaran'));

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Programs;
 
 use App\Filament\Resources\Programs\Pages\ManagePrograms;
 use App\Models\Program;
+use App\Support\GambarResponsif;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -98,7 +99,7 @@ class ProgramResource extends Resource
                         ->state(fn (Get $get): ?string => filled($get('gambar')) ? asset($get('gambar').'-800.webp') : null)
                         ->imageHeight(160),
                     FileUpload::make('berkas')->label(fn (Get $get): string => filled($get('gambar')) ? 'Ganti gambar' : 'Unggah gambar')
-                        ->image()->disk('public')->directory('program/asli')->visibility('public')->maxSize(15 * 1024)
+                        ->image()->acceptedFileTypes(GambarResponsif::TIPE_UNGGAHAN)->disk('public')->directory('program/asli')->visibility('public')->maxSize(15 * 1024)
                         ->required(fn (Get $get): bool => blank($get('gambar'))),
                     Hidden::make('gambar'),
                     TextInput::make('label')->placeholder('Tatap muka / Online / Gelombang 2')->maxLength(60),

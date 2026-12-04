@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Promos\PromoResource;
 use App\Models\Promo;
 use Filament\Tables\Columns\TextColumn;
@@ -10,6 +11,8 @@ use Filament\Widgets\TableWidget;
 
 class PerformaPromo extends TableWidget
 {
+    use KhususSuperadmin;
+
     protected static ?int $sort = 9;
 
     protected int|string|array $columnSpan = ['md' => 2, 'xl' => 2];

@@ -12,6 +12,11 @@ use Illuminate\Support\Str;
  */
 class GambarResponsif
 {
+    /**
+     * Tipe gambar yang boleh diunggah admin. SVG sengaja tidak diterima (bisa berisi script).
+     */
+    public const TIPE_UNGGAHAN = ['image/jpeg', 'image/png', 'image/webp'];
+
     public const UKURAN = [800, 1600];
 
     public static function buat(string $berkas, string $folder): string
