@@ -1,19 +1,23 @@
 @php
-    $d = $program->detail ?? [];
+    $induk = $program->induk;
+    // Turunan mewarisi isi program utama untuk bagian yang belum diisi sendiri.
+    $d = array_merge($induk?->detail ?? [], array_filter($program->detail ?? [], fn ($nilai): bool => filled($nilai)));
+    $kolom = fn (string $nama) => $program->{$nama} ?: $induk?->{$nama};
+    $baris = fn (string $kunci): array => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) ($d[$kunci] ?? '')) ?: [])));
     $urlWa = fn (string $pesan): ?string => $waUtama ? 'https://wa.me/'.$waUtama.'?text='.rawurlencode($pesan) : null;
     $waProgram = $urlWa('Halo Villa Merah, saya ingin tanya program '.$program->judul.'.');
     $biaya = $program->biaya ?: 'Hubungi kami';
     $info = array_filter([
-        'Durasi' => $program->durasi,
+        'Durasi' => $kolom('durasi'),
         'Jadwal' => $d['jadwal'] ?? null,
         'Lokasi' => $d['lokasi'] ?? null,
         'Kelas' => $d['kelas'] ?? null,
         'Mulai' => $d['mulai'] ?? null,
-        'Format' => $program->format,
-        'Jalur seleksi' => $program->jalur,
+        'Format' => $kolom('format'),
+        'Jalur seleksi' => $kolom('jalur'),
     ], fn ($nilai): bool => filled($nilai));
-    $cocok = $program->daftarBaris('cocok');
-    $fasilitas = $program->daftarBaris('fasilitas');
+    $cocok = $baris('cocok');
+    $fasilitas = $baris('fasilitas');
     $kurikulum = array_values(array_filter($d['kurikulum'] ?? [], fn ($m): bool => filled($m['judul'] ?? null)));
     $paketHarga = array_values(array_filter($d['paket_harga'] ?? [], fn ($p): bool => filled($p['nama'] ?? null)));
     $faq = array_values(array_filter($d['faq'] ?? [], fn ($f): bool => filled($f['tanya'] ?? null) && filled($f['jawab'] ?? null)));
@@ -22,12 +26,12 @@
         '@context' => 'https://schema.org',
         '@type' => 'Course',
         'name' => $program->judul,
-        'description' => $d['deskripsi'] ?? $program->ringkas,
+        'description' => $d['deskripsi'] ?? $program->ringkasan(),
         'provider' => ['@type' => 'EducationalOrganization', 'name' => 'Bimbel Gambar Villa Merah', 'url' => url('/')],
     ];
 @endphp
 
-<x-layouts.app :title="$program->judul" :description="str($d['deskripsi'] ?? $program->ringkas)->limit(155)->toString()">
+<x-layouts.app :title="$induk ? $program->judul.' · '.$induk->judul : $program->judul" :description="str($d['deskripsi'] ?? $program->ringkasan())->limit(155)->toString()">
     <script type="application/ld+json">{!! json_encode($schemaKursus, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 
     {{-- Pembuka + kartu ringkas --}}
@@ -38,6 +42,10 @@
                 <li aria-hidden="true">/</li>
                 <li><a href="{{ route('program') }}" class="hover:text-kuning">Program</a></li>
                 <li aria-hidden="true">/</li>
+                @if ($induk)
+                    <li><a href="{{ route('program.detail', $induk) }}" class="hover:text-kuning">{{ $induk->judul }}</a></li>
+                    <li aria-hidden="true">/</li>
+                @endif
                 <li class="text-putih" aria-current="page">{{ $program->judul }}</li>
             </ol>
         </nav>
@@ -45,12 +53,15 @@
         <div class="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
             <div>
                 <ul class="flex flex-wrap gap-2" aria-label="Ringkasan">
-                    @foreach (array_filter([$program->kategori, $program->untuk, $program->format, $d['angkatan'] ?? null, $program->label]) as $tag)
+                    @foreach (array_filter([$program->kategori, $kolom('untuk'), $kolom('format'), $d['angkatan'] ?? null, $program->label]) as $tag)
                         <li class="rounded-full border border-garis bg-navy-kartu px-3 py-1 text-xs font-semibold text-putih">{{ $tag }}</li>
                     @endforeach
                 </ul>
                 <h1 class="mt-5 text-4xl leading-tight md:text-5xl">{{ $program->judul }}</h1>
-                <p class="mt-5 max-w-2xl text-lg">{{ $d['deskripsi'] ?? $program->ringkas }}</p>
+                <p class="mt-5 max-w-2xl text-lg">{{ ($program->detail['deskripsi'] ?? null) ?: ($program->ringkas ?: ($d['deskripsi'] ?? $program->ringkasan())) }}</p>
+                @if ($induk)
+                    <p class="mt-3 text-sm">Bagian dari program <a href="{{ route('program.detail', $induk) }}" class="font-semibold text-kuning hover:underline">{{ $induk->judul }}</a>.</p>
+                @endif
 
                 @if ($program->sorotan)
                     <p class="mt-5 inline-block rounded-xl border border-kuning/40 bg-kuning/10 px-4 py-3 text-sm font-semibold text-putih">{{ $program->sorotan }}</p>
@@ -63,7 +74,7 @@
                     @endif
                 </div>
 
-                @if (! empty($program->paket))
+                @if ($program->turunan->isEmpty() && ! empty($program->paket))
                     <div class="mt-8">
                         <p class="text-xs font-bold tracking-widest text-kuning uppercase">Pilihan kelas</p>
                         <ul class="mt-3 flex flex-wrap gap-2">
@@ -98,6 +109,35 @@
             </aside>
         </div>
     </section>
+
+    {{-- Pilihan kelas (program turunan) --}}
+    @if ($program->turunan->isNotEmpty())
+        <section class="mx-auto mt-16 max-w-6xl px-4">
+            <x-section-heading label="Pilihan kelas">Pilih kelas <span class="sorot">yang paling pas</span></x-section-heading>
+            <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                @foreach ($program->turunan as $turunan)
+                    <a href="{{ route('program.detail', $turunan) }}" class="kartu group flex flex-col transition hover:-translate-y-1 hover:border-kuning">
+                        <div class="flex items-start justify-between gap-3">
+                            <h3 class="text-xl group-hover:text-kuning">{{ $turunan->judul }}</h3>
+                            @if (filled($turunan->label))
+                                <span class="shrink-0 rounded-full bg-kuning px-2.5 py-0.5 text-xs font-extrabold text-navy-gelap uppercase">{{ $turunan->label }}</span>
+                            @endif
+                        </div>
+                        @if (filled($turunan->ringkas))
+                            <p class="mt-2 text-sm">{{ str($turunan->ringkas)->limit(140) }}</p>
+                        @endif
+                        <dl class="mt-4 grid grow content-start gap-1 text-sm">
+                            @foreach (array_filter(['Untuk' => $turunan->untuk, 'Format' => $turunan->format, 'Durasi' => $turunan->durasi]) as $label => $nilai)
+                                <div class="flex justify-between gap-3"><dt>{{ $label }}</dt><dd class="text-right text-putih">{{ $nilai }}</dd></div>
+                            @endforeach
+                        </dl>
+                        <p class="mt-4 text-2xl font-extrabold text-kuning">{{ $turunan->biaya ?: 'Hubungi kami' }}</p>
+                        <span class="mt-3 font-bold text-putih group-hover:text-kuning">Lihat detail →</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- Cocok jika kamu… --}}
     @if ($cocok !== [])
@@ -237,7 +277,7 @@
     @if ($terkait->isNotEmpty())
         <section class="mx-auto mt-16 max-w-6xl px-4">
             <div class="flex flex-wrap items-end justify-between gap-4">
-                <h2 class="text-2xl md:text-3xl">Program terkait</h2>
+                <h2 class="text-2xl md:text-3xl">{{ $induk ? 'Pilihan kelas lain' : 'Program terkait' }}</h2>
                 <a href="{{ route('program') }}" class="font-bold text-kuning hover:underline">Semua program →</a>
             </div>
             <div class="mt-6 grid gap-5 md:grid-cols-3">
@@ -245,7 +285,7 @@
                     <a href="{{ route('program.detail', $item) }}" class="kartu group transition hover:-translate-y-1 hover:border-kuning">
                         <span class="text-xs font-bold tracking-widest text-kuning uppercase">{{ $item->untuk ?: $item->kategori }}</span>
                         <h3 class="mt-2 text-lg group-hover:text-kuning">{{ $item->judul }}</h3>
-                        <p class="mt-2 text-sm">{{ str($item->ringkas)->limit(90) }}</p>
+                        <p class="mt-2 text-sm">{{ str($item->ringkasan())->limit(90) }}</p>
                     </a>
                 @endforeach
             </div>

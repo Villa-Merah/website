@@ -57,19 +57,22 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-garis">
-                        @foreach ($daftar as $item)
-                            <tr class="bg-navy-gelap/60">
-                                <th scope="row" class="bg-navy-kartu px-4 py-3 font-bold text-putih">
+                        @foreach ($daftar->flatMap(fn ($utama) => [$utama, ...$utama->turunan]) as $item)
+                            <tr @class(['bg-navy-gelap/60' => ! $item->adalahTurunan(), 'bg-navy-gelap/30' => $item->adalahTurunan()])>
+                                <th scope="row" @class(['px-4 py-3 text-putih', 'bg-navy-kartu font-bold' => ! $item->adalahTurunan(), 'bg-navy-kartu/50 pl-8 font-semibold' => $item->adalahTurunan()])>
+                                    @if ($item->adalahTurunan())
+                                        <span class="text-kuning" aria-hidden="true">↳</span>
+                                    @endif
                                     {{ $item->judul }}
                                     @if (filled($item->label))
                                         <span class="ml-1 rounded-full bg-kuning px-2 py-0.5 text-[0.7rem] font-extrabold text-navy-gelap uppercase">{{ $item->label }}</span>
                                     @endif
                                 </th>
-                                <td class="px-4 py-3">{{ $item->untuk ?: '–' }}</td>
-                                <td class="px-4 py-3">{{ $item->jalur ?: '–' }}</td>
-                                <td class="px-4 py-3">{{ $item->format ?: '–' }}</td>
-                                <td class="px-4 py-3">{{ $item->durasi ?: '–' }}</td>
-                                <td class="px-4 py-3 font-semibold whitespace-nowrap text-putih">{{ $item->biaya ?: 'Hubungi kami' }}</td>
+                                <td class="px-4 py-3">{{ $item->untuk ?: ($item->adalahTurunan() ? '' : '–') }}</td>
+                                <td class="px-4 py-3">{{ $item->jalur ?: ($item->adalahTurunan() ? '' : '–') }}</td>
+                                <td class="px-4 py-3">{{ $item->format ?: ($item->adalahTurunan() ? '' : '–') }}</td>
+                                <td class="px-4 py-3">{{ $item->durasi ?: ($item->adalahTurunan() ? '' : '–') }}</td>
+                                <td class="px-4 py-3 font-semibold text-putih">{{ $item->biaya ?: 'Hubungi kami' }}</td>
                                 <td class="px-4 py-3 text-right"><a href="{{ route('program.detail', $item) }}" class="font-bold whitespace-nowrap text-kuning hover:underline">Detail →</a></td>
                             </tr>
                         @endforeach
@@ -87,16 +90,22 @@
                 <article id="{{ $item->kode }}" class="kartu flex scroll-mt-24 flex-col">
                     <span class="text-xs font-bold tracking-widest text-kuning uppercase">{{ $item->kategori }}</span>
                     <h3 class="mt-2 text-2xl">{{ $item->judul }}</h3>
-                    <p class="mt-3">{{ $item->ringkas }}</p>
+                    <p class="mt-3">{{ $item->ringkasan() }}</p>
 
                     @if ($item->sorotan)
                         <p class="mt-5 rounded-xl border border-kuning/40 bg-kuning/10 px-4 py-3 text-sm font-semibold text-putih">{{ $item->sorotan }}</p>
                     @endif
 
                     <ul class="mt-5 flex grow flex-wrap content-start gap-2">
-                        @foreach ($item->paket ?? [] as $paket)
-                            <li class="rounded-lg border border-garis bg-navy-gelap px-3 py-1.5 text-sm text-putih">{{ $paket }}</li>
-                        @endforeach
+                        @if ($item->turunan->isNotEmpty())
+                            @foreach ($item->turunan as $turunan)
+                                <li><a href="{{ route('program.detail', $turunan) }}" class="block rounded-lg border border-garis bg-navy-gelap px-3 py-1.5 text-sm text-putih transition hover:border-kuning hover:text-kuning">{{ $turunan->judul }}</a></li>
+                            @endforeach
+                        @else
+                            @foreach ($item->paket ?? [] as $paket)
+                                <li class="rounded-lg border border-garis bg-navy-gelap px-3 py-1.5 text-sm text-putih">{{ $paket }}</li>
+                            @endforeach
+                        @endif
                     </ul>
 
                     <div class="mt-6 flex flex-wrap gap-3">

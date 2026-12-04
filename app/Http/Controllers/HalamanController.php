@@ -77,7 +77,8 @@ class HalamanController extends Controller
     public function program(): View
     {
         return view('pages.program', [
-            'program' => Program::query()->aktif()->terurut()->get(),
+            'program' => Program::query()->utama()->aktif()->terurut()
+                ->with(['turunan' => fn ($query) => $query->aktif()])->get(),
             'halaman' => Pengaturan::ambil('halaman_program', []),
             'waUtama' => Cabang::query()->terurut()->value('wa'),
         ]);
@@ -85,11 +86,15 @@ class HalamanController extends Controller
 
     public function programDetail(Program $program): View
     {
-        abort_unless($program->aktif, 404);
+        $program->load(['induk', 'turunan' => fn ($query) => $query->aktif()]);
+        abort_unless($program->tampilDiSitus(), 404);
 
-        $terkait = Program::query()->aktif()->whereKeyNot($program->getKey())->terurut()->get()
-            ->sortByDesc(fn (Program $item): bool => $item->kategori === $program->kategori)
-            ->take(3);
+        // Turunan: tampilkan saudara satu program utama; program utama: program utama lain (kategori sama dulu).
+        $terkait = $program->adalahTurunan()
+            ? Program::query()->aktif()->where('parent_id', $program->parent_id)->whereKeyNot($program->getKey())->terurut()->take(3)->get()
+            : Program::query()->utama()->aktif()->whereKeyNot($program->getKey())->terurut()->get()
+                ->sortByDesc(fn (Program $item): bool => $item->kategori === $program->kategori)
+                ->take(3);
 
         return view('pages.program-detail', [
             'program' => $program,

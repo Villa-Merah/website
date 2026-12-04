@@ -4,11 +4,19 @@ namespace App\Models;
 
 use App\Models\Concerns\Berurutan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Program bimbel. Program utama (parent_id kosong) bisa punya program turunan,
+ * mis. "Reguler Seni Rupa Desain" → Gold, Advance, Platinum.
+ */
 #[Table('program')]
-#[Fillable(['kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'aktif', 'urutan'])]
+#[Fillable(['parent_id', 'kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'aktif', 'urutan'])]
 class Program extends Model
 {
     use Berurutan;
@@ -19,6 +27,79 @@ class Program extends Model
     protected function casts(): array
     {
         return ['paket' => 'array', 'detail' => 'array', 'aktif' => 'boolean'];
+    }
+
+    protected static function booted(): void
+    {
+        // Turunan selalu satu kategori dengan program utamanya, dan hanya satu tingkat (turunan tidak punya turunan).
+        static::saving(function (Program $program): void {
+            if ($program->parent_id === null) {
+                return;
+            }
+
+            $induk = self::query()->find($program->parent_id);
+
+            if ($induk === null || $induk->parent_id !== null || $induk->is($program)) {
+                $program->parent_id = null;
+
+                return;
+            }
+
+            $program->kategori = $induk->kategori;
+        });
+
+        // Kategori program utama yang diubah ikut diterapkan ke turunannya.
+        static::saved(function (Program $program): void {
+            if ($program->parent_id === null && $program->wasChanged('kategori')) {
+                $program->turunan()->update(['kategori' => $program->kategori]);
+            }
+        });
+    }
+
+    /**
+     * @return BelongsTo<Program, $this>
+     */
+    public function induk(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<Program, $this>
+     */
+    public function turunan(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('urutan')->orderBy('id');
+    }
+
+    /**
+     * Hanya program utama (bukan turunan).
+     */
+    #[Scope]
+    protected function utama(Builder $query): void
+    {
+        $query->whereNull('parent_id');
+    }
+
+    public function adalahTurunan(): bool
+    {
+        return $this->parent_id !== null;
+    }
+
+    /**
+     * Tampil di situs: aktif, dan bila turunan, program utamanya juga aktif.
+     */
+    public function tampilDiSitus(): bool
+    {
+        return $this->aktif && (! $this->adalahTurunan() || (bool) $this->induk?->aktif);
+    }
+
+    /**
+     * Ringkasan untuk kartu/tabel; turunan tanpa ringkasan memakai ringkasan program utama.
+     */
+    public function ringkasan(): string
+    {
+        return (string) ($this->ringkas ?: $this->induk?->ringkas);
     }
 
     /**

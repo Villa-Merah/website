@@ -5,21 +5,29 @@ namespace App\Filament\Resources\Programs;
 use App\Filament\Resources\Programs\Pages\ManagePrograms;
 use App\Models\Program;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class ProgramResource extends Resource
@@ -42,72 +50,99 @@ class ProgramResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->columns(2)
-            ->components([
-                TextInput::make('judul')->required()->maxLength(255),
-                TextInput::make('kategori')->required()->maxLength(60)->datalist(['Seni Rupa & Desain', 'Arsitektur', 'Online', 'Lainnya']),
-                TextInput::make('kode')->required()->alphaDash()->maxLength(40)->unique(ignoreRecord: true)
-                    ->helperText('Dipakai sebagai tautan, mis. /program#arsitektur.'),
-                TextInput::make('sorotan')->maxLength(255)->helperText('Satu kalimat keunggulan, tampil di kotak kuning.'),
-                Textarea::make('ringkas')->label('Ringkasan')->required()->rows(3)->columnSpanFull(),
-                TagsInput::make('paket')->placeholder('Ketik nama paket lalu Enter')->columnSpanFull(),
-                Section::make('Tabel perbandingan')
-                    ->description('Tampil di tabel halaman Program. Kolom yang kosong ditampilkan sebagai "–".')
-                    ->columns(3)->columnSpanFull()
-                    ->components([
-                        TextInput::make('label')->label('Label kecil')->maxLength(40)->datalist(['Populer', 'Paket hemat', 'Unggulan', 'Baru'])
-                            ->helperText('Mis. "Populer". Tulis hanya bila benar.'),
-                        TextInput::make('untuk')->label('Untuk')->maxLength(100)->placeholder('Kelas XII & alumni'),
-                        TextInput::make('jalur')->label('Jalur seleksi')->maxLength(100)->placeholder('SNBP / SNBT / Mandiri'),
-                        TextInput::make('format')->label('Format')->maxLength(100)->placeholder('Tatap muka / Hybrid / Online'),
-                        TextInput::make('durasi')->label('Durasi')->maxLength(60)->placeholder('± 6 bulan'),
-                        TextInput::make('biaya')->label('Biaya')->maxLength(60)->placeholder('Rp 9.000.000')
-                            ->helperText('Kosongkan untuk "Hubungi kami".'),
+        return $schema->columns(2)->components(self::komponenForm());
+    }
+
+    /**
+     * Isian program (dipakai form edit dan aksi "Tambah turunan").
+     *
+     * @return array<int, Component>
+     */
+    public static function komponenForm(bool $aksiTurunan = false): array
+    {
+        return [
+            Select::make('parent_id')->label('Program utama')
+                // Di aksi "Tambah turunan" program utama sudah pasti (baris yang diklik).
+                ->hidden($aksiTurunan)
+                ->options(fn (?Program $record): array => Program::query()->utama()->when($record, fn ($q) => $q->whereKeyNot($record->getKey()))->terurut()->pluck('judul', 'id')->all())
+                ->placeholder('— Ini program utama —')
+                ->live()
+                ->disabled(fn (?Program $record): bool => (bool) $record?->turunan()->exists())
+                ->helperText(fn (?Program $record): string => $record?->turunan()->exists()
+                    ? 'Program ini punya turunan, jadi tetap menjadi program utama.'
+                    : 'Pilih bila ini turunan, mis. "Gold" di bawah "Reguler Seni Rupa Desain". Kategori mengikuti program utama.')
+                ->columnSpanFull(),
+            TextInput::make('judul')->required()->maxLength(255),
+            TextInput::make('kategori')->maxLength(60)->datalist(['Seni Rupa & Desain', 'Arsitektur', 'Online', 'Lainnya'])
+                ->hidden($aksiTurunan)
+                ->required(fn (Get $get): bool => blank($get('parent_id')))
+                ->disabled(fn (Get $get): bool => filled($get('parent_id')))
+                ->helperText(fn (Get $get): ?string => filled($get('parent_id')) ? 'Otomatis sama dengan program utama.' : null),
+            TextInput::make('kode')->required()->alphaDash()->maxLength(40)->unique(ignoreRecord: ! $aksiTurunan)
+                ->helperText('Alamat halaman detail, mis. /program/srd-gold.'),
+            TextInput::make('sorotan')->maxLength(255)->helperText('Satu kalimat keunggulan, tampil di kotak kuning.'),
+            Textarea::make('ringkas')->label('Ringkasan')->rows(3)->columnSpanFull()
+                ->required(fn (Get $get): bool => ! $aksiTurunan && blank($get('parent_id')))
+                ->helperText(fn (Get $get): ?string => filled($get('parent_id')) ? 'Boleh kosong: memakai ringkasan program utama.' : null),
+            TagsInput::make('paket')->label('Paket (tanpa halaman sendiri)')->placeholder('Ketik nama paket lalu Enter')->columnSpanFull()
+                ->helperText('Tampil sebagai label bila program ini belum punya turunan.')
+                ->visible(fn (Get $get): bool => ! $aksiTurunan && blank($get('parent_id'))),
+            Section::make('Tabel perbandingan')
+                ->description('Tampil di tabel halaman Program. Kolom yang kosong ditampilkan sebagai "–".')
+                ->columns(3)->columnSpanFull()
+                ->components([
+                    TextInput::make('label')->label('Label kecil')->maxLength(40)->datalist(['Populer', 'Paket hemat', 'Unggulan', 'Baru'])
+                        ->helperText('Mis. "Populer". Tulis hanya bila benar.'),
+                    TextInput::make('untuk')->label('Untuk')->maxLength(100)->placeholder('Kelas XII & alumni'),
+                    TextInput::make('jalur')->label('Jalur seleksi')->maxLength(100)->placeholder('SNBP / SNBT / Mandiri'),
+                    TextInput::make('format')->label('Format')->maxLength(100)->placeholder('Tatap muka / Hybrid / Online'),
+                    TextInput::make('durasi')->label('Durasi')->maxLength(60)->placeholder('± 6 bulan'),
+                    TextInput::make('biaya')->label('Biaya')->maxLength(60)->placeholder('Rp 9.000.000')
+                        ->helperText('Kosongkan untuk "Hubungi kami".'),
+                ]),
+            Section::make('Halaman detail (/program/kode)')
+                ->description('Bagian yang dikosongkan tidak ditampilkan. Tulis hanya yang benar dan masih berlaku.')
+                ->collapsible()->collapsed()->columnSpanFull()
+                ->components([
+                    Grid::make(3)->components([
+                        TextInput::make('detail.angkatan')->label('Angkatan')->placeholder('Angkatan 2027'),
+                        TextInput::make('detail.jadwal')->label('Jadwal')->placeholder('3× / minggu, 2 jam'),
+                        TextInput::make('detail.lokasi')->label('Lokasi')->placeholder('Bandung · Jakarta · Online'),
+                        TextInput::make('detail.kelas')->label('Kapasitas kelas')->placeholder('Maks. 12 siswa'),
+                        TextInput::make('detail.mulai')->label('Mulai')->placeholder('Januari 2027'),
+                        TextInput::make('detail.catatan_biaya')->label('Catatan di bawah biaya')->placeholder('Bisa dicicil 2×'),
                     ]),
-                Section::make('Halaman detail (/program/kode)')
-                    ->description('Bagian yang dikosongkan tidak ditampilkan. Tulis hanya yang benar dan masih berlaku.')
-                    ->collapsible()->collapsed()->columnSpanFull()
-                    ->components([
-                        Grid::make(3)->components([
-                            TextInput::make('detail.angkatan')->label('Angkatan')->placeholder('Angkatan 2027'),
-                            TextInput::make('detail.jadwal')->label('Jadwal')->placeholder('3× / minggu, 2 jam'),
-                            TextInput::make('detail.lokasi')->label('Lokasi')->placeholder('Bandung · Jakarta · Online'),
-                            TextInput::make('detail.kelas')->label('Kapasitas kelas')->placeholder('Maks. 12 siswa'),
-                            TextInput::make('detail.mulai')->label('Mulai')->placeholder('Januari 2027'),
-                            TextInput::make('detail.catatan_biaya')->label('Catatan di bawah biaya')->placeholder('Bisa dicicil 2×'),
+                    Textarea::make('detail.deskripsi')->label('Deskripsi pembuka')->rows(2)
+                        ->helperText('Kosong = memakai Ringkasan.'),
+                    Textarea::make('detail.cocok')->label('Cocok jika kamu… (satu poin per baris)')->rows(4),
+                    Textarea::make('detail.kurikulum_intro')->label('Pengantar kurikulum')->rows(2),
+                    Repeater::make('detail.kurikulum')->label('Modul kurikulum')->reorderable()->grid(2)->defaultItems(0)
+                        ->components([
+                            TextInput::make('judul')->required(),
+                            Textarea::make('isi')->rows(2),
                         ]),
-                        Textarea::make('detail.deskripsi')->label('Deskripsi pembuka')->rows(2)
-                            ->helperText('Kosong = memakai Ringkasan.'),
-                        Textarea::make('detail.cocok')->label('Cocok jika kamu… (satu poin per baris)')->rows(4),
-                        Textarea::make('detail.kurikulum_intro')->label('Pengantar kurikulum')->rows(2),
-                        Repeater::make('detail.kurikulum')->label('Modul kurikulum')->reorderable()->grid(2)->defaultItems(0)
-                            ->components([
-                                TextInput::make('judul')->required(),
-                                Textarea::make('isi')->rows(2),
-                            ]),
-                        Textarea::make('detail.fasilitas')->label('Fasilitas (satu per baris)')->rows(5),
-                        Repeater::make('detail.paket_harga')->label('Pilihan paket & harga')->reorderable()->grid(2)->defaultItems(0)
-                            ->components([
-                                TextInput::make('nama')->required(),
-                                TextInput::make('label')->label('Label kecil')->placeholder('Hemat'),
-                                Textarea::make('isi')->label('Keterangan')->rows(2),
-                                TextInput::make('harga')->placeholder('Rp 9.000.000')->helperText('Kosong = "Hubungi kami".'),
-                            ]),
-                        Repeater::make('detail.faq')->label('FAQ program')->reorderable()->defaultItems(0)
-                            ->components([
-                                TextInput::make('tanya')->label('Pertanyaan')->required(),
-                                Textarea::make('jawab')->label('Jawaban')->required()->rows(2),
-                            ]),
-                        Grid::make(3)->components([
-                            Textarea::make('detail.testimoni_kutipan')->label('Kutipan testimoni')->rows(2)->columnSpan(3)
-                                ->helperText('Hanya kutipan asli dari alumni yang sudah memberi izin.'),
-                            TextInput::make('detail.testimoni_nama')->label('Nama alumni'),
-                            TextInput::make('detail.testimoni_keterangan')->label('Keterangan')->placeholder('SMAK Penabur · alumni Intensif SNBT')->columnSpan(2),
+                    Textarea::make('detail.fasilitas')->label('Fasilitas (satu per baris)')->rows(5),
+                    Repeater::make('detail.paket_harga')->label('Pilihan paket & harga')->reorderable()->grid(2)->defaultItems(0)
+                        ->components([
+                            TextInput::make('nama')->required(),
+                            TextInput::make('label')->label('Label kecil')->placeholder('Hemat'),
+                            Textarea::make('isi')->label('Keterangan')->rows(2),
+                            TextInput::make('harga')->placeholder('Rp 9.000.000')->helperText('Kosong = "Hubungi kami".'),
                         ]),
+                    Repeater::make('detail.faq')->label('FAQ program')->reorderable()->defaultItems(0)
+                        ->components([
+                            TextInput::make('tanya')->label('Pertanyaan')->required(),
+                            Textarea::make('jawab')->label('Jawaban')->required()->rows(2),
+                        ]),
+                    Grid::make(3)->components([
+                        Textarea::make('detail.testimoni_kutipan')->label('Kutipan testimoni')->rows(2)->columnSpan(3)
+                            ->helperText('Hanya kutipan asli dari alumni yang sudah memberi izin.'),
+                        TextInput::make('detail.testimoni_nama')->label('Nama alumni'),
+                        TextInput::make('detail.testimoni_keterangan')->label('Keterangan')->placeholder('SMAK Penabur · alumni Intensif SNBT')->columnSpan(2),
                     ]),
-                Toggle::make('aktif')->default(true),
-            ]);
+                ]),
+            Toggle::make('aktif')->default(true),
+        ];
     }
 
     public static function table(Table $table): Table
@@ -117,13 +152,32 @@ class ProgramResource extends Resource
             ->defaultSort('urutan')
             ->paginated(false)
             ->columns([
-                TextColumn::make('judul')->searchable()->weight('bold'),
+                TextColumn::make('judul')->searchable()->weight('bold')
+                    ->formatStateUsing(fn (string $state, Program $record): string => $record->adalahTurunan() ? "↳ {$state}" : $state)
+                    ->description(fn (Program $record): ?string => $record->adalahTurunan() ? 'Turunan: '.$record->induk?->judul : ($record->turunan_count ? $record->turunan_count.' turunan' : null)),
                 TextColumn::make('kategori')->badge(),
                 TextColumn::make('untuk'),
                 TextColumn::make('biaya')->placeholder('Hubungi kami'),
                 ToggleColumn::make('aktif'),
             ])
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('induk')->withCount('turunan'))
+            ->filters([
+                SelectFilter::make('parent_id')->label('Turunan dari')
+                    ->options(fn (): array => Program::query()->utama()->terurut()->pluck('judul', 'id')->all()),
+                TernaryFilter::make('jenis')->label('Jenis')
+                    ->placeholder('Semua')->trueLabel('Program utama')->falseLabel('Turunan')
+                    ->queries(true: fn (Builder $q) => $q->whereNull('parent_id'), false: fn (Builder $q) => $q->whereNotNull('parent_id')),
+            ])
             ->recordActions([
+                Action::make('tambahTurunan')->label('Tambah turunan')->icon(Heroicon::OutlinedPlus)->color('gray')
+                    ->visible(fn (Program $record): bool => ! $record->adalahTurunan())
+                    ->modalHeading(fn (Program $record): string => "Tambah turunan: {$record->judul}")
+                    ->schema(self::komponenForm(aksiTurunan: true))
+                    ->fillForm(fn (Program $record): array => ['kode' => $record->kode.'-', 'aktif' => true])
+                    ->action(function (array $data, Program $record): void {
+                        Program::query()->create([...$data, 'parent_id' => $record->id]);
+                        Notification::make()->success()->title('Turunan ditambahkan')->send();
+                    }),
                 EditAction::make(),
                 DeleteAction::make(),
             ]);
