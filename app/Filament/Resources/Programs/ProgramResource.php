@@ -8,12 +8,15 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
@@ -87,6 +90,20 @@ class ProgramResource extends Resource
             TagsInput::make('paket')->label('Paket (tanpa halaman sendiri)')->placeholder('Ketik nama paket lalu Enter')->columnSpanFull()
                 ->helperText('Tampil sebagai label bila program ini belum punya turunan.')
                 ->visible(fn (Get $get): bool => ! $aksiTurunan && blank($get('parent_id'))),
+            Repeater::make('brosur')->label('Gambar brosur')->columnSpanFull()->reorderable()->grid(3)->defaultItems(0)->collapsible()
+                ->helperText('Tampil di halaman detail program. JPG/PNG sampai 15 MB, otomatis diperkecil ke WebP.')
+                ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
+                ->components([
+                    ImageEntry::make('pratinjau')->hiddenLabel()
+                        ->state(fn (Get $get): ?string => filled($get('gambar')) ? asset($get('gambar').'-800.webp') : null)
+                        ->imageHeight(160),
+                    FileUpload::make('berkas')->label(fn (Get $get): string => filled($get('gambar')) ? 'Ganti gambar' : 'Unggah gambar')
+                        ->image()->disk('public')->directory('program/asli')->visibility('public')->maxSize(15 * 1024)
+                        ->required(fn (Get $get): bool => blank($get('gambar'))),
+                    Hidden::make('gambar'),
+                    TextInput::make('label')->placeholder('Tatap muka / Online / Gelombang 2')->maxLength(60),
+                    TextInput::make('alt')->label('Deskripsi gambar (alt)')->maxLength(200),
+                ]),
             Section::make('Tabel perbandingan')
                 ->description('Tampil di tabel halaman Program. Kolom yang kosong ditampilkan sebagai "–".')
                 ->columns(3)->columnSpanFull()

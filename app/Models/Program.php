@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Berurutan;
+use App\Support\GambarResponsif;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * mis. "Reguler Seni Rupa Desain" → Gold, Advance, Platinum.
  */
 #[Table('program')]
-#[Fillable(['parent_id', 'kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'aktif', 'urutan'])]
+#[Fillable(['parent_id', 'kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'brosur', 'aktif', 'urutan'])]
 class Program extends Model
 {
     use Berurutan;
@@ -26,11 +27,27 @@ class Program extends Model
      */
     protected function casts(): array
     {
-        return ['paket' => 'array', 'detail' => 'array', 'aktif' => 'boolean'];
+        return ['paket' => 'array', 'detail' => 'array', 'brosur' => 'array', 'aktif' => 'boolean'];
     }
 
     protected static function booted(): void
     {
+        // Brosur yang baru diunggah dari admin dibuat versi WebP 800/1600, lalu kolom unggahannya dikosongkan.
+        static::saving(function (Program $program): void {
+            if (! is_array($program->brosur)) {
+                return;
+            }
+
+            $program->brosur = array_values(array_filter(array_map(function (array $item): ?array {
+                if (filled($item['berkas'] ?? null)) {
+                    $item['gambar'] = GambarResponsif::buat($item['berkas'], 'program');
+                }
+                unset($item['berkas']);
+
+                return filled($item['gambar'] ?? null) ? $item : null;
+            }, $program->brosur)));
+        });
+
         // Turunan selalu satu kategori dengan program utamanya, dan hanya satu tingkat (turunan tidak punya turunan).
         static::saving(function (Program $program): void {
             if ($program->parent_id === null) {

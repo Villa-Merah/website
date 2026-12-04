@@ -110,6 +110,28 @@
         </div>
     </section>
 
+    {{-- Brosur program --}}
+    @if (! empty($program->brosur))
+        <section class="mx-auto mt-16 max-w-6xl px-4" id="brosur">
+            <x-section-heading label="Brosur">Info lengkap <span class="sorot">{{ $program->judul }}</span>
+                <x-slot:description>Klik gambar untuk melihat ukuran penuh.</x-slot:description>
+            </x-section-heading>
+            <div @class(['mt-8 grid gap-5', 'sm:grid-cols-2' => count($program->brosur) > 1, 'lg:grid-cols-3' => count($program->brosur) > 2, 'max-w-md' => count($program->brosur) === 1])>
+                @foreach ($program->brosur as $brosur)
+                    <figure class="group">
+                        <a href="{{ asset($brosur['gambar'].'-1600.webp') }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl border border-garis bg-navy-kartu transition hover:border-kuning"
+                           aria-label="Buka brosur {{ $brosur['label'] ?? $program->judul }} ukuran penuh">
+                            <x-foto :path="$brosur['gambar']" :alt="$brosur['alt'] ?? 'Brosur '.$program->judul" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[2481/3508] h-auto rounded-none border-0 transition duration-500 group-hover:scale-[1.02]" />
+                        </a>
+                        @if (filled($brosur['label'] ?? null))
+                            <figcaption class="mt-2 text-sm font-semibold text-putih">{{ $brosur['label'] }}</figcaption>
+                        @endif
+                    </figure>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Pilihan kelas (program turunan) --}}
     @if ($program->turunan->isNotEmpty())
         <section class="mx-auto mt-16 max-w-6xl px-4">
@@ -117,6 +139,11 @@
             <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($program->turunan as $turunan)
                     <a href="{{ route('program.detail', $turunan) }}" class="kartu group flex flex-col transition hover:-translate-y-1 hover:border-kuning">
+                        @if (! empty($turunan->brosur))
+                            <div class="-mx-6 -mt-6 mb-4 aspect-4/3 overflow-hidden rounded-t-2xl">
+                                <x-foto :path="$turunan->brosur[0]['gambar']" :alt="'Brosur '.$turunan->judul" sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" class="rounded-none border-0 object-top" />
+                            </div>
+                        @endif
                         <div class="flex items-start justify-between gap-3">
                             <h3 class="text-xl group-hover:text-kuning">{{ $turunan->judul }}</h3>
                             @if (filled($turunan->label))
