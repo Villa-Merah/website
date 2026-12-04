@@ -83,6 +83,22 @@ class HalamanController extends Controller
         ]);
     }
 
+    public function programDetail(Program $program): View
+    {
+        abort_unless($program->aktif, 404);
+
+        $terkait = Program::query()->aktif()->whereKeyNot($program->getKey())->terurut()->get()
+            ->sortByDesc(fn (Program $item): bool => $item->kategori === $program->kategori)
+            ->take(3);
+
+        return view('pages.program-detail', [
+            'program' => $program,
+            'terkait' => $terkait,
+            'karya' => Galeri::query()->aktif()->where('kategori', 'karya')->terurut()->take(4)->get(),
+            'waUtama' => Cabang::query()->terurut()->value('wa'),
+        ]);
+    }
+
     public function jalurMasuk(): View
     {
         return view('pages.jalur-masuk', ['jalur' => JalurMasuk::query()->terurut()->get()]);

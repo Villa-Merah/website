@@ -16,6 +16,7 @@ class SeoController extends Controller
             ->view('sitemap', [
                 'halaman' => ['beranda', 'program', 'jalur-masuk', 'galeri', 'testimoni', 'kontak', 'faq', 'kelulusan', 'artikel.index', 'privasi'],
                 'artikel' => Artikel::query()->terbit()->where('noindex', false)->latest('terbit_pada')->get(['slug', 'updated_at']),
+                'program' => Program::query()->aktif()->terurut()->get(['kode', 'updated_at']),
             ])
             ->header('Content-Type', 'application/xml');
     }

@@ -7,11 +7,13 @@ use App\Models\Program;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -62,6 +64,47 @@ class ProgramResource extends Resource
                         TextInput::make('durasi')->label('Durasi')->maxLength(60)->placeholder('± 6 bulan'),
                         TextInput::make('biaya')->label('Biaya')->maxLength(60)->placeholder('Rp 9.000.000')
                             ->helperText('Kosongkan untuk "Hubungi kami".'),
+                    ]),
+                Section::make('Halaman detail (/program/kode)')
+                    ->description('Bagian yang dikosongkan tidak ditampilkan. Tulis hanya yang benar dan masih berlaku.')
+                    ->collapsible()->collapsed()->columnSpanFull()
+                    ->components([
+                        Grid::make(3)->components([
+                            TextInput::make('detail.angkatan')->label('Angkatan')->placeholder('Angkatan 2027'),
+                            TextInput::make('detail.jadwal')->label('Jadwal')->placeholder('3× / minggu, 2 jam'),
+                            TextInput::make('detail.lokasi')->label('Lokasi')->placeholder('Bandung · Jakarta · Online'),
+                            TextInput::make('detail.kelas')->label('Kapasitas kelas')->placeholder('Maks. 12 siswa'),
+                            TextInput::make('detail.mulai')->label('Mulai')->placeholder('Januari 2027'),
+                            TextInput::make('detail.catatan_biaya')->label('Catatan di bawah biaya')->placeholder('Bisa dicicil 2×'),
+                        ]),
+                        Textarea::make('detail.deskripsi')->label('Deskripsi pembuka')->rows(2)
+                            ->helperText('Kosong = memakai Ringkasan.'),
+                        Textarea::make('detail.cocok')->label('Cocok jika kamu… (satu poin per baris)')->rows(4),
+                        Textarea::make('detail.kurikulum_intro')->label('Pengantar kurikulum')->rows(2),
+                        Repeater::make('detail.kurikulum')->label('Modul kurikulum')->reorderable()->grid(2)->defaultItems(0)
+                            ->components([
+                                TextInput::make('judul')->required(),
+                                Textarea::make('isi')->rows(2),
+                            ]),
+                        Textarea::make('detail.fasilitas')->label('Fasilitas (satu per baris)')->rows(5),
+                        Repeater::make('detail.paket_harga')->label('Pilihan paket & harga')->reorderable()->grid(2)->defaultItems(0)
+                            ->components([
+                                TextInput::make('nama')->required(),
+                                TextInput::make('label')->label('Label kecil')->placeholder('Hemat'),
+                                Textarea::make('isi')->label('Keterangan')->rows(2),
+                                TextInput::make('harga')->placeholder('Rp 9.000.000')->helperText('Kosong = "Hubungi kami".'),
+                            ]),
+                        Repeater::make('detail.faq')->label('FAQ program')->reorderable()->defaultItems(0)
+                            ->components([
+                                TextInput::make('tanya')->label('Pertanyaan')->required(),
+                                Textarea::make('jawab')->label('Jawaban')->required()->rows(2),
+                            ]),
+                        Grid::make(3)->components([
+                            Textarea::make('detail.testimoni_kutipan')->label('Kutipan testimoni')->rows(2)->columnSpan(3)
+                                ->helperText('Hanya kutipan asli dari alumni yang sudah memberi izin.'),
+                            TextInput::make('detail.testimoni_nama')->label('Nama alumni'),
+                            TextInput::make('detail.testimoni_keterangan')->label('Keterangan')->placeholder('SMAK Penabur · alumni Intensif SNBT')->columnSpan(2),
+                        ]),
                     ]),
                 Toggle::make('aktif')->default(true),
             ]);

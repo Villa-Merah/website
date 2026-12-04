@@ -14,6 +14,7 @@ Route::middleware(CatatKunjungan::class)->group(function () {
     Route::controller(HalamanController::class)->group(function () {
         Route::get('/', 'beranda')->name('beranda');
         Route::get('/program', 'program')->name('program');
+        Route::get('/program/{program:kode}', 'programDetail')->name('program.detail');
         Route::get('/jalur-masuk', 'jalurMasuk')->name('jalur-masuk');
         Route::get('/galeri', 'galeri')->name('galeri');
         Route::get('/testimoni', 'testimoni')->name('testimoni');

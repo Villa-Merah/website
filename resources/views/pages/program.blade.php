@@ -70,7 +70,7 @@
                                 <td class="px-4 py-3">{{ $item->format ?: '–' }}</td>
                                 <td class="px-4 py-3">{{ $item->durasi ?: '–' }}</td>
                                 <td class="px-4 py-3 font-semibold whitespace-nowrap text-putih">{{ $item->biaya ?: 'Hubungi kami' }}</td>
-                                <td class="px-4 py-3 text-right"><a href="#{{ $item->kode }}" class="font-bold whitespace-nowrap text-kuning hover:underline">Detail ↓</a></td>
+                                <td class="px-4 py-3 text-right"><a href="{{ route('program.detail', $item) }}" class="font-bold whitespace-nowrap text-kuning hover:underline">Detail →</a></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -100,7 +100,7 @@
                     </ul>
 
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="{{ route('kontak') }}#daftar" class="btn-cta">Daftar trial class</a>
+                        <a href="{{ route('program.detail', $item) }}" class="btn-cta">Lihat detail</a>
                         @if ($wa = $urlWa('Halo Villa Merah, saya ingin bertanya tentang program '.$item->judul.'.'))
                             <a href="{{ $wa }}" class="btn-ghost" target="_blank" rel="noopener">Tanya via WhatsApp</a>
                         @endif
