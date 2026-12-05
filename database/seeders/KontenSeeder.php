@@ -53,6 +53,9 @@ class KontenSeeder extends Seeder
             ['kategori' => 'kegiatan', 'nama' => 'kelas-proporsi-wajah', 'judul' => 'Materi proporsi wajah', 'alt' => 'Pengajar menunjukkan contoh gambar proporsi wajah kepada siswa', 'beranda' => false],
             ['kategori' => 'kegiatan', 'nama' => 'kelas-gambar-figur', 'judul' => 'Gambar figur', 'alt' => 'Siswa menggambar figur manusia sementara pengajar mencontohkan di papan', 'beranda' => false],
             ['kategori' => 'kegiatan', 'nama' => 'kelas-papan-figur', 'judul' => 'Anatomi & figur', 'alt' => 'Pengajar menerangkan anatomi figur di papan kepada siswa yang sedang menggambar', 'beranda' => false],
+            ['kategori' => 'kegiatan', 'nama' => 'kelas-bimbingan-pengajar', 'judul' => 'Bimbingan langsung pengajar', 'alt' => 'Pengajar membimbing siswa menggambar sketsa di meja studio', 'beranda' => false],
+            ['kategori' => 'kegiatan', 'nama' => 'kelas-meja-panjang', 'judul' => 'Latihan bersama di studio', 'alt' => 'Siswa menggambar bersama di meja panjang sementara pengajar memeriksa karya', 'beranda' => false],
+            ['kategori' => 'kegiatan', 'nama' => 'kelas-materi-figur-papan', 'judul' => 'Materi proporsi figur', 'alt' => 'Pengajar menerangkan proporsi figur manusia di papan tulis kepada siswa', 'beranda' => false],
             ...collect($konten['karya'])->map(fn (array $item) => ['kategori' => 'karya', ...$item, 'beranda' => $item['portrait']]),
             ...collect($konten['art_camp'])->map(fn (array $item) => ['kategori' => 'art_camp', ...$item]),
         ])->map(fn (array $item) => [

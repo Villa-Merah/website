@@ -24,7 +24,6 @@ class HalamanController extends Controller
 
         return view('pages.beranda', [
             'hero' => Pengaturan::ambil('hero', []),
-            'waUtama' => Cabang::query()->terurut()->value('wa'),
             'pilihan' => Pengaturan::ambil('pilihan', []),
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
