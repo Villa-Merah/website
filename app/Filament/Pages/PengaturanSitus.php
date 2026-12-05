@@ -125,6 +125,8 @@ class PengaturanSitus extends Page
                             ->components([
                                 TextInput::make('judul')->required(),
                                 Textarea::make('isi')->required()->rows(2),
+                                // Tanpa foto: kartu memakai foto kelas bawaan sesuai urutan.
+                                ...self::fieldFoto(altWajib: false),
                             ]),
                         Section::make('Slider foto kegiatan')
                             ->description('Foto diatur di menu Galeri: kategori "Kegiatan Kelas" yang dicentang tampil di beranda (maks. 8).')
@@ -205,7 +207,7 @@ class PengaturanSitus extends Page
      *
      * @return array<int, Component>
      */
-    private static function fieldFoto(string $awalan = ''): array
+    private static function fieldFoto(string $awalan = '', bool $altWajib = true): array
     {
         return [
             ImageEntry::make($awalan.'pratinjau')
@@ -221,7 +223,7 @@ class PengaturanSitus extends Page
                 ->maxSize(15 * 1024)
                 ->helperText('Opsional. JPG/PNG sampai 15 MB, otomatis diperkecil ke WebP.'),
             Hidden::make($awalan.'gambar'),
-            Textarea::make($awalan.'alt')->label('Deskripsi foto (alt)')->required()->rows(2)->maxLength(300),
+            Textarea::make($awalan.'alt')->label('Deskripsi foto (alt)')->required($altWajib)->rows(2)->maxLength(300),
         ];
     }
 
@@ -281,6 +283,7 @@ class PengaturanSitus extends Page
         $data = $this->form->getState();
 
         $data['sejarah'] = $this->prosesFoto($data['sejarah'] ?? []);
+        $data['alasan']['item'] = array_values(array_map(fn (array $kartu): array => $this->prosesFoto($kartu), $data['alasan']['item'] ?? []));
         $data['hero'] = $this->prosesVideo($data['hero'] ?? [], Pengaturan::ambil('hero', []));
 
         foreach (self::KUNCI as $kunci) {

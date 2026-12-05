@@ -259,11 +259,25 @@
                 </x-section-heading>
 
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @php
+                        // Foto bawaan per urutan kartu bila admin belum mengunggah foto sendiri.
+                        $fotoAlasanBawaan = ['kelas-papan-figur', 'artcamp-materi-utbk', 'artcamp-membuat-maket', 'kelas-proporsi-wajah', 'kelas-latihan-mandiri', 'kelas-gambar-figur'];
+                    @endphp
                     @foreach (array_values($alasan['item'] ?? []) as $nomor => $kartu)
-                        <div class="kartu">
-                            <span class="grid size-10 place-items-center rounded-lg bg-kuning font-extrabold text-navy-gelap">{{ $nomor + 1 }}</span>
-                            <h3 class="mt-4 text-lg">{{ $kartu['judul'] }}</h3>
-                            <p class="mt-2 text-sm">{{ $kartu['isi'] }}</p>
+                        <div class="kartu flex flex-col overflow-hidden p-0">
+                            <div class="relative aspect-[4/3]">
+                                <x-foto
+                                    :path="filled($kartu['gambar'] ?? null) ? $kartu['gambar'] : 'images/'.$fotoAlasanBawaan[$nomor % count($fotoAlasanBawaan)]"
+                                    :alt="($kartu['alt'] ?? null) ?: $kartu['judul']"
+                                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                                    class="absolute inset-0 rounded-none! border-0!"
+                                />
+                                <span class="absolute left-4 top-4 grid size-10 place-items-center rounded-lg bg-kuning font-extrabold text-navy-gelap shadow-lg">{{ $nomor + 1 }}</span>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-lg">{{ $kartu['judul'] }}</h3>
+                                <p class="mt-2 text-sm">{{ $kartu['isi'] }}</p>
+                            </div>
                         </div>
                     @endforeach
                 </div>

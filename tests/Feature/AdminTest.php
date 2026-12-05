@@ -78,6 +78,31 @@ class AdminTest extends TestCase
         $this->get('/')->assertSee($sejarah['gambar'].'-800.webp', false)->assertSee('pengajar berpengalaman');
     }
 
+    public function test_kartu_alasan_memakai_foto_bawaan_atau_foto_unggahan(): void
+    {
+        Storage::fake('public');
+        $this->get('/')->assertSee('images/kelas-papan-figur-800.webp', false);
+
+        $this->actingAs(User::factory()->create());
+        $komponen = Livewire::test(PengaturanSitus::class);
+        $kunciPertama = array_key_first($komponen->get('data.alasan.item'));
+
+        $komponen
+            ->set("data.alasan.item.{$kunciPertama}.berkas", UploadedFile::fake()->image('kartu.jpg', 1200, 900))
+            ->set("data.alasan.item.{$kunciPertama}.alt", 'Siswa belajar silabus')
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $kartu = Pengaturan::ambil('alasan.item')[0];
+        $this->assertStringStartsWith('storage/situs/', $kartu['gambar']);
+        $this->assertArrayNotHasKey('berkas', $kartu);
+
+        $this->get('/')
+            ->assertSee($kartu['gambar'].'-800.webp', false)
+            ->assertSee('alt="Siswa belajar silabus"', false)
+            ->assertDontSee('images/kelas-papan-figur-800.webp', false);
+    }
+
     public function test_editor_artikel_bisa_menyisipkan_gambar(): void
     {
         $this->actingAs(User::factory()->create());

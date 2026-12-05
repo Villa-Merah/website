@@ -29,7 +29,8 @@ class HalamanController extends Controller
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
-            'alumni' => Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
+            // Beranda cukup 5 contoh; daftar lengkap di /kelulusan.
+            'alumni' => Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->take(5)->get(),
             'jumlahPenerimaan' => Alumni::query()->aktif()->count(),
             'infografis' => InfografisKelulusan::dari(Alumni::query()->aktif()->get(['kampus', 'kelompok'])),
             'faq' => Faq::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),

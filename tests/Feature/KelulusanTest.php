@@ -67,4 +67,15 @@ class KelulusanTest extends TestCase
             ->assertSee("Lihat semua {$jumlah} penerimaan", false)
             ->assertSee(route('kelulusan'), false);
     }
+
+    public function test_beranda_menampilkan_lima_alumni_pilihan_saja(): void
+    {
+        $pilihan = Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->pluck('nama');
+        $this->assertGreaterThan(5, $pilihan->count());
+
+        $respons = $this->get('/');
+
+        $pilihan->take(5)->each(fn (string $nama) => $respons->assertSee($nama));
+        $respons->assertDontSee($pilihan->get(5));
+    }
 }
