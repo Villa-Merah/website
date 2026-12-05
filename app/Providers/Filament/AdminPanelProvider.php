@@ -30,10 +30,11 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             // RBAC: setiap menu wajib punya policy (app/Policies); menu tanpa policy akan error, bukan terbuka.
             ->strictAuthorization()
-            // 2FA wajib: admin tanpa authenticator diarahkan ke halaman aktivasi sebelum bisa masuk.
+            // 2FA: bila wajib (ADMIN_WAJIB_2FA, bawaan true), admin tanpa authenticator diarahkan
+            // ke halaman aktivasi. Bila tidak wajib, 2FA tetap bisa diaktifkan lewat menu Profil.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->brandName('Admin Villa Merah')->recoverable(),
-            ], isRequired: true)
+            ], isRequired: fn (): bool => config('auth.admin_wajib_2fa'))
             ->brandName('Admin Villa Merah')
             ->colors([
                 'primary' => Color::hex('#FCCB2A'),

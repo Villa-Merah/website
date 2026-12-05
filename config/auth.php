@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | 2FA wajib di panel admin
+    |--------------------------------------------------------------------------
+    |
+    | true: pengguna panel tanpa authenticator diarahkan ke halaman aktivasi 2FA.
+    | false: 2FA opsional (tetap bisa diaktifkan sendiri lewat menu Profil).
+    | Sementara dimatikan di server sampai situs pindah ke bimbelgambar.id.
+    |
+    */
+
+    'admin_wajib_2fa' => (bool) env('ADMIN_WAJIB_2FA', true),
+
 ];

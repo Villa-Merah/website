@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Support\Integrasi;
 use App\Support\PenjagaForm;
 use App\Support\Persetujuan;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
@@ -108,6 +109,15 @@ class KeamananTest extends TestCase
             ->assertRedirectContains('multi-factor-authentication');
 
         $this->actingAs(User::factory()->create())->get('/admin')->assertOk();
+    }
+
+    public function test_kewajiban_2fa_mengikuti_pengaturan_env(): void
+    {
+        $this->assertTrue(Filament::getPanel('admin')->isMultiFactorAuthenticationRequired());
+
+        config(['auth.admin_wajib_2fa' => false]);
+
+        $this->assertFalse(Filament::getPanel('admin')->isMultiFactorAuthenticationRequired());
     }
 
     public function test_rahasia_2fa_tersimpan_terenkripsi(): void
