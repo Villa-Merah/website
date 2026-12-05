@@ -1,6 +1,6 @@
 @use('App\Models\Pengaturan')
 
-<x-layouts.app title="Galeri Karya Siswa" description="Galeri karya siswa dan kegiatan Bimbel Gambar Villa Merah: gambar bercerita, komposisi, perspektif arsitektur, Art Camp, dan kelas online.">
+<x-layouts.app title="Galeri Karya Siswa" description="Galeri karya siswa dan kegiatan Bimbel Gambar Villa Merah: gambar narasi (gambar suasana), komposisi, perspektif arsitektur, Art Camp, dan kelas online.">
     <section class="mx-auto max-w-6xl px-4 pt-14 md:pt-20">
         <x-section-heading label="Galeri" as="h1">
             Karya dan <span class="sorot">suasana belajar</span> di Villa Merah.
@@ -27,12 +27,12 @@
     @if ($galeri->has('karya'))
         <section id="karya" class="mx-auto mt-14 max-w-6xl px-4">
             <h2 class="text-2xl">Karya Siswa</h2>
-            <p class="mt-2 max-w-2xl">Gambar bercerita: satu cerita utuh dalam satu bidang gambar, lengkap dengan tokoh, suasana, perspektif, dan pesan. Bentuk ini termasuk yang diujikan di tes gambar.</p>
+            <p class="mt-2 max-w-2xl">Gambar Narasi (Gambar Suasana): satu cerita utuh dalam satu bidang gambar, lengkap dengan tokoh, suasana, perspektif, dan pesan. Bentuk ini termasuk yang diujikan di tes gambar.</p>
             <div class="mt-6 columns-1 gap-4 sm:columns-2 lg:columns-3">
                 @foreach ($galeri['karya'] as $karya)
                     <figure class="mb-4 break-inside-avoid">
                         <x-foto :path="$karya->gambar" :alt="$karya->alt" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="h-auto bg-putih" />
-                        <figcaption class="mt-2 text-sm font-semibold text-putih">{{ $karya->judul }}</figcaption>
+                        <figcaption class="mt-2 text-sm font-semibold text-putih">Gambar Narasi (Suasana)</figcaption>
                     </figure>
                 @endforeach
             </div>

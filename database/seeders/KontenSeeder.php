@@ -111,7 +111,7 @@ class KontenSeeder extends Seeder
                 'item' => [
                     ['judul' => 'Persiapan sesuai jalur', 'isi' => 'Program dibagi per jalur: SNBP, SNBT, dan Seleksi Mandiri. Latihanmu tepat sasaran.'],
                     ['judul' => 'Kelas kecil', 'isi' => 'Program Gold dibatasi 12 siswa per kelas, jadi setiap karya mendapat masukan.'],
-                    ['judul' => 'Dari dasar sampai portofolio', 'isi' => 'Gambar dasar, gambar bercerita, gambar komposisi, sampai karya bebas untuk portofolio.'],
+                    ['judul' => 'Dari dasar sampai portofolio', 'isi' => 'Gambar dasar, gambar narasi (gambar suasana), gambar komposisi, sampai karya bebas untuk portofolio.'],
                     ['judul' => 'Tatap muka, hybrid & online', 'isi' => 'Bandung, Jakarta Selatan, Jakarta Pusat, atau live Google Meet dari mana saja.'],
                 ],
             ],

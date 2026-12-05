@@ -54,7 +54,7 @@ return [
             'kode' => 'srd-xii',
             'kategori' => 'Seni Rupa & Desain',
             'judul' => 'Kelas XII & Alumni',
-            'ringkas' => 'Dari gambar dasar sampai lanjut, termasuk portofolio, gambar bercerita, gambar komposisi, dan karya bebas.',
+            'ringkas' => 'Dari gambar dasar sampai lanjut, termasuk portofolio, gambar narasi (gambar suasana), gambar komposisi, dan karya bebas.',
             'paket' => ['Gold', 'Silver', 'Advance', 'Platinum', 'Hybrid', 'Bronze', 'Beasiswa*'],
             'sorotan' => 'Gold: 12 siswa per kelas + tambahan pembelajaran skolastik',
         ],
@@ -128,7 +128,7 @@ return [
         ],
     ],
 
-    // Karya gambar bercerita siswa (file di public/images/{nama}-800/1600.webp).
+    // Karya gambar narasi (gambar suasana) siswa (file di public/images/{nama}-800/1600.webp).
     // [TODO] Pastikan izin tiap siswa. Nama siswa & kampus bisa ditambahkan di 'keterangan'.
     'karya' => [
         ['nama' => 'karya-evakuasi-atap', 'judul' => 'Evakuasi di Atap', 'portrait' => true, 'alt' => 'Gambar pensil warga dievakuasi dari atap rumah saat banjir, dilihat dari sudut atas yang dramatis'],

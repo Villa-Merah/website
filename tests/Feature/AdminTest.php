@@ -78,6 +78,20 @@ class AdminTest extends TestCase
         $this->get('/')->assertSee($sejarah['gambar'].'-800.webp', false)->assertSee('pengajar berpengalaman');
     }
 
+    public function test_karya_siswa_berketerangan_gambar_narasi(): void
+    {
+        $karya = Galeri::query()->where('kategori', 'karya')->firstOrFail();
+
+        $this->get(route('galeri'))
+            ->assertOk()
+            ->assertSee('Gambar Narasi (Suasana)')
+            ->assertSee('Gambar Narasi (Gambar Suasana):')
+            ->assertDontSee('<figcaption class="mt-2 text-sm font-semibold text-putih">'.e($karya->judul).'</figcaption>', false)
+            ->assertDontSee('bercerita');
+
+        $this->get('/')->assertSee('Gambar Narasi (Gambar Suasana)')->assertDontSee('gambar bercerita');
+    }
+
     public function test_kartu_alasan_memakai_foto_bawaan_atau_foto_unggahan(): void
     {
         Storage::fake('public');

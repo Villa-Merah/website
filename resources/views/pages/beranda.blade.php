@@ -337,7 +337,7 @@
                         </a>
                     @endforeach
                 </div>
-                <p class="mt-4 text-sm">Contoh karya <span class="font-semibold text-putih">gambar bercerita</span> siswa Villa Merah.</p>
+                <p class="mt-4 text-sm">Contoh karya <span class="font-semibold text-putih">Gambar Narasi (Gambar Suasana)</span> siswa Villa Merah.</p>
             </div>
 
             <div>
