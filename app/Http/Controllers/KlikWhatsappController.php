@@ -28,6 +28,7 @@ class KlikWhatsappController extends Controller
             'halaman' => ['nullable', 'string', 'max:500'],
             'sumber' => ['nullable', 'string', 'max:200'],
             'event_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9\-]{8,64}$/'],
+            'kode' => ['nullable', 'string', 'regex:'.KlikWhatsapp::POLA_KODE],
         ]);
 
         // Admin yang sedang login dan bot tidak dihitung (sama seperti statistik pengunjung).
@@ -40,6 +41,7 @@ class KlikWhatsappController extends Controller
 
         try {
             KlikWhatsapp::query()->create([
+                'kode' => $data['kode'] ?? null,
                 'tanggal' => today(),
                 'cabang' => $cabang ?? 'Nomor lain',
                 'halaman' => Str::limit($halaman, 250, ''),

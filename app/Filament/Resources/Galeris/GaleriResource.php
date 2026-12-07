@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Galeris;
 
 use App\Filament\Resources\Galeris\Pages\ManageGaleris;
 use App\Models\Galeri;
+use App\Models\KategoriGaleri;
 use App\Support\GambarResponsif;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -56,7 +57,8 @@ class GaleriResource extends Resource
                     ->required(fn (?Galeri $record): bool => blank($record?->gambar))
                     ->helperText('JPG/PNG sampai 15 MB. Otomatis diperkecil ke WebP. Pastikan sudah ada izin siswa.')
                     ->columnSpanFull(),
-                Select::make('kategori')->options(Galeri::KATEGORI)->required()->default('karya'),
+                Select::make('kategori')->options(fn (): array => KategoriGaleri::pilihan())->required()->default('karya')
+                    ->helperText('Kategori baru dibuat di menu Kategori Galeri.'),
                 TextInput::make('judul')->required()->maxLength(255),
                 Textarea::make('alt')
                     ->label('Deskripsi gambar (alt)')
@@ -80,12 +82,12 @@ class GaleriResource extends Resource
                     ->state(fn (Galeri $record): ?string => $record->gambar ? asset("{$record->gambar}-800.webp") : null)
                     ->imageHeight(64),
                 TextColumn::make('judul')->searchable()->weight('bold')->wrap(),
-                TextColumn::make('kategori')->badge()->formatStateUsing(fn (string $state): string => Galeri::KATEGORI[$state] ?? $state),
+                TextColumn::make('kategoriGaleri.nama')->label('Kategori')->badge(),
                 ToggleColumn::make('tampil_beranda')->label('Beranda'),
                 ToggleColumn::make('aktif'),
             ])
             ->filters([
-                SelectFilter::make('kategori')->options(Galeri::KATEGORI),
+                SelectFilter::make('kategori')->options(fn (): array => KategoriGaleri::pilihan()),
             ])
             ->recordActions([
                 EditAction::make(),

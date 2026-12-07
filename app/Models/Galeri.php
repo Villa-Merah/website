@@ -7,18 +7,13 @@ use App\Support\GambarResponsif;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('galeri')]
 #[Fillable(['kategori', 'judul', 'alt', 'gambar', 'berkas', 'tampil_beranda', 'aktif', 'urutan'])]
 class Galeri extends Model
 {
     use Berurutan;
-
-    public const KATEGORI = [
-        'kegiatan' => 'Kegiatan Kelas',
-        'karya' => 'Karya Siswa',
-        'art_camp' => 'Art Camp',
-    ];
 
     /**
      * Pilihan rasio slider foto kegiatan di beranda (nilai CSS aspect-ratio).
@@ -49,6 +44,14 @@ class Galeri extends Model
                 $galeri->gambar = GambarResponsif::buat($galeri->berkas, 'galeri');
             }
         });
+    }
+
+    /**
+     * @return BelongsTo<KategoriGaleri, $this>
+     */
+    public function kategoriGaleri(): BelongsTo
+    {
+        return $this->belongsTo(KategoriGaleri::class, 'kategori', 'slug');
     }
 
     public function isPortrait(): bool

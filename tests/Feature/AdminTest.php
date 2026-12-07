@@ -28,7 +28,7 @@ class AdminTest extends TestCase
      */
     public static function halamanAdminProvider(): array
     {
-        return collect(['', '/pendaftar', '/artikel', '/artikel/create', '/halaman', '/halaman/create', '/pengaturan-situs', '/cabang', '/program', '/jalur-masuk', '/faq', '/galeri', '/testimoni', '/video', '/alumni'])
+        return collect(['', '/pendaftar', '/artikel', '/artikel/create', '/halaman', '/halaman/create', '/pengaturan-situs', '/cabang', '/program', '/jalur-masuk', '/faq', '/galeri', '/kategori-galeri', '/testimoni', '/video', '/alumni'])
             ->mapWithKeys(fn (string $path) => ['admin'.$path => ['/admin'.$path]])
             ->all();
     }

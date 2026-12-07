@@ -344,6 +344,27 @@ try {
     }
 } catch {}
 
+// Tanpa 0/O dan 1/I supaya kode mudah dibaca ulang admin. Harus sama dengan KlikWhatsapp::POLA_KODE.
+const HURUF_KODE_WA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function buatKodeWa() {
+    const acak = crypto.getRandomValues(new Uint8Array(5));
+
+    return `VM-${Array.from(acak, (angka) => HURUF_KODE_WA[angka % HURUF_KODE_WA.length]).join('')}`;
+}
+
+function sisipkanKodeWa(href, kode) {
+    const url = new URL(href);
+    // Klik ulang: ganti kode lama, jangan menumpuk.
+    const pesan = (url.searchParams.get('text') || '').replace(/\s*Kode saya: VM-[2-9A-HJ-NP-Z]{5}$/, '').trim();
+
+    const awal = pesan || 'Halo Admin Villa Merah, saya ingin bertanya.';
+    url.searchParams.set('text', `${awal}\n\nKode saya: ${kode}`);
+
+    // searchParams menulis spasi sebagai "+"; WhatsApp lebih konsisten dengan %20.
+    return url.toString().replace(/\+/g, '%20');
+}
+
 // Klik tautan WhatsApp (wa.me/<nomor>): catat ke dashboard + event "Contact" Pixel & CAPI (ID sama = tidak dobel).
 const urlKlikWa = document.querySelector('meta[name="url-klik-wa"]')?.content;
 
@@ -354,6 +375,10 @@ document.addEventListener('click', (event) => {
     if (!tautan || !nomor || !urlKlikWa) {
         return;
     }
+
+    // Kode unik di pesan chat (mis. "VM-7K3QP"): admin bisa mencocokkan chat dengan halaman & kampanye asalnya.
+    const kode = buatKodeWa();
+    tautan.href = sisipkanKodeWa(tautan.href, kode);
 
     const eventId = `wa-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     window.fbq?.('track', 'Contact', {}, { eventID: eventId });
@@ -370,6 +395,7 @@ document.addEventListener('click', (event) => {
     data.append('halaman', location.pathname);
     data.append('sumber', sumber === 'langsung' ? '' : sumber);
     data.append('event_id', eventId);
+    data.append('kode', kode);
 
     // sendBeacon tetap terkirim walau halaman berpindah ke WhatsApp.
     if (!navigator.sendBeacon?.(urlKlikWa, data)) {

@@ -7,9 +7,10 @@ use App\Support\Integrasi;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('pendaftaran')]
-#[Fillable(['sumber', 'izin_pemasaran', 'nama', 'whatsapp', 'email', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin', 'akses_lms_dikirim_pada'])]
+#[Fillable(['sumber', 'kode_wa', 'izin_pemasaran', 'nama', 'whatsapp', 'email', 'peran', 'kelas', 'minat', 'cabang', 'catatan', 'status', 'catatan_admin', 'akses_lms_dikirim_pada'])]
 class Pendaftaran extends Model
 {
     public const PERAN = ['Siswa', 'Orang tua'];
@@ -75,6 +76,16 @@ class Pendaftaran extends Model
     /**
      * Cabang yang menangani pendaftar ini (pendaftar online ke cabang bawaan).
      */
+    /**
+     * Klik WhatsApp di situs yang kodenya disebut calon siswa di chat.
+     *
+     * @return BelongsTo<KlikWhatsapp, $this>
+     */
+    public function klikWhatsapp(): BelongsTo
+    {
+        return $this->belongsTo(KlikWhatsapp::class, 'kode_wa', 'kode');
+    }
+
     public function cabangTujuan(): ?Cabang
     {
         $kode = $this->cabang === 'online' ? Pengaturan::ambil('cabang_online') : $this->cabang;

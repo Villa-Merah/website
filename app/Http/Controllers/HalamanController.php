@@ -9,6 +9,7 @@ use App\Models\Faq;
 use App\Models\Galeri;
 use App\Models\Halaman;
 use App\Models\JalurMasuk;
+use App\Models\KategoriGaleri;
 use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Models\Testimoni;
@@ -115,7 +116,10 @@ class HalamanController extends Controller
     public function galeri(): View
     {
         return view('pages.galeri', [
-            'galeri' => Galeri::query()->aktif()->whereNotNull('gambar')->terurut()->get()->groupBy('kategori'),
+            'kategori' => KategoriGaleri::query()->aktif()->terurut()
+                ->with(['foto' => fn ($query) => $query->aktif()->whereNotNull('gambar')->terurut()])
+                ->get()
+                ->filter(fn (KategoriGaleri $kategori): bool => $kategori->foto->isNotEmpty()),
         ]);
     }
 

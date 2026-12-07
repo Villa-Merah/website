@@ -6,9 +6,11 @@ use App\Enums\Peran;
 use App\Filament\Resources\Pendaftarans\Pages\ManagePendaftarans;
 use App\Mail\AksesLms;
 use App\Models\Cabang;
+use App\Models\KlikWhatsapp;
 use App\Models\Pendaftaran;
 use App\Models\User;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -18,8 +20,10 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
@@ -102,6 +106,26 @@ class PendaftaranResource extends Resource
                     ->helperText('Lead dari form: otomatis dari pilihan cookie. Lead manual: aktifkan hanya bila calon siswa/orang tua setuju nomor HP-nya (di-hash) dipakai untuk mengukur iklan.')
                     ->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record))
                     ->dehydrated(fn (?Pendaftaran $record): bool => ! self::dariForm($record)),
+                TextInput::make('kode_wa')->label('Kode dari chat WA')->placeholder('VM-7K3QP')->maxLength(12)
+                    ->helperText('Tertulis di akhir pesan pertama calon siswa ("Kode saya: …") bila ia menekan tombol WhatsApp di situs.')
+                    ->live(onBlur: true)
+                    ->dehydrateStateUsing(fn (?string $state): ?string => KlikWhatsapp::rapikanKode($state))
+                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        if (filled($value) && ! preg_match(KlikWhatsapp::POLA_KODE, (string) KlikWhatsapp::rapikanKode($value))) {
+                            $fail('Format kode: VM- diikuti 5 huruf/angka, mis. VM-7K3QP.');
+                        }
+                    }),
+                TextEntry::make('asal_klik')->label('Asal chat')
+                    ->state(function (Get $get): string {
+                        $kode = KlikWhatsapp::rapikanKode($get('kode_wa'));
+
+                        if ($kode === null) {
+                            return 'Isi kode untuk melihat halaman & sumber kampanye asal chat.';
+                        }
+
+                        return KlikWhatsapp::query()->where('kode', $kode)->latest('id')->first()?->ringkasan()
+                            ?? 'Kode tidak ditemukan (salah ketik, atau diklik oleh admin yang sedang login).';
+                    }),
                 TextInput::make('nama')->required()->maxLength(100)->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
                 TextInput::make('whatsapp')->label('Nomor WhatsApp')->required()->tel()->regex('/^(\+62|62|0)8[0-9]{7,12}$/')
                     ->placeholder('081234567890')->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record)),
@@ -125,6 +149,7 @@ class PendaftaranResource extends Resource
                 TextColumn::make('nama')->searchable()->weight('bold')
                     ->description(fn (Pendaftaran $record): string => "{$record->peran} · Kelas {$record->kelas}"),
                 TextColumn::make('whatsapp')->searchable()->copyable(),
+                TextColumn::make('kode_wa')->label('Kode WA')->searchable()->copyable()->placeholder('–')->toggleable(),
                 TextColumn::make('minat')->badge(),
                 TextColumn::make('sumber')->formatStateUsing(fn (string $state): string => Pendaftaran::SUMBER[$state] ?? $state)->badge()->color('gray'),
                 TextColumn::make('cabang')->formatStateUsing(fn (string $state): string => self::opsiCabang()[$state] ?? $state),
