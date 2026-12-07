@@ -102,8 +102,8 @@
                 <a href="{{ route('beranda') }}" class="flex items-center gap-3" aria-label="Bimbel Gambar Villa Merah, ke beranda">
                     <img src="{{ asset('images/logo-villa-merah-96.webp') }}" srcset="{{ asset('images/logo-villa-merah-96.webp') }} 1x, {{ asset('images/logo-villa-merah-192.webp') }} 2x" alt="" width="44" height="44" class="size-11 shrink-0">
                     <span class="leading-tight">
-                        <span class="block text-sm font-extrabold tracking-wide text-putih">VILLA MERAH</span>
-                        <span class="block text-xs text-abu">Bimbel Gambar</span>
+                        <span class="block text-[0.7rem] font-semibold tracking-[0.2em] text-abu">BIMBEL GAMBAR</span>
+                        <span class="block text-lg font-extrabold tracking-wide text-putih">VILLA <span class="text-kuning">MERAH</span></span>
                     </span>
                 </a>
 
