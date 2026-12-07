@@ -119,6 +119,13 @@
                                @if (request()->routeIs($routeName, str($routeName)->before('.index').'.*')) aria-current="page" @endif>{{ $label }}</a>
                         </li>
                     @endforeach
+                    @foreach ($halamanSitus->where('tampil_menu', true) as $item)
+                        <li>
+                            <a href="{{ route('halaman.show', $item) }}"
+                               @class(['rounded-lg px-3 py-2 text-sm font-semibold transition hover:text-kuning', 'text-kuning' => request()->is($item->slug), 'text-putih' => ! request()->is($item->slug)])
+                               @if (request()->is($item->slug)) aria-current="page" @endif>{{ $item->judul }}</a>
+                        </li>
+                    @endforeach
                     @if ($urlLms)
                         <li>
                             <a href="{{ $urlLms }}" class="inline-flex items-center gap-1.5 rounded-lg border border-garis px-3 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning" target="_blank" rel="noopener" title="Khusus siswa terdaftar">Akses LMS {!! $ikonLuar !!}</a>
@@ -146,6 +153,11 @@
                         <li>
                             <a href="{{ route($routeName) }}"
                                @class(['block rounded-lg px-3 py-3 font-semibold', 'text-kuning' => request()->routeIs($routeName, str($routeName)->before('.index').'.*'), 'text-putih' => ! request()->routeIs($routeName, str($routeName)->before('.index').'.*')])>{{ $label }}</a>
+                        </li>
+                    @endforeach
+                    @foreach ($halamanSitus->where('tampil_menu', true) as $item)
+                        <li>
+                            <a href="{{ route('halaman.show', $item) }}" @class(['block rounded-lg px-3 py-3 font-semibold', 'text-kuning' => request()->is($item->slug), 'text-putih' => ! request()->is($item->slug)])>{{ $item->judul }}</a>
                         </li>
                     @endforeach
                     @if ($urlLms)
@@ -188,7 +200,10 @@
             <div class="border-t border-garis">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs">
                     <p>&copy; {{ now()->year }} Bimbel Gambar Villa Merah</p>
-                    <nav class="flex flex-wrap gap-4" aria-label="Privasi">
+                    <nav class="flex flex-wrap gap-4" aria-label="Tautan footer">
+                        @foreach ($halamanSitus->where('tampil_footer', true) as $item)
+                            <a href="{{ route('halaman.show', $item) }}" class="hover:text-kuning">{{ $item->judul }}</a>
+                        @endforeach
                         <a href="{{ route('privasi') }}" class="hover:text-kuning">Kebijakan Privasi</a>
                         @if (\App\Support\Persetujuan::bannerAktif())
                             <a href="#" class="hover:text-kuning" data-buka-cookie>Pengaturan cookie</a>

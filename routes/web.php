@@ -8,6 +8,7 @@ use App\Http\Controllers\PrivasiController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\SeoController;
 use App\Http\Middleware\CatatKunjungan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['throttle:publik', CatatKunjungan::class])->group(function () {
@@ -27,6 +28,13 @@ Route::middleware(['throttle:publik', CatatKunjungan::class])->group(function ()
 
     Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel.index');
     Route::get('/artikel/{artikel}', [ArtikelController::class, 'show'])->name('artikel.show');
+
+    // Halaman bebas dari admin (/{slug}); harus paling akhir agar tidak menimpa rute lain.
+    // Slug tak dikenal diteruskan ke pengalihan alamat artikel web lama.
+    Route::get('/{halaman}', [HalamanController::class, 'halaman'])
+        ->where('halaman', '(?!(?:admin|livewire|storage|filament|up)$)[a-z0-9]+(?:-[a-z0-9]+)*')
+        ->missing(fn (Request $request) => app(ArtikelController::class)->alihkanAlamatLama($request))
+        ->name('halaman.show');
 });
 
 Route::post('/artikel/{artikel}/bagikan', [ArtikelController::class, 'bagikan'])

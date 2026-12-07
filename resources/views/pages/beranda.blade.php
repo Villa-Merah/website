@@ -6,6 +6,8 @@
             str($poin)->lower()->contains(['siswa', 'kelas kecil', 'pengajar']) => 'orang',
             default => 'pensil',
         };
+        // Bagian akhir judul/keterangan: tanpa spasi bila diawali tanda baca (mis. ".").
+        $sambungJudul = fn (?string $akhir): string => blank($akhir) ? '' : (preg_match('/^[.,!?:;)]/', $akhir) ? $akhir : ' '.$akhir);
     @endphp
     @php
         // Video latar: unggahan admin (Pengaturan Situs → Pembuka → Video latar), atau video bawaan.
@@ -315,10 +317,12 @@
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div>
                 <div class="flex flex-wrap items-end justify-between gap-6">
-                    <x-section-heading label="Karya siswa">
-                        Dari coretan pertama sampai <span class="sorot">portofolio</span>.
+                    <x-section-heading :label="$teksKarya['label'] ?? ''">
+                        {{ $teksKarya['judul_awal'] ?? '' }} <span class="sorot">{{ $teksKarya['judul_sorot'] ?? '' }}</span>{{ $sambungJudul($teksKarya['judul_akhir'] ?? '') }}
                     </x-section-heading>
-                    <a href="{{ route('galeri') }}" class="btn-ghost">Lihat galeri</a>
+                    @if (filled($teksKarya['tombol'] ?? null))
+                        <a href="{{ route('galeri') }}" class="btn-ghost">{{ $teksKarya['tombol'] }}</a>
+                    @endif
                 </div>
                 <div class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
                     @foreach ($karya as $item)
@@ -327,7 +331,9 @@
                         </a>
                     @endforeach
                 </div>
-                <p class="mt-4 text-sm">Contoh karya <span class="font-semibold text-putih">Gambar Narasi (Gambar Suasana)</span> siswa Villa Merah.</p>
+                @if (filled($teksKarya['keterangan_awal'] ?? null) || filled($teksKarya['keterangan_tebal'] ?? null) || filled($teksKarya['keterangan_akhir'] ?? null))
+                    <p class="mt-4 text-sm">{{ $teksKarya['keterangan_awal'] ?? '' }} <span class="font-semibold text-putih">{{ $teksKarya['keterangan_tebal'] ?? '' }}</span>{{ $sambungJudul($teksKarya['keterangan_akhir'] ?? '') }}</p>
+                @endif
             </div>
 
             <div>
@@ -355,12 +361,14 @@
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div id="panduan" class="scroll-mt-24">
                 <div class="flex flex-wrap items-end justify-between gap-6">
-                    <x-section-heading label="Panduan gratis">
-                        Biar nggak salah langkah menuju <span class="sorot">FSRD &amp; Arsitektur</span>.
-                        <x-slot:description>Tips portofolio, jadwal seleksi, dan pembahasan tes gambar dari tim pengajar Villa Merah. Baca dulu, putuskan kemudian.</x-slot:description>
+                    <x-section-heading :label="$teksPanduan['label'] ?? ''">
+                        {{ $teksPanduan['judul_awal'] ?? '' }} <span class="sorot">{{ $teksPanduan['judul_sorot'] ?? '' }}</span>{{ $sambungJudul($teksPanduan['judul_akhir'] ?? '') }}
+                        @if (filled($teksPanduan['deskripsi'] ?? null))
+                            <x-slot:description>{{ $teksPanduan['deskripsi'] }}</x-slot:description>
+                        @endif
                     </x-section-heading>
-                    @if ($artikel->isNotEmpty())
-                        <a href="{{ route('artikel.index') }}" class="btn-ghost">Baca semua panduan</a>
+                    @if ($artikel->isNotEmpty() && filled($teksPanduan['tombol'] ?? null))
+                        <a href="{{ route('artikel.index') }}" class="btn-ghost">{{ $teksPanduan['tombol'] }}</a>
                     @endif
                 </div>
 

@@ -7,6 +7,7 @@ use App\Models\Artikel;
 use App\Models\Cabang;
 use App\Models\Faq;
 use App\Models\Galeri;
+use App\Models\Halaman;
 use App\Models\JalurMasuk;
 use App\Models\Pengaturan;
 use App\Models\Program;
@@ -28,6 +29,8 @@ class HalamanController extends Controller
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
+            'teksKarya' => Pengaturan::ambil('karya_beranda') ?? config('villamerah.teks_beranda.karya_beranda'),
+            'teksPanduan' => Pengaturan::ambil('panduan_beranda') ?? config('villamerah.teks_beranda.panduan_beranda'),
             // Beranda cukup 5 contoh; daftar lengkap di /kelulusan.
             'alumni' => Alumni::query()->aktif()->where('tampil_beranda', true)->terurut()->take(5)->get(),
             'jumlahPenerimaan' => Alumni::query()->aktif()->count(),
@@ -127,5 +130,15 @@ class HalamanController extends Controller
     public function kontak(): View
     {
         return view('pages.kontak', ['cabang' => Cabang::query()->terurut()->get()]);
+    }
+
+    /**
+     * Halaman bebas buatan admin. Draf hanya bisa dipratinjau admin yang berhak.
+     */
+    public function halaman(Halaman $halaman): View
+    {
+        abort_unless($halaman->aktif || (auth()->user()?->can('view', $halaman) ?? false), 404);
+
+        return view('pages.halaman', ['halaman' => $halaman]);
     }
 }

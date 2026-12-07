@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Cabang;
+use App\Models\Halaman;
 use App\Models\Pengaturan;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -51,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
                 'cabangSitus' => Cabang::query()->terurut()->get(),
                 'sosialSitus' => collect(Pengaturan::ambil('sosial', [])),
                 'jamLayanan' => Pengaturan::ambil('jam_layanan'),
+                'halamanSitus' => Halaman::query()->where('aktif', true)
+                    ->where(fn ($query) => $query->where('tampil_menu', true)->orWhere('tampil_footer', true))
+                    ->terurut()->get(['judul', 'slug', 'tampil_menu', 'tampil_footer']),
             ]);
         });
     }

@@ -43,7 +43,7 @@ class PengaturanSitus extends Page
 {
     use KhususSuperadmin;
 
-    private const KUNCI = ['hero', 'pilihan', 'alasan', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
+    private const KUNCI = ['hero', 'pilihan', 'alasan', 'karya_beranda', 'panduan_beranda', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -60,7 +60,9 @@ class PengaturanSitus extends Page
 
     public function mount(): void
     {
-        $this->form->fill(collect(self::KUNCI)->mapWithKeys(fn (string $kunci) => [$kunci => Pengaturan::ambil($kunci)])->all());
+        $this->form->fill(collect(self::KUNCI)->mapWithKeys(fn (string $kunci) => [
+            $kunci => Pengaturan::ambil($kunci) ?? config("villamerah.teks_beranda.{$kunci}"),
+        ])->all());
     }
 
     public function form(Schema $schema): Schema
@@ -137,6 +139,34 @@ class PengaturanSitus extends Page
                                 Select::make('alasan.slider_fokus')->label('Fokus foto')->options(Galeri::FOKUS_SLIDER)->default('center')->selectablePlaceholder(false)
                                     ->helperText('Bagian foto yang tetap terlihat bila terpotong.'),
                             ]),
+                    ]),
+                    Tab::make('Karya Siswa')->components([
+                        TextInput::make('karya_beranda.label')->label('Label kuning')->required(),
+                        Grid::make(3)->components([
+                            TextInput::make('karya_beranda.judul_awal')->label('Judul: awal')->required(),
+                            TextInput::make('karya_beranda.judul_sorot')->label('Judul: kata sorotan (kuning)')->required(),
+                            TextInput::make('karya_beranda.judul_akhir')->label('Judul: akhir'),
+                        ]),
+                        TextInput::make('karya_beranda.tombol')->label('Teks tombol ke galeri')->helperText('Kosongkan untuk menyembunyikan tombol.'),
+                        Section::make('Keterangan di bawah foto')
+                            ->description('Foto karya diatur di menu Galeri: kategori "Karya Siswa" yang dicentang tampil di beranda (maks. 4).')
+                            ->columns(3)
+                            ->components([
+                                TextInput::make('karya_beranda.keterangan_awal')->label('Awal'),
+                                TextInput::make('karya_beranda.keterangan_tebal')->label('Bagian tebal'),
+                                TextInput::make('karya_beranda.keterangan_akhir')->label('Akhir'),
+                            ]),
+                    ]),
+                    Tab::make('Panduan Gratis')->components([
+                        TextInput::make('panduan_beranda.label')->label('Label kuning')->required(),
+                        Grid::make(3)->components([
+                            TextInput::make('panduan_beranda.judul_awal')->label('Judul: awal')->required(),
+                            TextInput::make('panduan_beranda.judul_sorot')->label('Judul: kata sorotan (kuning)')->required(),
+                            TextInput::make('panduan_beranda.judul_akhir')->label('Judul: akhir'),
+                        ]),
+                        Textarea::make('panduan_beranda.deskripsi')->label('Deskripsi')->rows(2),
+                        TextInput::make('panduan_beranda.tombol')->label('Teks tombol ke semua artikel')
+                            ->helperText('Kartu di bawahnya otomatis berisi 3 artikel terbaru dari menu Artikel. Kosongkan untuk menyembunyikan tombol.'),
                     ]),
                     Tab::make('Halaman Program')->components([
                         Grid::make(2)->components([

@@ -28,7 +28,7 @@ class AdminTest extends TestCase
      */
     public static function halamanAdminProvider(): array
     {
-        return collect(['', '/pendaftar', '/artikel', '/artikel/create', '/pengaturan-situs', '/cabang', '/program', '/jalur-masuk', '/faq', '/galeri', '/testimoni', '/video', '/alumni'])
+        return collect(['', '/pendaftar', '/artikel', '/artikel/create', '/halaman', '/halaman/create', '/pengaturan-situs', '/cabang', '/program', '/jalur-masuk', '/faq', '/galeri', '/testimoni', '/video', '/alumni'])
             ->mapWithKeys(fn (string $path) => ['admin'.$path => ['/admin'.$path]])
             ->all();
     }
@@ -56,6 +56,41 @@ class AdminTest extends TestCase
 
         $this->assertSame('FSRD & Arsitektur', Pengaturan::ambil('hero.judul_sorot'));
         $this->get('/')->assertSee('FSRD &amp; Arsitektur', false)->assertSee('Setiap hari, 09.00 – 18.00');
+    }
+
+    public function test_teks_karya_siswa_dan_panduan_gratis_bisa_diedit(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(PengaturanSitus::class)
+            ->assertSet('data.karya_beranda.judul_sorot', 'portofolio')
+            ->fillForm([
+                'karya_beranda.judul_awal' => 'Karya terbaik',
+                'karya_beranda.judul_sorot' => 'siswa kami',
+                'karya_beranda.keterangan_tebal' => 'Gambar Komposisi',
+                'karya_beranda.tombol' => '',
+                'panduan_beranda.label' => 'Artikel pilihan',
+                'panduan_beranda.deskripsi' => 'Bacaan wajib sebelum seleksi.',
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->get('/')
+            ->assertSee('Karya terbaik <span class="sorot">siswa kami</span>.', false)
+            ->assertSee('Gambar Komposisi')
+            ->assertDontSee('Lihat galeri')
+            ->assertSee('Artikel pilihan')
+            ->assertSee('Bacaan wajib sebelum seleksi.');
+    }
+
+    public function test_teks_karya_siswa_dan_panduan_memakai_bawaan_bila_belum_diatur(): void
+    {
+        Pengaturan::query()->whereIn('kunci', ['karya_beranda', 'panduan_beranda'])->delete();
+
+        $this->get('/')
+            ->assertSee('Dari coretan pertama sampai <span class="sorot">portofolio</span>.', false)
+            ->assertSee('Biar nggak salah langkah menuju <span class="sorot">FSRD &amp; Arsitektur</span>.', false)
+            ->assertSee('Lihat galeri');
     }
 
     public function test_foto_gedung_bisa_diganti_dari_pengaturan(): void

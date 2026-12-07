@@ -135,6 +135,7 @@ class KontenSeeder extends Seeder
                 'diperbarui' => now()->toDateString(),
                 'isi' => $this->templatPrivasi($konten),
             ],
+            ...$konten['teks_beranda'],
             'jam_layanan' => $konten['jam_layanan'],
             'cabang_online' => $konten['cabang_online'],
             'sosial' => collect($konten['sosial'])->map(fn (string $url, string $nama) => ['nama' => $nama, 'url' => $url])->values()->all(),

@@ -5,6 +5,12 @@
         <loc>{{ route($routeName) }}</loc>
     </url>
 @endforeach
+@foreach ($halamanBebas as $item)
+    <url>
+        <loc>{{ route('halaman.show', $item) }}</loc>
+        <lastmod>{{ $item->updated_at->toAtomString() }}</lastmod>
+    </url>
+@endforeach
 @foreach ($program as $item)
     <url>
         <loc>{{ route('program.detail', $item) }}</loc>

@@ -128,6 +128,28 @@ return [
         ],
     ],
 
+    // Teks bawaan bagian beranda yang bisa diedit di admin (Teks & Info Situs).
+    'teks_beranda' => [
+        'karya_beranda' => [
+            'label' => 'Karya siswa',
+            'judul_awal' => 'Dari coretan pertama sampai',
+            'judul_sorot' => 'portofolio',
+            'judul_akhir' => '.',
+            'tombol' => 'Lihat galeri',
+            'keterangan_awal' => 'Contoh karya',
+            'keterangan_tebal' => 'Gambar Narasi (Gambar Suasana)',
+            'keterangan_akhir' => 'siswa Villa Merah.',
+        ],
+        'panduan_beranda' => [
+            'label' => 'Panduan gratis',
+            'judul_awal' => 'Biar nggak salah langkah menuju',
+            'judul_sorot' => 'FSRD & Arsitektur',
+            'judul_akhir' => '.',
+            'deskripsi' => 'Tips portofolio, jadwal seleksi, dan pembahasan tes gambar dari tim pengajar Villa Merah. Baca dulu, putuskan kemudian.',
+            'tombol' => 'Baca semua panduan',
+        ],
+    ],
+
     // Karya gambar narasi (gambar suasana) siswa (file di public/images/{nama}-800/1600.webp).
     // [TODO] Pastikan izin tiap siswa. Nama siswa & kampus bisa ditambahkan di 'keterangan'.
     'karya' => [
