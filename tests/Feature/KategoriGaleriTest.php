@@ -45,6 +45,19 @@ class KategoriGaleriTest extends TestCase
             ->assertSee('Lorong Kampus');
     }
 
+    public function test_karya_egrang_masuk_gambar_suasana_dan_karya_bebas_tersedia(): void
+    {
+        $this->assertSame(18, Galeri::query()->where('kategori', 'karya')->where('gambar', 'like', 'images/suasana-egrang-%')->count());
+        $this->assertTrue(KategoriGaleri::query()->where('slug', 'karya-bebas')->exists());
+
+        $this->get(route('galeri'))
+            ->assertOk()
+            ->assertSee('<h2 class="text-2xl">Gambar Suasana</h2>', false)
+            ->assertSee('images/suasana-egrang-01-800.webp', false)
+            // Karya Bebas belum berisi foto, jadi belum tampil.
+            ->assertDontSee('id="karya-bebas"', false);
+    }
+
     public function test_kategori_kosong_atau_nonaktif_tidak_tampil(): void
     {
         KategoriGaleri::factory()->create(['nama' => 'Kategori Kosong']);
