@@ -35,7 +35,8 @@
             <div class="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-navy-gelap to-transparent"></div>
         </div>
 
-        <div class="mx-auto flex min-h-[min(88svh,56rem)] max-w-6xl flex-col justify-start gap-10 px-4 pt-40 pb-32 md:pt-64 lg:flex-row lg:items-start lg:justify-between">
+        {{-- Hero memenuhi satu layar: 100svh + bagian yang tertutup header (-mt-24 dikurangi tinggi header ±1.75rem) + tumpukan section gedung (-mt-10 / md:-mt-14). --}}
+        <div class="mx-auto flex min-h-[calc(100svh+4.25rem)] max-w-6xl flex-col justify-center gap-10 px-4 pt-36 pb-32 md:min-h-[calc(100svh+5.25rem)] md:pb-40 lg:flex-row lg:items-center lg:justify-between">
             <div class="max-w-4xl">
                 <span class="label md:px-4 md:py-1.5 md:text-sm">{{ $hero['label'] ?? '' }}</span>
                 <h1 class="mt-5 text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl xl:text-[5rem]">
