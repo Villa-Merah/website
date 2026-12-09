@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Faq;
+use App\Models\Program;
 use Database\Seeders\FaqJalurMasukSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -45,5 +46,24 @@ class FaqDanMenuTest extends TestCase
             ->assertSee('href="https://lms.contoh.test"', false)
             ->assertSee('Akses LMS')
             ->assertDontSee('>Jalur Masuk</a>', false);
+    }
+
+    public function test_dropdown_program_hanya_berisi_program_utama_yang_aktif(): void
+    {
+        $utama = Program::query()->utama()->aktif()->terurut()->get();
+        $nonaktif = $utama->last();
+        $nonaktif->update(['aktif' => false]);
+        $turunan = Program::query()->whereNotNull('parent_id')->first();
+
+        $respons = $this->get('/')
+            ->assertOk()
+            ->assertSee('data-dropdown-tombol', false)
+            ->assertSee('Lihat semua program')
+            ->assertSee('href="'.route('program.detail', $utama->first()).'"', false)
+            ->assertDontSee('href="'.route('program.detail', $nonaktif).'"', false);
+
+        if ($turunan !== null) {
+            $respons->assertDontSee('href="'.route('program.detail', $turunan).'"', false);
+        }
     }
 }

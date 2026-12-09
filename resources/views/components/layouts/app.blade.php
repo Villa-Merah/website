@@ -25,6 +25,14 @@
         'kontak' => 'Kontak',
     ];
     $urlLms = config('services.lms.url');
+    $ikonProgram = fn ($program): string => match (true) {
+        str_contains($program->kode, 'intensif') => 'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
+        str_starts_with($program->kode, 'minat') => 'M12 21v-9m0 0C12 7 8.5 4 4 4c0 4.5 3.5 8 8 8Zm0 0c0-4 3-7 8-7 0 4-3 7-8 7Z',
+        $program->kategori === 'Arsitektur' => 'M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5',
+        $program->kategori === 'Online' => 'M3 5h18v11H3zM8 20h8m-4-4v4',
+        $program->kategori === 'Lainnya' => 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm-3.5-7.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01',
+        default => 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+    };
     $ikonLuar = '<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
     $cabang = $cabangSitus;
@@ -109,6 +117,44 @@
 
                 <ul class="hidden items-center gap-1 lg:flex">
                     @foreach ($menu as $routeName => $label)
+                        @if ($routeName === 'program' && $programMenu->isNotEmpty())
+                            {{-- Dropdown program: terbuka saat hover/fokus, atau diklik (diatur app.js). --}}
+                            <li class="group relative" data-dropdown>
+                                <button type="button"
+                                        @class([
+                                            'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition hover:text-kuning group-hover:text-kuning',
+                                            'text-kuning' => request()->routeIs('program', 'program.*'),
+                                            'text-putih' => ! request()->routeIs('program', 'program.*'),
+                                        ])
+                                        aria-expanded="false" aria-controls="dropdown-program" data-dropdown-tombol>
+                                    {{ $label }}
+                                    <svg class="size-4 transition group-hover:rotate-180 group-[.terbuka]:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div id="dropdown-program" class="invisible absolute top-full left-1/2 z-50 w-80 -translate-x-1/2 pt-3 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 group-[.terbuka]:visible group-[.terbuka]:opacity-100">
+                                    <ul class="rounded-2xl border border-garis bg-navy-kartu p-2 shadow-2xl shadow-black/40">
+                                        @foreach ($programMenu as $program)
+                                            <li>
+                                                <a href="{{ route('program.detail', $program) }}" class="flex items-start gap-3 rounded-xl p-3 transition hover:bg-navy-gelap/70 focus-visible:bg-navy-gelap/70">
+                                                    <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-kuning/15 text-kuning" aria-hidden="true">
+                                                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ikonProgram($program) }}"/></svg>
+                                                    </span>
+                                                    <span class="min-w-0">
+                                                        <span @class(['block text-sm font-bold', 'text-kuning' => request()->is('program/'.$program->kode), 'text-putih' => ! request()->is('program/'.$program->kode)])>{{ $program->judul }}</span>
+                                                        @if (filled($program->format))
+                                                            <span class="mt-0.5 block text-xs text-abu">{{ $program->format }}</span>
+                                                        @endif
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        @endforeach
+                                        <li class="mt-1 border-t border-garis pt-1">
+                                            <a href="{{ route('program') }}" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold text-kuning transition hover:bg-navy-gelap/70">Lihat semua program <span aria-hidden="true">→</span></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+                            @continue
+                        @endif
                         <li>
                             <a href="{{ route($routeName) }}"
                                @class([
@@ -153,6 +199,18 @@
                         <li>
                             <a href="{{ route($routeName) }}"
                                @class(['block rounded-lg px-3 py-3 font-semibold', 'text-kuning' => request()->routeIs($routeName, str($routeName)->before('.index').'.*'), 'text-putih' => ! request()->routeIs($routeName, str($routeName)->before('.index').'.*')])>{{ $label }}</a>
+                            @if ($routeName === 'program' && $programMenu->isNotEmpty())
+                                <ul class="mb-2 ml-3 border-l border-garis pl-3">
+                                    @foreach ($programMenu as $program)
+                                        <li>
+                                            <a href="{{ route('program.detail', $program) }}" @class(['flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-semibold', 'text-kuning' => request()->is('program/'.$program->kode), 'text-putih/90' => ! request()->is('program/'.$program->kode)])>
+                                                <svg class="size-4 shrink-0 text-kuning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $ikonProgram($program) }}"/></svg>
+                                                {{ $program->judul }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </li>
                     @endforeach
                     @foreach ($halamanSitus->where('tampil_menu', true) as $item)

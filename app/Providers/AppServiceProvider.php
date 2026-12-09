@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Cabang;
 use App\Models\Halaman;
 use App\Models\Pengaturan;
+use App\Models\Program;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -60,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
                 'halamanSitus' => Halaman::query()->where('aktif', true)
                     ->where(fn ($query) => $query->where('tampil_menu', true)->orWhere('tampil_footer', true))
                     ->terurut()->get(['judul', 'slug', 'tampil_menu', 'tampil_footer']),
+                'programMenu' => Program::query()->utama()->aktif()->terurut()->get(['kode', 'judul', 'kategori', 'format']),
             ]);
         });
     }

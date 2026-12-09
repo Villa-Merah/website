@@ -25,6 +25,30 @@ menuButton?.addEventListener('click', () => {
     menu.classList.toggle('hidden', isOpen);
 });
 
+// Dropdown navbar (Program): klik untuk buka/tutup, Esc atau klik di luar untuk menutup.
+document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
+    const tombol = dropdown.querySelector('[data-dropdown-tombol]');
+    const atur = (terbuka) => {
+        dropdown.classList.toggle('terbuka', terbuka);
+        tombol.setAttribute('aria-expanded', String(terbuka));
+        if (!terbuka && dropdown.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+    };
+
+    tombol.addEventListener('click', () => atur(tombol.getAttribute('aria-expanded') !== 'true'));
+    dropdown.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            atur(false);
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (!dropdown.contains(event.target)) {
+            atur(false);
+        }
+    });
+});
+
 // Banner persetujuan cookie (opt-in) + Google Consent Mode, Meta & TikTok consent
 const banner = document.querySelector('[data-cookie-banner]');
 
