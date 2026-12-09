@@ -43,7 +43,7 @@ class PengaturanSitus extends Page
 {
     use KhususSuperadmin;
 
-    private const KUNCI = ['hero', 'pilihan', 'alasan', 'karya_beranda', 'panduan_beranda', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
+    private const KUNCI = ['hero', 'pilihan', 'alasan', 'testimoni_beranda', 'karya_beranda', 'panduan_beranda', 'cta_trial', 'sejarah', 'kelulusan', 'halaman_program', 'jam_layanan', 'cabang_online', 'sosial'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -140,6 +140,16 @@ class PengaturanSitus extends Page
                                     ->helperText('Bagian foto yang tetap terlihat bila terpotong.'),
                             ]),
                     ]),
+                    Tab::make('Testimoni')->components([
+                        TextInput::make('testimoni_beranda.label')->label('Label kuning')->required(),
+                        Grid::make(3)->components([
+                            TextInput::make('testimoni_beranda.judul_awal')->label('Judul: awal')->required(),
+                            TextInput::make('testimoni_beranda.judul_sorot')->label('Judul: kata sorotan (kuning)')->required(),
+                            TextInput::make('testimoni_beranda.judul_akhir')->label('Judul: akhir'),
+                        ]),
+                        TextInput::make('testimoni_beranda.tombol')->label('Teks tombol ke halaman testimoni')
+                            ->helperText('Video dan kutipan di bawahnya diatur di menu Video dan Testimoni. Kosongkan untuk menyembunyikan tombol.'),
+                    ]),
                     Tab::make('Karya Siswa')->components([
                         TextInput::make('karya_beranda.label')->label('Label kuning')->required(),
                         Grid::make(3)->components([
@@ -167,6 +177,19 @@ class PengaturanSitus extends Page
                         Textarea::make('panduan_beranda.deskripsi')->label('Deskripsi')->rows(2),
                         TextInput::make('panduan_beranda.tombol')->label('Teks tombol ke semua artikel')
                             ->helperText('Kartu di bawahnya otomatis berisi 3 artikel terbaru dari menu Artikel. Kosongkan untuk menyembunyikan tombol.'),
+                    ]),
+                    Tab::make('Trial Class')->columns(2)->components([
+                        Grid::make(1)->components([
+                            TextInput::make('cta_trial.label')->label('Label kecil di atas judul'),
+                            TextInput::make('cta_trial.judul')->label('Judul')->required(),
+                            Textarea::make('cta_trial.deskripsi')->label('Deskripsi')->rows(3),
+                            TextInput::make('cta_trial.tombol')->label('Teks tombol')->required()
+                                ->helperText('Tombol menuju formulir pendaftaran di halaman Kontak. Pita ini tampil di bawah setiap halaman.'),
+                        ]),
+                        Grid::make(1)->components([
+                            ...self::fieldFoto('cta_trial.', altWajib: false),
+                            Toggle::make('cta_trial.hapus_gambar')->label('Hapus foto (pita tanpa gambar)'),
+                        ]),
                     ]),
                     Tab::make('Halaman Program')->components([
                         Grid::make(2)->components([
@@ -313,6 +336,11 @@ class PengaturanSitus extends Page
         $data = $this->form->getState();
 
         $data['sejarah'] = $this->prosesFoto($data['sejarah'] ?? []);
+        $data['cta_trial'] = $this->prosesFoto($data['cta_trial'] ?? []);
+        if ($data['cta_trial']['hapus_gambar'] ?? false) {
+            $data['cta_trial']['gambar'] = null;
+        }
+        unset($data['cta_trial']['hapus_gambar']);
         $data['alasan']['item'] = array_values(array_map(fn (array $kartu): array => $this->prosesFoto($kartu), $data['alasan']['item'] ?? []));
         $data['hero'] = $this->prosesVideo($data['hero'] ?? [], Pengaturan::ambil('hero', []));
 

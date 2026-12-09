@@ -148,6 +148,22 @@ return [
             'deskripsi' => 'Tips portofolio, jadwal seleksi, dan pembahasan tes gambar dari tim pengajar Villa Merah. Baca dulu, putuskan kemudian.',
             'tombol' => 'Baca semua panduan',
         ],
+        'testimoni_beranda' => [
+            'label' => 'Kata alumni',
+            'judul_awal' => 'Mereka sudah sampai di',
+            'judul_sorot' => 'kampus impian',
+            'judul_akhir' => '.',
+            'tombol' => 'Semua testimoni',
+        ],
+        // Pita kuning "trial class" di bagian bawah setiap halaman publik.
+        'cta_trial' => [
+            'label' => 'Setiap Sabtu & Minggu',
+            'judul' => 'Coba dulu di trial class akhir pekan ini.',
+            'deskripsi' => 'Rasakan cara belajarnya, kenali jalur masukmu, lalu putuskan programnya.',
+            'tombol' => 'Daftar Trial Class',
+            'gambar' => null,
+            'alt' => null,
+        ],
     ],
 
     // Karya gambar narasi (gambar suasana) siswa (file di public/images/{nama}-800/1600.webp).

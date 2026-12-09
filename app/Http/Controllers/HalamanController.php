@@ -30,6 +30,7 @@ class HalamanController extends Controller
             'alasan' => Pengaturan::ambil('alasan', []),
             'sejarah' => Pengaturan::ambil('sejarah', []),
             'kelulusan' => Pengaturan::ambil('kelulusan', []),
+            'teksTestimoni' => Pengaturan::ambil('testimoni_beranda') ?? config('villamerah.teks_beranda.testimoni_beranda'),
             'teksKarya' => Pengaturan::ambil('karya_beranda') ?? config('villamerah.teks_beranda.karya_beranda'),
             'teksPanduan' => Pengaturan::ambil('panduan_beranda') ?? config('villamerah.teks_beranda.panduan_beranda'),
             // Beranda cukup 5 contoh; daftar lengkap di /kelulusan.

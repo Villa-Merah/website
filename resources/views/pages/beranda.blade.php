@@ -75,13 +75,13 @@
         </div>
 
         {{-- Penanda scroll --}}
-        <a href="#sejarah" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-putih/70 transition hover:text-kuning md:flex" aria-label="Gulir ke bagian berikutnya">
+        <a href="#sejarah" class="absolute bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-putih/70 transition hover:text-kuning md:flex" aria-label="Gulir ke bagian berikutnya">
             <span>Gulir</span>
             <svg class="size-5 motion-safe:animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
         </a>
 
         {{-- Tombol jeda video (WCAG 2.2.2) --}}
-        <button type="button" class="absolute right-4 bottom-6 hidden size-11 place-items-center rounded-full border border-garis bg-navy-gelap/70 text-putih backdrop-blur transition hover:border-kuning hover:text-kuning" aria-label="Jeda video latar" aria-pressed="false" data-hero-jeda>
+        <button type="button" class="absolute right-4 bottom-16 hidden md:bottom-20 size-11 place-items-center rounded-full border border-garis bg-navy-gelap/70 text-putih backdrop-blur transition hover:border-kuning hover:text-kuning" aria-label="Jeda video latar" aria-pressed="false" data-hero-jeda>
             <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-ikon-jeda><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
             <svg class="ml-0.5 hidden size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-ikon-putar><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
         </button>
@@ -89,7 +89,8 @@
 
 
     {{-- 2. PUTIH: gedung bersejarah --}}
-    <section id="sejarah" class="section-terang py-20 md:py-24">
+    {{-- Sudut atas membulat dan sedikit menumpuk hero agar peralihan navy ke putih tidak terpotong datar. --}}
+    <section id="sejarah" class="section-terang relative z-10 -mt-10 rounded-t-[2rem] pt-24 pb-20 md:-mt-14 md:rounded-t-[3rem] md:pt-28 md:pb-24">
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class="aspect-square md:aspect-4/3">
@@ -115,10 +116,12 @@
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div>
                 <div class="flex flex-wrap items-end justify-between gap-6">
-                    <x-section-heading label="Kata alumni">
-                        Mereka sudah sampai di <span class="sorot">kampus impian</span>.
+                    <x-section-heading :label="$teksTestimoni['label'] ?? ''">
+                        {{ $teksTestimoni['judul_awal'] ?? '' }} <span class="sorot">{{ $teksTestimoni['judul_sorot'] ?? '' }}</span>{{ $sambungJudul($teksTestimoni['judul_akhir'] ?? '') }}
                     </x-section-heading>
-                    <a href="{{ route('testimoni') }}" class="btn-ghost">Semua testimoni</a>
+                    @if (filled($teksTestimoni['tombol'] ?? null))
+                        <a href="{{ route('testimoni') }}" class="btn-ghost">{{ $teksTestimoni['tombol'] }}</a>
+                    @endif
                 </div>
                 <div class="mt-12 grid gap-5 md:grid-cols-3">
                     @foreach ($video as $item)

@@ -93,6 +93,72 @@ class AdminTest extends TestCase
             ->assertSee('Lihat galeri');
     }
 
+    public function test_teks_testimoni_beranda_bisa_diubah_dan_tombol_disembunyikan(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(PengaturanSitus::class)
+            ->assertSet('data.testimoni_beranda.judul_sorot', 'kampus impian')
+            ->fillForm([
+                'testimoni_beranda.label' => 'Cerita alumni',
+                'testimoni_beranda.judul_awal' => 'Mereka berhasil masuk',
+                'testimoni_beranda.judul_sorot' => 'FSRD ITB',
+                'testimoni_beranda.judul_akhir' => '!',
+                'testimoni_beranda.tombol' => '',
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->get('/')
+            ->assertSee('Cerita alumni')
+            ->assertSee('Mereka berhasil masuk <span class="sorot">FSRD ITB</span>!', false)
+            ->assertDontSee('Semua testimoni');
+    }
+
+    public function test_teks_dan_foto_trial_class_bisa_diubah_lalu_dihapus(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(PengaturanSitus::class)
+            ->assertSet('data.cta_trial.tombol', 'Daftar Trial Class')
+            ->fillForm([
+                'cta_trial.judul' => 'Gratis coba kelas minggu ini.',
+                'cta_trial.tombol' => 'Ambil kursi trial',
+                'cta_trial.alt' => 'Siswa menggambar di kelas trial',
+            ])
+            ->set('data.cta_trial.berkas', UploadedFile::fake()->image('trial.jpg', 1600, 1200))
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $trial = Pengaturan::ambil('cta_trial');
+        $this->assertStringStartsWith('storage/situs/', $trial['gambar']);
+        $this->assertArrayNotHasKey('hapus_gambar', $trial);
+
+        $this->get('/faq')
+            ->assertSee('Gratis coba kelas minggu ini.')
+            ->assertSee('Ambil kursi trial')
+            ->assertSee($trial['gambar'].'-800.webp', false)
+            ->assertSee('Siswa menggambar di kelas trial');
+
+        Livewire::test(PengaturanSitus::class)
+            ->fillForm(['cta_trial.hapus_gambar' => true])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull(Pengaturan::ambil('cta_trial.gambar'));
+        $this->get('/faq')->assertDontSee($trial['gambar'].'-800.webp', false)->assertSee('Ambil kursi trial');
+    }
+
+    public function test_pita_trial_class_memakai_teks_bawaan_bila_belum_diatur(): void
+    {
+        Pengaturan::query()->where('kunci', 'cta_trial')->delete();
+
+        $this->get('/faq')
+            ->assertSee('Coba dulu di trial class akhir pekan ini.')
+            ->assertSee('Daftar Trial Class');
+    }
+
     public function test_foto_gedung_bisa_diganti_dari_pengaturan(): void
     {
         Storage::fake('public');

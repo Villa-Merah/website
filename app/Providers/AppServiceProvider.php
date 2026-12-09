@@ -46,6 +46,11 @@ class AppServiceProvider extends ServiceProvider
             return true;
         });
 
+        // Teks & foto pita trial class (diedit di Teks & Info Situs, tab Trial Class).
+        View::composer('components.cta-trial', function ($view) {
+            $view->with('teksTrial', array_merge(config('villamerah.teks_beranda.cta_trial'), Pengaturan::ambil('cta_trial') ?? []));
+        });
+
         // Data yang dipakai layout di setiap halaman publik (navbar, footer, JSON-LD).
         View::composer('components.layouts.app', function ($view) {
             $view->with([
