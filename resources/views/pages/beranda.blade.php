@@ -75,7 +75,7 @@
         </div>
 
         {{-- Penanda scroll --}}
-        <a href="#mulai" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-putih/70 transition hover:text-kuning md:flex" aria-label="Gulir ke bagian berikutnya">
+        <a href="#sejarah" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-putih/70 transition hover:text-kuning md:flex" aria-label="Gulir ke bagian berikutnya">
             <span>Gulir</span>
             <svg class="size-5 motion-safe:animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
         </a>
@@ -88,33 +88,8 @@
     </section>
 
 
-    {{-- 1. NAVY: pilih jalur, langsung setelah hero --}}
-    <section id="mulai" class="pt-10 pb-20 md:pb-24">
-        <div class="mx-auto max-w-6xl px-4">
-            <x-section-heading :label="$pilihan['label'] ?? null" class="mx-auto text-center">
-                {{ $pilihan['judul'] ?? '' }}
-                @if (filled($pilihan['deskripsi'] ?? null))
-                    <x-slot:description>{{ $pilihan['deskripsi'] }}</x-slot:description>
-                @endif
-            </x-section-heading>
-
-            <div class="mt-12 grid gap-5 md:grid-cols-3">
-                {{-- Kartu pertama disorot kuning sebagai program utama. --}}
-                @foreach (array_values($pilihan['item'] ?? []) as $kartu)
-                    <a href="{{ route('program') }}{{ filled($kartu['program'] ?? null) ? '#'.$kartu['program'] : '' }}"
-                       @class(['kartu group flex flex-col transition hover:-translate-y-1', 'border-kuning bg-kuning shadow-2xl shadow-kuning/15' => $loop->first, 'hover:border-kuning' => ! $loop->first])>
-                        <span @class(['text-xs font-bold tracking-widest uppercase', 'text-navy-gelap/70' => $loop->first, 'text-kuning' => ! $loop->first])>{{ $kartu['label'] }}</span>
-                        <h3 @class(['mt-3 text-2xl', 'text-navy-gelap' => $loop->first])>{{ $kartu['judul'] }}</h3>
-                        <p @class(['mt-3 grow', 'font-medium text-navy-gelap/85' => $loop->first])>{{ $kartu['isi'] }}</p>
-                        <span @class(['mt-6 font-bold', 'text-navy-gelap' => $loop->first, 'text-putih group-hover:text-kuning' => ! $loop->first])>Lihat program &rarr;</span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- 2. PUTIH: gedung bersejarah --}}
-    <section class="section-terang py-20 md:py-24">
+    <section id="sejarah" class="section-terang py-20 md:py-24">
         <div class="mx-auto grid max-w-6xl gap-24 px-4">
             <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class="aspect-square md:aspect-4/3">
@@ -238,6 +213,31 @@
                 @if ($jumlahPenerimaan > $alumni->count())
                     <a href="{{ route('kelulusan') }}" class="btn-cta mt-6">Lihat semua {{ $jumlahPenerimaan }} penerimaan &rarr;</a>
                 @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- 3b. NAVY: pilih program, menyambung bagian bukti, sebelum "Kenapa Villa Merah" --}}
+    <section id="mulai" class="pb-20 md:pb-24">
+        <div class="mx-auto max-w-6xl px-4">
+            <x-section-heading :label="$pilihan['label'] ?? null" class="mx-auto text-center">
+                {{ $pilihan['judul'] ?? '' }}
+                @if (filled($pilihan['deskripsi'] ?? null))
+                    <x-slot:description>{{ $pilihan['deskripsi'] }}</x-slot:description>
+                @endif
+            </x-section-heading>
+
+            <div class="mt-12 grid gap-5 md:grid-cols-3">
+                {{-- Kartu pertama disorot kuning sebagai program utama. --}}
+                @foreach (array_values($pilihan['item'] ?? []) as $kartu)
+                    <a href="{{ route('program') }}{{ filled($kartu['program'] ?? null) ? '#'.$kartu['program'] : '' }}"
+                       @class(['kartu group flex flex-col transition hover:-translate-y-1', 'border-kuning bg-kuning shadow-2xl shadow-kuning/15' => $loop->first, 'hover:border-kuning' => ! $loop->first])>
+                        <span @class(['text-xs font-bold tracking-widest uppercase', 'text-navy-gelap/70' => $loop->first, 'text-kuning' => ! $loop->first])>{{ $kartu['label'] }}</span>
+                        <h3 @class(['mt-3 text-2xl', 'text-navy-gelap' => $loop->first])>{{ $kartu['judul'] }}</h3>
+                        <p @class(['mt-3 grow', 'font-medium text-navy-gelap/85' => $loop->first])>{{ $kartu['isi'] }}</p>
+                        <span @class(['mt-6 font-bold', 'text-navy-gelap' => $loop->first, 'text-putih group-hover:text-kuning' => ! $loop->first])>Lihat program &rarr;</span>
+                    </a>
+                @endforeach
             </div>
         </div>
     </section>
