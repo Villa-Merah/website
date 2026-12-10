@@ -271,6 +271,7 @@
             </div>
         </footer>
 
+        @include('partials.chat-whatsapp')
         @include('partials.popup-promo')
         @include('partials.banner-cookie')
     </body>

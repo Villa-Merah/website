@@ -426,3 +426,94 @@ document.addEventListener('click', (event) => {
         fetch(urlKlikWa, { method: 'POST', body: data, keepalive: true }).catch(() => {});
     }
 });
+
+// Live chat WhatsApp: panel mengambang. Tautan "Lanjut chat" memakai wa.me, jadi pelacakan klik di atas tetap berjalan.
+const chatWa = document.querySelector('[data-chat-wa]');
+
+if (chatWa) {
+    const tombolChat = chatWa.querySelector('[data-chat-tombol]');
+    const panelChat = chatWa.querySelector('[data-chat-panel]');
+    const pesanChat = chatWa.querySelector('[data-chat-pesan]');
+    const kirimChat = chatWa.querySelector('[data-chat-kirim]');
+    const sapaanChat = chatWa.querySelector('[data-chat-sapaan]');
+    const PESAN_AWAL = 'Halo Admin Villa Merah, saya ingin bertanya.';
+
+    const nomorTerpilih = () => (chatWa.querySelector('[data-chat-cabang]:checked') ?? chatWa.querySelector('input[type="hidden"][data-chat-cabang]'))?.value;
+
+    const perbaruiTautan = () => {
+        const pesan = pesanChat.value.trim() || PESAN_AWAL;
+        kirimChat.href = `https://wa.me/${nomorTerpilih()}?text=${encodeURIComponent(pesan)}`;
+    };
+
+    const sembunyikanSapaan = () => {
+        sapaanChat?.classList.add('hidden');
+        try {
+            sessionStorage.setItem('vm_sapaan_chat', '1');
+        } catch {}
+    };
+
+    const aturChat = (buka) => {
+        panelChat.classList.toggle('hidden', !buka);
+        tombolChat.setAttribute('aria-expanded', String(buka));
+        tombolChat.setAttribute('aria-label', buka ? 'Tutup live chat WhatsApp' : 'Buka live chat WhatsApp');
+        tombolChat.querySelector('[data-chat-ikon-buka]').classList.toggle('hidden', buka);
+        tombolChat.querySelector('[data-chat-ikon-tutup]').classList.toggle('hidden', !buka);
+
+        if (buka) {
+            sembunyikanSapaan();
+            pesanChat.focus({ preventScroll: true });
+        }
+    };
+
+    tombolChat.addEventListener('click', () => aturChat(panelChat.classList.contains('hidden')));
+    chatWa.querySelector('[data-chat-tutup]').addEventListener('click', () => {
+        aturChat(false);
+        tombolChat.focus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panelChat.classList.contains('hidden')) {
+            aturChat(false);
+            tombolChat.focus();
+        }
+    });
+
+    chatWa.querySelectorAll('[data-chat-topik]').forEach((topik) => {
+        topik.addEventListener('click', () => {
+            pesanChat.value = topik.dataset.chatTopik;
+            perbaruiTautan();
+            pesanChat.focus();
+        });
+    });
+
+    pesanChat.addEventListener('input', perbaruiTautan);
+    chatWa.querySelectorAll('[data-chat-cabang]').forEach((pilihan) => pilihan.addEventListener('change', perbaruiTautan));
+
+    // Enter = kirim, Shift+Enter = baris baru.
+    pesanChat.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            perbaruiTautan();
+            kirimChat.click();
+        }
+    });
+
+    kirimChat.addEventListener('click', perbaruiTautan);
+    perbaruiTautan();
+
+    // Sapaan kecil sekali per sesi, setelah pengunjung sempat membaca halaman.
+    let sapaanSudah = false;
+    try {
+        sapaanSudah = sessionStorage.getItem('vm_sapaan_chat') === '1';
+    } catch {}
+
+    if (sapaanChat && !sapaanSudah) {
+        setTimeout(() => {
+            if (panelChat.classList.contains('hidden')) {
+                sapaanChat.classList.remove('hidden');
+                setTimeout(sembunyikanSapaan, 12000);
+            }
+        }, 10000);
+        sapaanChat.addEventListener('click', () => aturChat(true));
+    }
+}
