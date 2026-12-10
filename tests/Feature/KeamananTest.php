@@ -162,4 +162,37 @@ class KeamananTest extends TestCase
         $this->assertSame(['b'], Kunjungan::query()->pluck('pengunjung')->all());
         $this->assertDatabaseCount('klik_whatsapp', 0);
     }
+
+    public function test_csp_situs_publik_memakai_nonce_untuk_semua_skrip(): void
+    {
+        Pengaturan::simpan('integrasi', ['gtm_id' => 'GTM-AB12CD3', 'ga4_id' => 'G-AB12CD34EF', 'meta_pixel_id' => '123456789012345', 'tiktok_pixel_id' => 'C1A2B3C4D5E6F7G8']);
+
+        $respons = $this->get('/')->assertOk();
+        $csp = (string) $respons->headers->get('Content-Security-Policy');
+
+        $this->assertMatchesRegularExpression("/script-src 'nonce-([A-Za-z0-9]+)' 'strict-dynamic'/", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringContainsString("base-uri 'self'", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
+
+        preg_match("/'nonce-([A-Za-z0-9]+)'/", $csp, $cocok);
+        $html = $respons->getContent();
+        preg_match_all('/<script(?![^>]*application\/ld\+json)[^>]*>/', $html, $tagSkrip);
+
+        $this->assertNotEmpty($tagSkrip[0]);
+        foreach ($tagSkrip[0] as $tag) {
+            $this->assertStringContainsString('nonce="'.$cocok[1].'"', $tag);
+        }
+
+        // Nonce berganti setiap request.
+        $this->assertStringNotContainsString($cocok[1], (string) $this->get('/')->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_admin_tidak_memakai_csp_skrip_ketat(): void
+    {
+        $csp = (string) $this->get('/admin/login')->headers->get('Content-Security-Policy');
+
+        $this->assertStringNotContainsString('script-src', $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+    }
 }
