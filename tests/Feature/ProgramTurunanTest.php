@@ -85,14 +85,15 @@ class ProgramTurunanTest extends TestCase
             ->assertSee('Rp 6.000.000')
             ->assertSee('Untuk 10 pendaftar pertama di bulan ini')
             ->assertSee('Art Camp')
-            ->assertSee('Daftar paket ini');
+            ->assertSee('Info lengkap')
+            ->assertSee('href="'.route('program.detail', $gold).'" class="btn-cta"', false);
 
         // Halaman detail paket: diskon di kotak biaya, hari belajar diwarisi dari program utama.
         $this->get(route('program.detail', $gold))
             ->assertSee('Diskon spesial Rp 6.000.000')
             ->assertSee('Sabtu / Minggu');
 
-        // Tombol daftar membawa nama paket ke catatan formulir.
+        // Tombol daftar di halaman detail membawa nama paket ke catatan formulir.
         $this->get(route('kontak', ['paket' => $utama->judul.' – Kelas Gold']))
             ->assertSee('Saya tertarik paket '.e($utama->judul).' – Kelas Gold.', false);
     }

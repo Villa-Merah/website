@@ -215,8 +215,7 @@
                             @endif
 
                             <div class="mt-6 flex flex-wrap gap-3">
-                                <a href="{{ $urlDaftar($turunan) }}" class="btn-cta">Daftar paket ini</a>
-                                <a href="{{ route('program.detail', $turunan) }}" class="btn-ghost">Lihat detail</a>
+                                <a href="{{ route('program.detail', $turunan) }}" class="btn-cta">Info lengkap</a>
                             </div>
                         </div>
                     </article>
