@@ -8,14 +8,13 @@
     $waProgram = $urlWa('Halo Villa Merah, saya ingin tanya program '.$program->judul.'.');
     $biaya = $program->biaya ?: 'Hubungi kami';
     $info = array_filter([
-        'Durasi' => $kolom('durasi'),
-        'Jadwal' => $d['jadwal'] ?? null,
+        ...$program->spesifikasi(),
         'Lokasi' => $d['lokasi'] ?? null,
-        'Kelas' => $d['kelas'] ?? null,
-        'Mulai' => $d['mulai'] ?? null,
         'Format' => $kolom('format'),
         'Jalur seleksi' => $kolom('jalur'),
     ], fn ($nilai): bool => filled($nilai));
+    $diskon = $program->diskon();
+    $urlDaftar = fn (\App\Models\Program $paket): string => route('kontak', ['paket' => $paket->induk ? $paket->induk->judul.' – '.$paket->judul : $paket->judul]).'#daftar';
     $cocok = $baris('cocok');
     $fasilitas = $baris('fasilitas');
     $kurikulum = array_values(array_filter($d['kurikulum'] ?? [], fn ($m): bool => filled($m['judul'] ?? null)));
@@ -68,7 +67,10 @@
                 @endif
 
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('kontak') }}#daftar" class="btn-cta">Daftar program ini</a>
+                    <a href="{{ $urlDaftar($program) }}" class="btn-cta">Daftar program ini</a>
+                    @if ($program->turunan->isNotEmpty())
+                        <a href="#paket" class="btn-ghost">Lihat paket</a>
+                    @endif
                     @if ($waProgram)
                         <a href="{{ $waProgram }}" class="btn-ghost" target="_blank" rel="noopener">Tanya via WhatsApp</a>
                     @endif
@@ -92,6 +94,9 @@
                 @if (filled($d['catatan_biaya'] ?? null))
                     <p class="mt-1 text-sm">{{ $d['catatan_biaya'] }}</p>
                 @endif
+                @if ($diskon)
+                    <p class="mt-3 rounded-xl bg-kuning px-3 py-2 text-sm font-bold text-navy-gelap">Diskon spesial {{ $diskon['nominal'] }}<span class="block text-xs font-semibold">{{ $diskon['keterangan'] }}</span></p>
+                @endif
 
                 @if ($info !== [])
                     <dl class="mt-5 grid gap-3 border-t border-garis pt-5 text-sm">
@@ -104,7 +109,7 @@
                     </dl>
                 @endif
 
-                <a href="{{ route('kontak') }}#daftar" class="btn-cta mt-6 w-full">Daftar Sekarang</a>
+                <a href="{{ $urlDaftar($program) }}" class="btn-cta mt-6 w-full">Daftar Sekarang</a>
                 <p class="mt-2 text-center text-xs">Biaya & jadwal terbaru dikonfirmasi admin cabang.</p>
             </aside>
         </div>
@@ -121,7 +126,7 @@
                     <figure class="group">
                         <a href="{{ asset($brosur['gambar'].'-1600.webp') }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl border border-garis bg-navy-kartu transition hover:border-kuning"
                            aria-label="Buka brosur {{ $brosur['label'] ?? $program->judul }} ukuran penuh">
-                            <x-foto :path="$brosur['gambar']" :alt="$brosur['alt'] ?? 'Brosur '.$program->judul" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[2481/3508] h-auto rounded-none border-0 transition duration-500 group-hover:scale-[1.02]" />
+                            <x-foto :path="$brosur['gambar']" :alt="$brosur['alt'] ?? 'Brosur '.$program->judul" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="h-auto rounded-none border-0 transition duration-500 group-hover:scale-[1.02]" />
                         </a>
                         @if (filled($brosur['label'] ?? null))
                             <figcaption class="mt-2 text-sm font-semibold text-putih">{{ $brosur['label'] }}</figcaption>
@@ -132,37 +137,92 @@
         </section>
     @endif
 
-    {{-- Pilihan kelas (program turunan) --}}
+    {{-- Pilihan paket (program turunan): kartu bertumpuk berisi brosur, spesifikasi, investasi, dan diskon. --}}
     @if ($program->turunan->isNotEmpty())
-        <section class="mx-auto mt-16 max-w-6xl px-4">
-            <x-section-heading label="Pilihan kelas">Pilih kelas <span class="sorot">yang paling pas</span></x-section-heading>
-            <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section class="mx-auto mt-16 max-w-6xl scroll-mt-24 px-4" id="paket">
+            <x-section-heading label="Pilihan paket">Paket <span class="sorot">{{ $program->judul }}</span>
+                <x-slot:description>Ketuk brosur untuk memperbesar, atau tanyakan jadwal terbaru ke admin cabang.</x-slot:description>
+            </x-section-heading>
+
+            @if ($program->turunan->count() > 1)
+                <nav class="mt-6 flex flex-wrap gap-2" aria-label="Lompat ke paket">
+                    @foreach ($program->turunan as $turunan)
+                        <a href="#paket-{{ $turunan->kode }}" class="rounded-full border border-garis bg-navy-kartu px-4 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning">{{ $turunan->judul }}</a>
+                    @endforeach
+                </nav>
+            @endif
+
+            <div class="mt-8 grid gap-6">
                 @foreach ($program->turunan as $turunan)
-                    <a href="{{ route('program.detail', $turunan) }}" class="kartu group flex flex-col transition hover:-translate-y-1 hover:border-kuning">
+                    @php
+                        $spesifikasi = $turunan->spesifikasi();
+                        $diskonPaket = $turunan->diskon();
+                        $fasilitasPaket = $turunan->daftarBaris('fasilitas');
+                    @endphp
+                    <article id="paket-{{ $turunan->kode }}" @class(['kartu grid scroll-mt-24 gap-6 md:p-8', 'md:grid-cols-[16rem_1fr] lg:grid-cols-[18rem_1fr]' => ! empty($turunan->brosur)])>
                         @if (! empty($turunan->brosur))
-                            <div class="-mx-6 -mt-6 mb-4 aspect-4/3 overflow-hidden rounded-t-2xl">
-                                <x-foto :path="$turunan->brosur[0]['gambar']" :alt="'Brosur '.$turunan->judul" sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" class="rounded-none border-0 object-top" />
-                            </div>
+                            <a href="{{ asset($turunan->brosur[0]['gambar'].'-1600.webp') }}" target="_blank" rel="noopener" class="group block self-start overflow-hidden rounded-xl border border-garis transition hover:border-kuning" aria-label="Buka brosur {{ $turunan->judul }} ukuran penuh">
+                                <x-foto :path="$turunan->brosur[0]['gambar']" :alt="$turunan->brosur[0]['alt'] ?? 'Brosur '.$turunan->judul" sizes="(min-width: 768px) 18rem, 100vw" class="h-auto rounded-none border-0 transition duration-500 group-hover:scale-[1.02]" />
+                            </a>
                         @endif
-                        <div class="flex items-start justify-between gap-3">
-                            <h3 class="text-xl group-hover:text-kuning">{{ $turunan->judul }}</h3>
+
+                        <div class="flex min-w-0 flex-col">
                             @if (filled($turunan->label))
-                                <span class="shrink-0 rounded-full bg-kuning px-2.5 py-0.5 text-xs font-extrabold text-navy-gelap uppercase">{{ $turunan->label }}</span>
+                                <span class="self-start rounded-full bg-kuning px-3 py-1 text-xs font-extrabold text-navy-gelap uppercase">{{ $turunan->label }}</span>
                             @endif
+                            <h3 class="mt-3 text-2xl md:text-3xl">{{ $turunan->judul }}</h3>
+                            @if (filled($turunan->ringkas))
+                                <p class="mt-2">{{ $turunan->ringkas }}</p>
+                            @endif
+
+                            @if ($spesifikasi !== [])
+                                <dl class="mt-5 grid gap-x-6 gap-y-3 border-t border-garis pt-5 text-sm sm:grid-cols-2">
+                                    @foreach ($spesifikasi as $label => $nilai)
+                                        <div class="flex justify-between gap-3 border-b border-garis/60 pb-2">
+                                            <dt>{{ $label }}</dt>
+                                            <dd class="text-right font-semibold text-putih">{{ $nilai }}</dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            @endif
+
+                            <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-bold tracking-widest text-abu uppercase">Investasi</p>
+                                    <p class="text-3xl font-extrabold text-kuning">{{ $turunan->biaya ?: 'Hubungi kami' }}</p>
+                                </div>
+                                @if ($diskonPaket)
+                                    <p class="rounded-xl bg-kuning px-4 py-2 text-navy-gelap">
+                                        <span class="block text-xs font-bold uppercase">Diskon spesial</span>
+                                        <span class="block text-xl font-extrabold">{{ $diskonPaket['nominal'] }}</span>
+                                        <span class="block text-xs font-semibold">{{ $diskonPaket['keterangan'] }}</span>
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if ($fasilitasPaket !== [])
+                                <details class="group mt-5 rounded-xl border border-garis bg-navy-gelap/60">
+                                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-putih">
+                                        Lihat fasilitas belajar
+                                        <svg class="size-4 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </summary>
+                                    <ul class="grid gap-2 px-4 pb-4 text-sm sm:grid-cols-2">
+                                        @foreach ($fasilitasPaket as $baris)
+                                            <li class="flex gap-2"><span class="font-extrabold text-kuning" aria-hidden="true">✓</span><span class="text-putih">{{ $baris }}</span></li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                <a href="{{ $urlDaftar($turunan) }}" class="btn-cta">Daftar paket ini</a>
+                                <a href="{{ route('program.detail', $turunan) }}" class="btn-ghost">Lihat detail</a>
+                            </div>
                         </div>
-                        @if (filled($turunan->ringkas))
-                            <p class="mt-2 text-sm">{{ str($turunan->ringkas)->limit(140) }}</p>
-                        @endif
-                        <dl class="mt-4 grid grow content-start gap-1 text-sm">
-                            @foreach (array_filter(['Untuk' => $turunan->untuk, 'Format' => $turunan->format, 'Durasi' => $turunan->durasi]) as $label => $nilai)
-                                <div class="flex justify-between gap-3"><dt>{{ $label }}</dt><dd class="text-right text-putih">{{ $nilai }}</dd></div>
-                            @endforeach
-                        </dl>
-                        <p class="mt-4 text-2xl font-extrabold text-kuning">{{ $turunan->biaya ?: 'Hubungi kami' }}</p>
-                        <span class="mt-3 font-bold text-putih group-hover:text-kuning">Lihat detail →</span>
-                    </a>
+                    </article>
                 @endforeach
             </div>
+            <p class="mt-4 text-sm">Biaya, jadwal, dan diskon dapat berubah. Konfirmasi ke admin cabang sebelum membayar.</p>
         </section>
     @endif
 

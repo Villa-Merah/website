@@ -120,6 +120,48 @@ class Program extends Model
     }
 
     /**
+     * Spesifikasi paket (seperti tabel di brosur) untuk kartu paket dan sidebar detail.
+     * Bagian yang kosong memakai isi program utama.
+     *
+     * @return array<string, string>
+     */
+    public function spesifikasi(): array
+    {
+        $detail = fn (string $kunci): mixed => data_get($this->detail, $kunci) ?: data_get($this->induk?->detail, $kunci);
+        $kolom = fn (string $nama): mixed => $this->{$nama} ?: $this->induk?->{$nama};
+
+        return array_filter([
+            'Jenjang' => $kolom('untuk'),
+            'Jumlah sesi' => $detail('sesi'),
+            'Hari belajar' => $detail('jadwal'),
+            'Frekuensi' => $detail('frekuensi'),
+            'Mulai' => $detail('mulai'),
+            'Selesai' => $detail('akhir'),
+            'Lama belajar' => $kolom('durasi'),
+            'Jumlah siswa' => $detail('kelas'),
+        ], fn (mixed $nilai): bool => filled($nilai));
+    }
+
+    /**
+     * Diskon paket beserta keterangannya, atau null bila tidak ada diskon.
+     *
+     * @return array{nominal: string, keterangan: string}|null
+     */
+    public function diskon(): ?array
+    {
+        $nominal = data_get($this->detail, 'diskon');
+
+        if (blank($nominal)) {
+            return null;
+        }
+
+        return [
+            'nominal' => (string) $nominal,
+            'keterangan' => (string) (data_get($this->detail, 'catatan_diskon') ?: 'Untuk 10 pendaftar pertama di bulan ini'),
+        ];
+    }
+
+    /**
      * Isi satu bagian halaman detail. Teks berbaris (cocok, fasilitas) dipecah per baris.
      *
      * @return list<string>

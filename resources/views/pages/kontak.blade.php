@@ -94,7 +94,7 @@
 
                     <div>
                         <label for="catatan" class="mb-2 block text-sm font-bold text-putih">Catatan <span class="font-normal text-abu">(opsional)</span></label>
-                        <textarea id="catatan" name="catatan" rows="3" class="input" placeholder="Contoh: kampus tujuan, jam yang cocok">{{ old('catatan') }}</textarea>
+                        <textarea id="catatan" name="catatan" rows="3" class="input" placeholder="Contoh: kampus tujuan, jam yang cocok">{{ old('catatan', filled(request('paket')) ? 'Saya tertarik paket '.str(request('paket'))->limit(100).'.' : '') }}</textarea>
                         @error('catatan') <p class="mt-2 text-sm text-kuning">{{ $message }}</p> @enderror
                     </div>
 

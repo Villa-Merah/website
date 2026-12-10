@@ -114,7 +114,7 @@ class ProgramResource extends Resource
                     TextInput::make('untuk')->label('Untuk')->maxLength(100)->placeholder('Kelas XII & alumni'),
                     TextInput::make('jalur')->label('Jalur seleksi')->maxLength(100)->placeholder('SNBP / SNBT / Mandiri'),
                     TextInput::make('format')->label('Format')->maxLength(100)->placeholder('Tatap muka / Hybrid / Online'),
-                    TextInput::make('durasi')->label('Durasi')->maxLength(60)->placeholder('± 6 bulan'),
+                    TextInput::make('durasi')->label('Lama belajar')->maxLength(60)->placeholder('9 bulan'),
                     TextInput::make('biaya')->label('Biaya')->maxLength(60)->placeholder('Rp 9.000.000')
                         ->helperText('Kosongkan untuk "Hubungi kami".'),
                 ]),
@@ -124,11 +124,16 @@ class ProgramResource extends Resource
                 ->components([
                     Grid::make(3)->components([
                         TextInput::make('detail.angkatan')->label('Angkatan')->placeholder('Angkatan 2027'),
-                        TextInput::make('detail.jadwal')->label('Jadwal')->placeholder('3× / minggu, 2 jam'),
+                        TextInput::make('detail.sesi')->label('Jumlah sesi')->placeholder('78 sesi · 120 menit'),
+                        TextInput::make('detail.jadwal')->label('Hari belajar')->placeholder('Sabtu / Minggu'),
+                        TextInput::make('detail.frekuensi')->label('Frekuensi')->placeholder('Seminggu 1×'),
+                        TextInput::make('detail.mulai')->label('Mulai')->placeholder('Agustus 2027'),
+                        TextInput::make('detail.akhir')->label('Selesai')->placeholder('April 2028'),
+                        TextInput::make('detail.kelas')->label('Jumlah siswa')->placeholder('10 per kelas'),
                         TextInput::make('detail.lokasi')->label('Lokasi')->placeholder('Bandung · Jakarta · Online'),
-                        TextInput::make('detail.kelas')->label('Kapasitas kelas')->placeholder('Maks. 12 siswa'),
-                        TextInput::make('detail.mulai')->label('Mulai')->placeholder('Januari 2027'),
                         TextInput::make('detail.catatan_biaya')->label('Catatan di bawah biaya')->placeholder('Bisa dicicil 2×'),
+                        TextInput::make('detail.diskon')->label('Diskon spesial')->placeholder('Rp 6.000.000')->helperText('Kosong = tanpa diskon.'),
+                        TextInput::make('detail.catatan_diskon')->label('Keterangan diskon')->placeholder('Untuk 10 pendaftar pertama di bulan ini'),
                     ]),
                     Textarea::make('detail.deskripsi')->label('Deskripsi pembuka')->rows(2)
                         ->helperText('Kosong = memakai Ringkasan.'),

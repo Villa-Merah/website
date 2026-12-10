@@ -93,6 +93,8 @@ class HalamanController extends Controller
     {
         $program->load(['induk', 'turunan' => fn ($query) => $query->aktif()]);
         abort_unless($program->tampilDiSitus(), 404);
+        // Kartu paket membaca spesifikasi warisan program utama tanpa query tambahan.
+        $program->turunan->each->setRelation('induk', $program);
 
         // Turunan: tampilkan saudara satu program utama; program utama: program utama lain (kategori sama dulu).
         $terkait = $program->adalahTurunan()
