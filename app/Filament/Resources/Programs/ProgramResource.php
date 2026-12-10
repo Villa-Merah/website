@@ -18,6 +18,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\ImageEntry;
+use Filament\Navigation\NavigationItem;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
@@ -33,6 +34,8 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
+
+use function Filament\Support\original_request;
 
 class ProgramResource extends Resource
 {
@@ -51,6 +54,48 @@ class ProgramResource extends Resource
     protected static ?string $pluralModelLabel = 'Program';
 
     protected static ?string $recordTitleAttribute = 'judul';
+
+    /**
+     * Ikon menu per kategori; kategori lain memakai ikon topi wisuda.
+     *
+     * @var array<string, Heroicon>
+     */
+    private const IKON_KATEGORI = [
+        'Seni Rupa & Desain' => Heroicon::OutlinedPaintBrush,
+        'Arsitektur' => Heroicon::OutlinedBuildingLibrary,
+        'Online' => Heroicon::OutlinedComputerDesktop,
+        'Lainnya' => Heroicon::OutlinedSparkles,
+    ];
+
+    /**
+     * Satu menu sidebar per kategori program (urut sesuai program utama), lalu "Semua program".
+     *
+     * @return array<NavigationItem>
+     */
+    public static function getNavigationItems(): array
+    {
+        $polaRute = static::getNavigationItemActiveRoutePattern();
+        $menuAktif = fn (?string $kategori): bool => original_request()->routeIs($polaRute)
+            && original_request()->query('kategori') === $kategori;
+
+        return Program::query()->utama()->whereNotNull('kategori')->where('kategori', '!=', '')->terurut()
+            ->pluck('kategori')->unique()->values()
+            ->map(fn (string $kategori, int $urutan): NavigationItem => NavigationItem::make($kategori)
+                ->key(static::class.'.'.$kategori)
+                ->group('Program')
+                ->icon(self::IKON_KATEGORI[$kategori] ?? Heroicon::OutlinedAcademicCap)
+                ->sort($urutan)
+                ->url(ManagePrograms::getUrl(['kategori' => $kategori]))
+                ->isActiveWhen(fn (): bool => $menuAktif($kategori)))
+            ->push(NavigationItem::make('Semua program')
+                ->key(static::class)
+                ->group('Program')
+                ->icon(Heroicon::OutlinedQueueList)
+                ->sort(99)
+                ->url(ManagePrograms::getUrl())
+                ->isActiveWhen(fn (): bool => $menuAktif(null)))
+            ->all();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -183,7 +228,6 @@ class ProgramResource extends Resource
                 TextColumn::make('biaya')->placeholder('Hubungi kami'),
                 ToggleColumn::make('aktif'),
             ])
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('induk')->withCount('turunan'))
             ->filters([
                 SelectFilter::make('parent_id')->label('Turunan dari')
                     ->options(fn (): array => Program::query()->utama()->terurut()->pluck('judul', 'id')->all()),

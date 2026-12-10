@@ -124,4 +124,25 @@ class ProgramTurunanTest extends TestCase
         $this->assertSame('snbt', PaketKeTurunan::akhiran('srd-intensif', 'Intensif SNBT'));
         $this->assertSame('intensif-usm-i-ii-iii-unpar', PaketKeTurunan::akhiran('arsitektur', 'Intensif USM I/II/III UNPAR'));
     }
+
+    public function test_menu_admin_dipisah_per_kategori_program(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $senirupa = Program::query()->where('kategori', 'Seni Rupa & Desain')->first();
+        $arsitektur = Program::query()->where('kategori', 'Arsitektur')->first();
+
+        $this->get('/admin/program')
+            ->assertOk()
+            ->assertSee('href="'.ManagePrograms::getUrl(['kategori' => 'Seni Rupa & Desain']).'"', false)
+            ->assertSee('href="'.ManagePrograms::getUrl(['kategori' => 'Arsitektur']).'"', false)
+            ->assertSee('Semua program');
+
+        Livewire::withQueryParams(['kategori' => 'Arsitektur'])
+            ->test(ManagePrograms::class)
+            ->assertSee('Program Arsitektur')
+            ->assertCanSeeTableRecords([$arsitektur])
+            ->assertCanNotSeeTableRecords([$senirupa])
+            ->mountAction('create')
+            ->assertSchemaStateSet(['kategori' => 'Arsitektur', 'aktif' => true]);
+    }
 }

@@ -41,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::hex('#1A2957'),
             ])
             ->font('Plus Jakarta Sans')
-            ->navigationGroups(['Konten Situs', 'Galeri & Testimoni', 'Sistem'])
+            ->navigationGroups(['Program', 'Konten Situs', 'Galeri & Testimoni', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
