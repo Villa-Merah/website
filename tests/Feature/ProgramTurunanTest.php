@@ -46,7 +46,7 @@ class ProgramTurunanTest extends TestCase
         $this->get('/program')->assertSee('Kelas Gold')->assertSee(route('program.detail', $gold), false)->assertDontSee('Kelas Tersembunyi');
 
         $this->get(route('program.detail', $utama))
-            ->assertSee('Pilihan paket')
+            ->assertSee('Pilihan program')
             ->assertSee('Kelas Gold')
             ->assertSee('Rp 12.000.000');
 

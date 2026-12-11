@@ -69,7 +69,7 @@
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ $urlDaftar($program) }}" class="btn-cta">Daftar program ini</a>
                     @if ($program->turunan->isNotEmpty())
-                        <a href="#paket" class="btn-ghost">Lihat paket</a>
+                        <a href="#paket" class="btn-ghost">Lihat program</a>
                     @endif
                     @if ($waProgram)
                         <a href="{{ $waProgram }}" class="btn-ghost" target="_blank" rel="noopener">Tanya via WhatsApp</a>
@@ -140,12 +140,12 @@
     {{-- Pilihan paket (program turunan): kartu bertumpuk berisi brosur, spesifikasi, investasi, dan diskon. --}}
     @if ($program->turunan->isNotEmpty())
         <section class="mx-auto mt-16 max-w-6xl scroll-mt-24 px-4" id="paket">
-            <x-section-heading label="Pilihan paket">Paket <span class="sorot">{{ $program->judul }}</span>
+            <x-section-heading label="Pilihan program">Program <span class="sorot">{{ $program->judul }}</span>
                 <x-slot:description>Ketuk brosur untuk memperbesar, atau tanyakan jadwal terbaru ke admin cabang.</x-slot:description>
             </x-section-heading>
 
             @if ($program->turunan->count() > 1)
-                <nav class="mt-6 flex flex-wrap gap-2" aria-label="Lompat ke paket">
+                <nav class="mt-6 flex flex-wrap gap-2" aria-label="Lompat ke program">
                     @foreach ($program->turunan as $turunan)
                         <a href="#paket-{{ $turunan->kode }}" class="rounded-full border border-garis bg-navy-kartu px-4 py-2 text-sm font-semibold text-putih transition hover:border-kuning hover:text-kuning">{{ $turunan->judul }}</a>
                     @endforeach
