@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AlihkanDomainLama;
 use App\Http\Middleware\TambahHeaderKeamanan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cookie Meta Pixel dibuat oleh JavaScript Meta, bukan Laravel; dibaca apa adanya untuk CAPI.
         // vm_consent ditulis banner cookie (JavaScript) agar pilihan pengunjung terbaca di server.
         $middleware->encryptCookies(except: ['_fbp', '_fbc', 'vm_consent']);
+
+        // Domain lama (web.sivmi.id) langsung dialihkan sebelum sesi/kunjungan tercatat.
+        $middleware->prepend(AlihkanDomainLama::class);
 
         // Global (termasuk panel admin Filament yang memakai grup middleware sendiri).
         $middleware->append(TambahHeaderKeamanan::class);

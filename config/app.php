@@ -55,6 +55,15 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Domain lama yang dialihkan (301) ke APP_URL, dipisah koma. Contoh: web.sivmi.id
+    */
+
+    'domain_lama' => array_values(array_filter(array_map(
+        fn (string $domain): string => strtolower(trim($domain)),
+        explode(',', (string) env('APP_DOMAIN_LAMA', '')),
+    ))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
