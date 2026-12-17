@@ -15,12 +15,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Program bimbel. Program utama (parent_id kosong) bisa punya program turunan,
  * mis. "Reguler Seni Rupa Desain" → Gold, Advance, Platinum.
+ *
+ * Susunan menu: kategori (SRD/Arsitektur) → metode (Offline/Online/Hybrid) → jenis (Reguler/Intensif) → turunan (paket).
+ * Metode dan jenis diisi di program utama; turunan mengikutinya.
  */
 #[Table('program')]
-#[Fillable(['parent_id', 'kode', 'kategori', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'brosur', 'aktif', 'urutan'])]
+#[Fillable(['parent_id', 'kode', 'kategori', 'metode', 'jenis', 'judul', 'label', 'ringkas', 'paket', 'sorotan', 'untuk', 'jalur', 'format', 'durasi', 'biaya', 'detail', 'brosur', 'aktif', 'urutan'])]
 class Program extends Model
 {
     use Berurutan;
+
+    /**
+     * Cara belajar beserta keterangannya, berurutan sesuai tampilan.
+     *
+     * @var array<string, string>
+     */
+    public const METODE = [
+        'Offline' => 'Tatap muka',
+        'Online' => 'Live streaming',
+        'Hybrid' => 'Kombinasi offline dan online',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    public const JENIS = ['Reguler', 'Intensif'];
 
     /**
      * @return array<string, string>
@@ -48,7 +67,7 @@ class Program extends Model
             }, $program->brosur)));
         });
 
-        // Turunan selalu satu kategori dengan program utamanya, dan hanya satu tingkat (turunan tidak punya turunan).
+        // Turunan selalu satu kategori, metode, dan jenis dengan program utamanya, dan hanya satu tingkat (turunan tidak punya turunan).
         static::saving(function (Program $program): void {
             if ($program->parent_id === null) {
                 return;
@@ -62,13 +81,13 @@ class Program extends Model
                 return;
             }
 
-            $program->kategori = $induk->kategori;
+            $program->fill($induk->only(['kategori', 'metode', 'jenis']));
         });
 
-        // Kategori program utama yang diubah ikut diterapkan ke turunannya.
+        // Kategori, metode, dan jenis program utama yang diubah ikut diterapkan ke turunannya.
         static::saved(function (Program $program): void {
-            if ($program->parent_id === null && $program->wasChanged('kategori')) {
-                $program->turunan()->update(['kategori' => $program->kategori]);
+            if ($program->parent_id === null && $program->wasChanged(['kategori', 'metode', 'jenis'])) {
+                $program->turunan()->update($program->only(['kategori', 'metode', 'jenis']));
             }
         });
     }
@@ -101,6 +120,15 @@ class Program extends Model
     public function adalahTurunan(): bool
     {
         return $this->parent_id !== null;
+    }
+
+    /**
+     * Label singkat untuk pengunjung, mis. "Reguler", "Online · Intensif", atau "Hybrid".
+     * "Offline" tidak ditulis karena tatap muka adalah bawaan.
+     */
+    public function labelMetode(): string
+    {
+        return implode(' · ', array_filter([$this->metode === 'Offline' ? null : $this->metode, $this->jenis]));
     }
 
     /**

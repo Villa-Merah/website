@@ -61,7 +61,9 @@ class AppServiceProvider extends ServiceProvider
                 'halamanSitus' => Halaman::query()->where('aktif', true)
                     ->where(fn ($query) => $query->where('tampil_menu', true)->orWhere('tampil_footer', true))
                     ->terurut()->get(['judul', 'slug', 'tampil_menu', 'tampil_footer']),
-                'programMenu' => Program::query()->utama()->aktif()->terurut()->get(['kode', 'judul', 'kategori', 'format']),
+                // Dikelompokkan per kategori (urutan kemunculan pertama) supaya judul kategori di menu tidak berulang.
+                'programMenu' => Program::query()->utama()->aktif()->terurut()->get(['kode', 'judul', 'kategori', 'metode', 'jenis', 'format'])
+                    ->groupBy('kategori')->flatten(1),
             ]);
         });
     }

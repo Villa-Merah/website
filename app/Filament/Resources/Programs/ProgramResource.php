@@ -122,11 +122,23 @@ class ProgramResource extends Resource
                     : 'Pilih bila ini turunan, mis. "Gold" di bawah "Reguler Seni Rupa Desain". Kategori mengikuti program utama.')
                 ->columnSpanFull(),
             TextInput::make('judul')->required()->maxLength(255),
-            TextInput::make('kategori')->maxLength(60)->datalist(['Seni Rupa & Desain', 'Arsitektur', 'Online', 'Lainnya'])
+            TextInput::make('kategori')->maxLength(60)->datalist(['Seni Rupa & Desain', 'Arsitektur', 'Lainnya'])
                 ->hidden($aksiTurunan)
                 ->required(fn (Get $get): bool => blank($get('parent_id')))
                 ->disabled(fn (Get $get): bool => filled($get('parent_id')))
                 ->helperText(fn (Get $get): ?string => filled($get('parent_id')) ? 'Otomatis sama dengan program utama.' : null),
+            Select::make('metode')->label('Metode belajar')
+                ->options(collect(Program::METODE)->mapWithKeys(fn (string $keterangan, string $metode): array => [$metode => "{$metode} ({$keterangan})"])->all())
+                ->placeholder('— Tanpa metode —')
+                ->hidden($aksiTurunan)
+                ->disabled(fn (Get $get): bool => filled($get('parent_id')))
+                ->helperText(fn (Get $get): string => filled($get('parent_id')) ? 'Otomatis sama dengan program utama.' : 'Mengelompokkan program di halaman Program dan menu.'),
+            Select::make('jenis')->label('Jenis program')
+                ->options(array_combine(Program::JENIS, Program::JENIS))
+                ->placeholder('— Tanpa jenis —')
+                ->hidden($aksiTurunan)
+                ->disabled(fn (Get $get): bool => filled($get('parent_id')))
+                ->helperText(fn (Get $get): ?string => filled($get('parent_id')) ? 'Otomatis sama dengan program utama.' : 'Kosongkan untuk Hybrid atau program Lainnya.'),
             TextInput::make('kode')->required()->alphaDash()->maxLength(40)->unique(ignoreRecord: ! $aksiTurunan)
                 ->helperText('Alamat halaman detail, mis. /program/srd-gold.'),
             TextInput::make('sorotan')->maxLength(255)->helperText('Satu kalimat keunggulan, tampil di kotak kuning.'),
@@ -224,11 +236,16 @@ class ProgramResource extends Resource
                     ->formatStateUsing(fn (string $state, Program $record): string => $record->adalahTurunan() ? "↳ {$state}" : $state)
                     ->description(fn (Program $record): ?string => $record->adalahTurunan() ? 'Turunan: '.$record->induk?->judul : ($record->turunan_count ? $record->turunan_count.' turunan' : null)),
                 TextColumn::make('kategori')->badge(),
+                TextColumn::make('metode')->label('Metode')
+                    ->state(fn (Program $record): string => implode(' · ', array_filter([$record->metode, $record->jenis])))
+                    ->placeholder('–'),
                 TextColumn::make('untuk'),
                 TextColumn::make('biaya')->placeholder('Hubungi kami'),
                 ToggleColumn::make('aktif'),
             ])
             ->filters([
+                SelectFilter::make('metode')->label('Metode')
+                    ->options(array_combine(array_keys(Program::METODE), array_keys(Program::METODE))),
                 SelectFilter::make('parent_id')->label('Turunan dari')
                     ->options(fn (): array => Program::query()->utama()->terurut()->pluck('judul', 'id')->all()),
                 TernaryFilter::make('jenis')->label('Jenis')

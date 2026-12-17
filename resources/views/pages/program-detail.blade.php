@@ -52,7 +52,7 @@
         <div class="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
             <div>
                 <ul class="flex flex-wrap gap-2" aria-label="Ringkasan">
-                    @foreach (array_filter([$program->kategori, $kolom('untuk'), $kolom('format'), $d['angkatan'] ?? null, $program->label]) as $tag)
+                    @foreach (array_filter([$program->kategori, $program->labelMetode(), $kolom('untuk'), $kolom('format'), $d['angkatan'] ?? null, $program->label]) as $tag)
                         <li class="rounded-full border border-garis bg-navy-kartu px-3 py-1 text-xs font-semibold text-putih">{{ $tag }}</li>
                     @endforeach
                 </ul>

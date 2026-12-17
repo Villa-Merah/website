@@ -53,6 +53,8 @@ return [
         [
             'kode' => 'srd-xii',
             'kategori' => 'Seni Rupa & Desain',
+            'metode' => 'Offline',
+            'jenis' => 'Reguler',
             'judul' => 'Kelas XII & Alumni',
             'ringkas' => 'Dari gambar dasar sampai lanjut, termasuk portofolio, gambar narasi (gambar suasana), gambar komposisi, dan karya bebas.',
             'paket' => ['Gold', 'Silver', 'Advance', 'Platinum', 'Hybrid', 'Bronze', 'Beasiswa*'],
@@ -61,6 +63,8 @@ return [
         [
             'kode' => 'srd-intensif',
             'kategori' => 'Seni Rupa & Desain',
+            'metode' => 'Offline',
+            'jenis' => 'Intensif',
             'judul' => 'Program Intensif per Jalur',
             'ringkas' => 'Latihan terfokus sesuai jalur yang kamu ambil, supaya persiapannya tepat sasaran.',
             'paket' => ['Intensif SNBP & SNBT', 'Intensif SNBP', 'Intensif SNBT', 'Intensif Seleksi Mandiri'],
@@ -69,6 +73,8 @@ return [
         [
             'kode' => 'minat-seni',
             'kategori' => 'Seni Rupa & Desain',
+            'metode' => 'Offline',
+            'jenis' => 'Reguler',
             'judul' => 'Minat Seni Kelas X–XI',
             'ringkas' => 'Untuk yang ingin bersiap sejak dini, bahkan belum punya dasar menggambar sama sekali.',
             'paket' => ['Tatap muka', 'Online jangka pendek', 'Online jangka panjang'],
@@ -77,6 +83,8 @@ return [
         [
             'kode' => 'arsitektur',
             'kategori' => 'Arsitektur',
+            'metode' => 'Offline',
+            'jenis' => 'Reguler',
             'judul' => 'Hybrid Arsitektur Kelas XII',
             'ringkas' => 'Persiapan gambar untuk SAPPK ITB, Arsitektur UNPAR, dan kampus arsitektur lainnya.',
             'paket' => ['Gold', 'Silver', 'Minat Arsitektur X–XI', 'Intensif USM I/II/III UNPAR'],
@@ -84,7 +92,9 @@ return [
         ],
         [
             'kode' => 'online',
-            'kategori' => 'Online',
+            'kategori' => 'Seni Rupa & Desain',
+            'metode' => 'Online',
+            'jenis' => 'Reguler',
             'judul' => 'Kelas Online (Live Google Meet)',
             'ringkas' => 'Belajar langsung dengan pengajar dari kota mana pun, tanpa harus pindah ke Bandung atau Jakarta.',
             'paket' => ['Gold XII', 'Minat Seni X–XI', 'Bronze', 'Beasiswa*', 'Online Arsitektur', 'SD & SMP'],

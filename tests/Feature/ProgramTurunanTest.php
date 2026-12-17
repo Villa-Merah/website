@@ -145,4 +145,34 @@ class ProgramTurunanTest extends TestCase
             ->mountAction('create')
             ->assertSchemaStateSet(['kategori' => 'Arsitektur', 'aktif' => true]);
     }
+
+    public function test_turunan_mengikuti_metode_dan_jenis_program_utama(): void
+    {
+        $utama = Program::query()->create(['kode' => 'uji-online', 'kategori' => 'Seni Rupa & Desain', 'metode' => 'Online', 'jenis' => 'Intensif', 'judul' => 'SR Online Intensif', 'ringkas' => 'x', 'aktif' => true]);
+        $bronze = Program::query()->create(['parent_id' => $utama->id, 'kode' => 'uji-online-bronze', 'judul' => 'Bronze', 'metode' => 'Offline', 'aktif' => true]);
+
+        $this->assertSame(['Online', 'Intensif'], [$bronze->metode, $bronze->jenis]);
+        $this->assertSame('Online · Intensif', $bronze->labelMetode());
+
+        $utama->update(['metode' => 'Hybrid', 'jenis' => null]);
+        $this->assertSame(['Hybrid', null], [$bronze->fresh()->metode, $bronze->fresh()->jenis]);
+    }
+
+    public function test_halaman_program_dikelompokkan_per_metode_belajar(): void
+    {
+        Program::query()->create(['kode' => 'uji-srol', 'kategori' => 'Seni Rupa & Desain', 'metode' => 'Online', 'jenis' => 'Reguler', 'judul' => 'SR Online Reguler', 'ringkas' => 'x', 'aktif' => true, 'urutan' => 0]);
+        Program::query()->create(['kode' => 'uji-hybrid', 'kategori' => 'Seni Rupa & Desain', 'metode' => 'Hybrid', 'judul' => 'Hybrid Senirupa Desain', 'ringkas' => 'x', 'aktif' => true, 'urutan' => 0]);
+
+        // Urutan metode tetap Offline → Online → Hybrid walau urutan programnya berbeda.
+        $this->get('/program')
+            ->assertOk()
+            ->assertSee('id="seni-rupa-desain-online"', false)
+            ->assertSeeInOrder(['id="seni-rupa-desain-offline"', 'id="seni-rupa-desain-online"', 'SR Online Reguler', 'id="seni-rupa-desain-hybrid"', 'Hybrid Senirupa Desain'], false)
+            ->assertSee('Live streaming');
+
+        // Kelas tatap muka tanpa judul "Offline"; menu atas memberi label metode selain Offline.
+        $this->get('/program')->assertDontSee('(Tatap muka)');
+        $this->get('/')->assertSee('Online · Reguler');
+        $this->assertSame('Reguler', (new Program(['metode' => 'Offline', 'jenis' => 'Reguler']))->labelMetode());
+    }
 }
