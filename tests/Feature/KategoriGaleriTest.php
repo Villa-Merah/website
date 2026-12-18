@@ -111,4 +111,15 @@ class KategoriGaleriTest extends TestCase
 
         $this->actingAs($pengajar)->get('/admin/kategori-galeri')->assertOk();
     }
+
+    public function test_foto_arsitektur_bisa_tampil_di_bagian_art_camp_beranda(): void
+    {
+        Galeri::query()->update(['tampil_beranda' => false]);
+        Galeri::query()->create([
+            'kategori' => 'arsitektur', 'judul' => 'Foto bersama dengan maket', 'alt' => 'Peserta memegang maket',
+            'gambar' => 'images/hero.jpg', 'aktif' => true, 'tampil_beranda' => true, 'urutan' => 999,
+        ]);
+
+        $this->get('/')->assertOk()->assertSee('Foto bersama dengan maket');
+    }
 }

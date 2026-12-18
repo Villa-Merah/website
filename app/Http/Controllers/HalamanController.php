@@ -42,7 +42,8 @@ class HalamanController extends Controller
             'video' => Video::query()->aktif()->where('tampil_beranda', true)->terurut()->get(),
             'galeriKegiatan' => $galeriBeranda->get('kegiatan', collect())->take(8)->values(),
             'karya' => $galeriBeranda->get('karya', collect())->take(4),
-            'artCamp' => $galeriBeranda->get('art_camp', collect())->take(3),
+            // Bagian Art Camp juga memuat foto Art Camp Arsitektur (kategori "arsitektur").
+            'artCamp' => $galeriBeranda->flatten(1)->whereIn('kategori', ['art_camp', 'arsitektur'])->sortBy([['urutan', 'asc'], ['id', 'asc']])->take(3)->values(),
             'artikel' => Artikel::query()->terbit()->latest('terbit_pada')->take(3)->get(),
         ]);
     }
