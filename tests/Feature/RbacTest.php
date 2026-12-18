@@ -50,6 +50,7 @@ class RbacTest extends TestCase
             'superadmin' => [Peran::Superadmin, 200],
             'pengajar' => [Peran::Pengajar, 200],
             'kontributor' => [Peran::Kontributor, 200],
+            'cs' => [Peran::Cs, 200],
             'siswa/ortu' => [Peran::SiswaOrtu, 403],
             'tamu' => [Peran::Tamu, 403],
         ];
@@ -117,6 +118,47 @@ class RbacTest extends TestCase
         Livewire::test(ManagePendaftarans::class)
             ->assertCanSeeTableRecords([$jaksel])
             ->assertCanNotSeeTableRecords([$bandung, $online]);
+    }
+
+    public function test_cs_hanya_membuka_menu_pendaftar(): void
+    {
+        $this->actingAs($this->pengguna(Peran::Cs));
+
+        $this->get('/admin/pendaftar')->assertOk();
+
+        foreach ([...self::MENU_SUPERADMIN, 'galeri', 'testimoni', 'alumni', 'faq', 'artikel'] as $menu) {
+            $this->get("/admin/{$menu}")->assertForbidden();
+        }
+    }
+
+    public function test_cs_mengelola_lead_semua_cabang_tanpa_hapus_ekspor_dan_akses_lms(): void
+    {
+        $bandung = $this->lead('bandung', 'Lead Bandung')->fresh();
+        $jaksel = $this->lead('jakarta-selatan', 'Lead Jaksel');
+        $jaksel->update(['status' => 'daftar']);
+
+        $this->actingAs($this->pengguna(Peran::Cs));
+
+        Livewire::test(ManagePendaftarans::class)
+            ->assertCanSeeTableRecords([$bandung, $jaksel])
+            ->assertActionVisible('create')
+            ->assertActionVisible(TestAction::make('edit')->table($bandung))
+            ->assertActionHidden(TestAction::make('delete')->table($bandung))
+            ->assertActionHidden(TestAction::make('kirimAksesLms')->table($jaksel))
+            ->assertActionHidden('ekspor')
+            ->callAction(TestAction::make('edit')->table($bandung), data: ['status' => 'dihubungi', 'catatan_admin' => 'Sudah di-WA'])
+            ->assertHasNoActionErrors()
+            ->callAction('create', data: [
+                'sumber' => 'whatsapp', 'nama' => 'Lead Manual', 'whatsapp' => '081234567891', 'peran' => 'Orang tua',
+                'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'jakarta-selatan', 'status' => 'baru',
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame('dihubungi', $bandung->fresh()->status);
+        $this->assertSame('Sudah di-WA', $bandung->fresh()->catatan_admin);
+        $this->assertDatabaseHas('pendaftaran', ['nama' => 'Lead Manual', 'cabang' => 'jakarta-selatan']);
+
+        Livewire::test(ManagePendaftarans::class)->call('eksporCsv')->assertForbidden();
     }
 
     public function test_kontributor_menulis_draf_tanpa_bisa_menerbitkan(): void

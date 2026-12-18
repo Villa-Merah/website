@@ -99,7 +99,7 @@ class PendaftaranResource extends Resource
             ->columns(2)
             ->components([
                 Select::make('sumber')->label('Sumber lead')->options(Pendaftaran::SUMBER)->default('whatsapp')->required()
-                    ->disableOptionWhen(fn (string $value): bool => $value === 'form')
+                    ->disableOptionWhen(fn (string $value, ?Pendaftaran $record): bool => $value === 'form' && ! self::dariForm($record))
                     ->disabled(fn (?Pendaftaran $record): bool => self::dariForm($record))
                     ->dehydrated(fn (?Pendaftaran $record): bool => ! self::dariForm($record)),
                 Toggle::make('izin_pemasaran')->label('Izin pengukuran iklan (Meta)')->inline(false)
@@ -192,7 +192,7 @@ class PendaftaranResource extends Resource
             ->icon(Heroicon::OutlinedAcademicCap)
             ->color('warning')
             ->visible(fn (Pendaftaran $record): bool => $record->status === 'daftar')
-            ->authorize('update')
+            ->authorize('kirimAksesLms')
             ->modalHeading(fn (Pendaftaran $record): string => "Kirim akses LMS ke {$record->nama}")
             ->modalDescription(fn (): string => 'Email dikirim dari '.config('mail.from.address').', berisi tombol masuk ke LMS dan pesan di bawah.')
             ->modalSubmitActionLabel('Kirim email')

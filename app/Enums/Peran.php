@@ -11,6 +11,7 @@ enum Peran: string
     case Superadmin = 'superadmin';
     case Pengajar = 'pengajar';
     case Kontributor = 'kontributor';
+    case Cs = 'cs';
     case SiswaOrtu = 'siswa_ortu';
     case Tamu = 'tamu';
 
@@ -20,6 +21,7 @@ enum Peran: string
             self::Superadmin => 'Superadmin',
             self::Pengajar => 'Pengajar',
             self::Kontributor => 'Kontributor',
+            self::Cs => 'Customer Service (CS)',
             self::SiswaOrtu => 'Siswa / Orang tua',
             self::Tamu => 'Tamu',
         };
@@ -31,6 +33,7 @@ enum Peran: string
             self::Superadmin => 'Akses penuh ke semua menu, termasuk pengguna, pengaturan, dan integrasi.',
             self::Pengajar => 'Galeri, testimoni, alumni, dan FAQ. Melihat lead cabangnya sendiri.',
             self::Kontributor => 'Menulis draf artikel miliknya sendiri. Penerbitan oleh Superadmin.',
+            self::Cs => 'Mengelola lead semua cabang: menambah lead manual, mengubah status, dan menulis catatan. Tanpa ekspor, hapus, atau kirim akses LMS.',
             self::SiswaOrtu => 'Belum punya halaman. Tidak bisa masuk panel admin.',
             self::Tamu => 'Peran bawaan akun baru. Tidak bisa masuk panel admin.',
         };
@@ -41,7 +44,7 @@ enum Peran: string
      */
     public function bisaMasukAdmin(): bool
     {
-        return in_array($this, [self::Superadmin, self::Pengajar, self::Kontributor], true);
+        return in_array($this, [self::Superadmin, self::Pengajar, self::Kontributor, self::Cs], true);
     }
 
     /**

@@ -92,6 +92,7 @@ class UserResource extends Resource
                         Peran::Superadmin => 'danger',
                         Peran::Pengajar => 'info',
                         Peran::Kontributor => 'success',
+                        Peran::Cs => 'warning',
                         default => 'gray',
                     }),
                 TextColumn::make('cabang.nama')->label('Cabang')->placeholder('-'),

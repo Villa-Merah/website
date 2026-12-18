@@ -25,7 +25,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
     /**
-     * Hanya Superadmin, Pengajar, dan Kontributor yang boleh masuk panel admin.
+     * Hanya Superadmin, Pengajar, Kontributor, dan CS yang boleh masuk panel admin.
      * Situs tidak punya pendaftaran akun publik; akun dibuat Superadmin lewat menu Pengguna.
      * Login wajib memakai 2FA (aplikasi authenticator), lihat AdminPanelProvider.
      */
