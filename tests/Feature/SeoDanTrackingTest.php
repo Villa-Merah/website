@@ -123,7 +123,7 @@ class SeoDanTrackingTest extends TestCase
             ->assertSee('gtag/js?id=G-AB12CD34EF', false)
             ->assertSee("fbq('init', '123456789012345')", false)
             // PageView membawa eventID unik agar cakupan ID peristiwa (deduplikasi) di Meta lengkap.
-            ->assertSee("fbq('track', 'PageView', {}, { eventID: 'pv-'", false)
+            ->assertSee("fbq('track', 'PageView', {}, { eventID: 'pv-", false)
             ->assertSee("ttq.load('C1A2B3C4D5E6F7G8')", false)
             ->assertSee('<meta name="google-site-verification" content="kodeGoogle123">', false);
     }
@@ -153,6 +153,38 @@ class SeoDanTrackingTest extends TestCase
         });
 
         $this->get('/kontak')->assertSee("fbq('track', 'Lead'", false)->assertSee($eventId, false);
+    }
+
+    public function test_pageview_dikirim_ke_meta_capi_dengan_event_id_sama_dengan_pixel(): void
+    {
+        Http::fake(['graph.facebook.com/*' => Http::response(['events_received' => 1])]);
+        Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345', 'meta_capi_token' => Integrasi::enkripsi('TOKEN-RAHASIA')]);
+
+        $html = $this->withUnencryptedCookie('_fbp', 'fb.1.123.456')
+            ->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
+            ->get('/program')
+            ->assertOk()
+            ->getContent();
+
+        preg_match("/fbq\('track', 'PageView', \{\}, \{ eventID: '(pv-[0-9a-f-]{36})'/", $html, $cocok);
+        $this->assertNotEmpty($cocok, 'PageView Pixel harus membawa eventID dari server.');
+
+        Http::assertSent(fn (Request $request): bool => $request['data'][0]['event_name'] === 'PageView'
+            && $request['data'][0]['event_id'] === $cocok[1]
+            && $request['data'][0]['event_source_url'] === url('/program')
+            && $request['data'][0]['user_data']['fbp'] === 'fb.1.123.456');
+    }
+
+    public function test_pageview_tidak_dikirim_ke_meta_capi_tanpa_izin_pemasaran_atau_untuk_bot(): void
+    {
+        Http::fake();
+        Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345', 'meta_capi_token' => Integrasi::enkripsi('TOKEN-RAHASIA')]);
+
+        $this->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => false]))->get('/')->assertOk();
+        $this->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
+            ->withHeader('User-Agent', 'Googlebot/2.1')->get('/')->assertOk();
+
+        Http::assertNothingSent();
     }
 
     public function test_tanpa_token_capi_tidak_mengirim_ke_meta(): void

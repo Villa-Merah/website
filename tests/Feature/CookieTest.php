@@ -87,7 +87,8 @@ class CookieTest extends TestCase
         $this->get('/')->assertDontSee('data-cookie-banner', false)->assertSee("fbq('consent', 'grant')", false);
         $this->kirimDaftar($this->dataDaftar());
 
-        Http::assertSentCount(1);
+        Http::assertSent(fn ($request): bool => $request['data'][0]['event_name'] === 'Lead');
+        Http::assertSent(fn ($request): bool => $request['data'][0]['event_name'] === 'PageView');
     }
 
     public function test_pilihan_pengunjung_dicatat_sebagai_bukti(): void
