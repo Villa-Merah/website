@@ -122,6 +122,8 @@ class SeoDanTrackingTest extends TestCase
             ->assertSee("'dataLayer','GTM-ABC1234'", false)
             ->assertSee('gtag/js?id=G-AB12CD34EF', false)
             ->assertSee("fbq('init', '123456789012345')", false)
+            // PageView membawa eventID unik agar cakupan ID peristiwa (deduplikasi) di Meta lengkap.
+            ->assertSee("fbq('track', 'PageView', {}, { eventID: 'pv-'", false)
             ->assertSee("ttq.load('C1A2B3C4D5E6F7G8')", false)
             ->assertSee('<meta name="google-site-verification" content="kodeGoogle123">', false);
     }

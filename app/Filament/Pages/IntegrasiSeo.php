@@ -28,6 +28,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Throwable;
 use UnitEnum;
 
@@ -226,6 +227,7 @@ class IntegrasiSeo extends Page
                     'data' => [[
                         'event_name' => 'PageView',
                         'event_time' => time(),
+                        'event_id' => 'uji-'.Str::uuid(),
                         'action_source' => 'website',
                         'event_source_url' => url('/'),
                         'user_data' => ['client_user_agent' => request()->userAgent(), 'client_ip_address' => request()->ip()],
