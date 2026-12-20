@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Artikel;
 use App\Support\HtmlWordpress;
+use App\Support\WaktuLokal;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -96,7 +97,7 @@ class ImporArtikelWordpress extends Command
                     'kategori' => $this->kategori($item),
                     'ringkasan' => Str::limit($this->teks((string) $item->children('http://wordpress.org/export/1.2/excerpt/')->encoded), 297) ?: null,
                     'isi' => $isi !== '' ? $isi : '<p></p>',
-                    'terbit_pada' => (string) $wp->status === 'publish' ? Carbon::parse((string) $wp->post_date) : null,
+                    'terbit_pada' => (string) $wp->status === 'publish' ? Carbon::parse((string) $wp->post_date, WaktuLokal::ZONA)->utc() : null,
                     'meta_deskripsi' => Str::limit($this->teks($meta['_yoast_wpseo_metadesc'] ?? ''), 170, '') ?: null,
                     'kata_kunci' => Str::limit($this->teks($meta['_yoast_wpseo_focuskw'] ?? ''), 100, '') ?: null,
                     'penulis_nama' => $penulis[(string) $item->children('http://purl.org/dc/elements/1.1/')->creator] ?? null,

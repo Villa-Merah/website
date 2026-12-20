@@ -6,6 +6,7 @@ use App\Filament\Resources\Pendaftarans\Pages\ManagePendaftarans;
 use App\Models\KlikWhatsapp;
 use App\Models\Pendaftaran;
 use App\Models\User;
+use App\Support\WaktuLokal;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -56,7 +57,7 @@ class KodeWhatsappTest extends TestCase
     {
         Bus::fake();
         KlikWhatsapp::query()->create([
-            'kode' => 'VM-7K3QP', 'tanggal' => today(), 'cabang' => 'Bandung (Pusat)', 'halaman' => '/program/gold',
+            'kode' => 'VM-7K3QP', 'tanggal' => WaktuLokal::hariIni(), 'cabang' => 'Bandung (Pusat)', 'halaman' => '/program/gold',
             'sumber' => 'instagram / iklan-trial', 'pengunjung' => str_repeat('a', 64), 'created_at' => now(),
         ]);
         $this->actingAs(User::factory()->create());

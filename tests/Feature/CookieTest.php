@@ -8,6 +8,7 @@ use App\Models\PersetujuanCookie;
 use App\Models\User;
 use App\Support\Integrasi;
 use App\Support\Persetujuan;
+use App\Support\WaktuLokal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -119,7 +120,7 @@ class CookieTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame('2', Persetujuan::versi());
-        $this->assertSame(today()->toDateString(), Pengaturan::ambil('privasi.diperbarui'));
+        $this->assertSame(WaktuLokal::hariIni()->toDateString(), Pengaturan::ambil('privasi.diperbarui'));
         $this->get('/kebijakan-privasi')->assertSee('Kebijakan versi baru.');
         $this->get('/')->assertSee('Izinkan cookie?');
     }

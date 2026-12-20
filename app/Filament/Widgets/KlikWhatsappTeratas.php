@@ -31,7 +31,7 @@ class KlikWhatsappTeratas extends TableWidget
             ->query(
                 KlikWhatsapp::query()->fromSub(
                     KlikWhatsapp::query()
-                        ->whereBetween('tanggal', $periode->rentangWaktu())
+                        ->whereBetween('tanggal', $periode->rentangTanggal())
                         ->selectRaw("MIN(id) as id, cabang, COALESCE(sumber, 'Langsung / lainnya') as asal, COUNT(*) as klik, COUNT(DISTINCT pengunjung) as orang")
                         ->groupBy('cabang', 'asal'),
                     'klik_whatsapp'

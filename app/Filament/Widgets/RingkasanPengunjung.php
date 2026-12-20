@@ -60,10 +60,10 @@ class RingkasanPengunjung extends StatsOverviewWidget
         $konversiLalu = $harianLalu->sum('unik') > 0 ? $pendaftarFormLalu / $harianLalu->sum('unik') * 100 : 0;
         $belumDihubungi = Pendaftaran::query()->where('status', 'baru')->count();
 
-        $klikWa = KlikWhatsapp::query()->whereBetween('tanggal', $periode->rentangWaktu());
+        $klikWa = KlikWhatsapp::query()->whereBetween('tanggal', $periode->rentangTanggal());
         $jumlahKlikWa = (clone $klikWa)->count();
         $pengunjungKlikWa = (clone $klikWa)->distinct()->count('pengunjung');
-        $jumlahKlikWaLalu = KlikWhatsapp::query()->whereBetween('tanggal', $lalu->rentangWaktu())->count();
+        $jumlahKlikWaLalu = KlikWhatsapp::query()->whereBetween('tanggal', $lalu->rentangTanggal())->count();
         $konversiWa = $unik > 0 ? min(100, $pengunjungKlikWa / $unik * 100) : 0;
 
         $persetujuan = PersetujuanCookie::query()->whereBetween('created_at', $periode->rentangWaktu());

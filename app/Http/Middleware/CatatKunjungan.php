@@ -6,6 +6,7 @@ use App\Jobs\KirimPageViewKeMeta;
 use App\Models\Kunjungan;
 use App\Support\Integrasi;
 use App\Support\Persetujuan;
+use App\Support\WaktuLokal;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -37,9 +38,9 @@ class CatatKunjungan
 
             try {
                 Kunjungan::query()->create([
-                    'tanggal' => today(),
+                    'tanggal' => WaktuLokal::hariIni(),
                     'path' => Str::limit('/'.ltrim($request->path(), '/'), 250, ''),
-                    'pengunjung' => hash('sha256', $request->ip().'|'.$request->userAgent().'|'.today()->toDateString().'|'.config('app.key')),
+                    'pengunjung' => hash('sha256', $request->ip().'|'.$request->userAgent().'|'.WaktuLokal::hariIni()->toDateString().'|'.config('app.key')),
                     'artikel_id' => $request->attributes->get('artikel_id'),
                     'sumber' => $this->sumber($request),
                     'created_at' => now(),

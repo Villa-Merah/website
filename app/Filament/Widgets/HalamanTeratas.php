@@ -31,7 +31,7 @@ class HalamanTeratas extends TableWidget
             ->query(
                 Kunjungan::query()->fromSub(
                     Kunjungan::query()
-                        ->whereBetween('tanggal', $periode->rentangWaktu())
+                        ->whereBetween('tanggal', $periode->rentangTanggal())
                         ->selectRaw('MIN(id) as id, path, COUNT(*) as tayangan, COUNT(DISTINCT pengunjung) as unik')
                         ->groupBy('path'),
                     'kunjungan'

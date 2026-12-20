@@ -5,9 +5,9 @@ namespace App\Filament\Widgets;
 use App\Filament\Concerns\KhususSuperadmin;
 use App\Models\Pendaftaran;
 use App\Support\PeriodeDashboard;
+use App\Support\WaktuLokal;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
-use Illuminate\Support\Carbon;
 
 class GrafikPendaftar extends ChartWidget
 {
@@ -43,7 +43,7 @@ class GrafikPendaftar extends ChartWidget
             ->whereBetween('created_at', $periode->rentangWaktu())
             ->get(['minat', 'created_at'])
             ->groupBy('minat')
-            ->map(fn ($kelompok) => $kelompok->countBy(fn (Pendaftaran $p) => Carbon::parse($p->created_at)->translatedFormat($format)));
+            ->map(fn ($kelompok) => $kelompok->countBy(fn (Pendaftaran $p) => WaktuLokal::dari($p->created_at)->translatedFormat($format)));
 
         return [
             'datasets' => collect(Pendaftaran::MINAT)->map(fn (string $minat) => [

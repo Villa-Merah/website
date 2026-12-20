@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pendaftarans\Pages;
 
 use App\Filament\Resources\Pendaftarans\PendaftaranResource;
 use App\Models\Pendaftaran;
+use App\Support\WaktuLokal;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
@@ -40,11 +41,11 @@ class ManagePendaftarans extends ManageRecords
         return response()->streamDownload(function () use ($cabang) {
             $file = fopen('php://output', 'w');
             fwrite($file, "\xEF\xBB\xBF");
-            fputcsv($file, ['Tanggal', 'Nama', 'WhatsApp', 'Peran', 'Kelas', 'Minat', 'Cabang', 'Catatan', 'Status', 'Catatan admin']);
+            fputcsv($file, ['Tanggal (WIB)', 'Nama', 'WhatsApp', 'Peran', 'Kelas', 'Minat', 'Cabang', 'Catatan', 'Status', 'Catatan admin']);
 
             Pendaftaran::query()->latest()->lazy()->each(function (Pendaftaran $item) use ($file, $cabang) {
                 fputcsv($file, [
-                    $item->created_at->format('Y-m-d H:i'),
+                    WaktuLokal::dari($item->created_at)->format('Y-m-d H:i'),
                     $item->nama,
                     $item->whatsapp,
                     $item->peran,
@@ -58,6 +59,6 @@ class ManagePendaftarans extends ManageRecords
             });
 
             fclose($file);
-        }, 'pendaftar-trial-class-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'pendaftar-trial-class-'.now(WaktuLokal::ZONA)->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

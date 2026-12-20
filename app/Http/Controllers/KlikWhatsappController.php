@@ -7,6 +7,7 @@ use App\Models\Cabang;
 use App\Models\KlikWhatsapp;
 use App\Support\Integrasi;
 use App\Support\Persetujuan;
+use App\Support\WaktuLokal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -42,11 +43,11 @@ class KlikWhatsappController extends Controller
         try {
             KlikWhatsapp::query()->create([
                 'kode' => $data['kode'] ?? null,
-                'tanggal' => today(),
+                'tanggal' => WaktuLokal::hariIni(),
                 'cabang' => $cabang ?? 'Nomor lain',
                 'halaman' => Str::limit($halaman, 250, ''),
                 'sumber' => filled($data['sumber'] ?? null) ? Str::limit($data['sumber'], 100, '') : null,
-                'pengunjung' => hash('sha256', $request->ip().'|'.$request->userAgent().'|'.today()->toDateString().'|'.config('app.key')),
+                'pengunjung' => hash('sha256', $request->ip().'|'.$request->userAgent().'|'.WaktuLokal::hariIni()->toDateString().'|'.config('app.key')),
                 'created_at' => now(),
             ]);
         } catch (Throwable $e) {

@@ -20,6 +20,7 @@ use App\Models\Promo;
 use App\Models\User;
 use App\Support\PeriodeDashboard;
 use App\Support\StatistikPengunjung;
+use App\Support\WaktuLokal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,10 +40,10 @@ class DashboardTest extends TestCase
 
         // 3 pengunjung hari ini, 1 pengunjung 10 hari lalu.
         foreach (['a', 'b', 'c'] as $kode) {
-            Kunjungan::query()->create(['tanggal' => today(), 'path' => '/', 'pengunjung' => str_repeat($kode, 64), 'sumber' => 'google.com', 'created_at' => now()]);
+            Kunjungan::query()->create(['tanggal' => WaktuLokal::hariIni(), 'path' => '/', 'pengunjung' => str_repeat($kode, 64), 'sumber' => 'google.com', 'created_at' => now()]);
         }
-        Kunjungan::query()->create(['tanggal' => today(), 'path' => '/program', 'pengunjung' => str_repeat('a', 64), 'created_at' => now()]);
-        Kunjungan::query()->create(['tanggal' => today()->subDays(10), 'path' => '/', 'pengunjung' => str_repeat('d', 64), 'created_at' => now()->subDays(10)]);
+        Kunjungan::query()->create(['tanggal' => WaktuLokal::hariIni(), 'path' => '/program', 'pengunjung' => str_repeat('a', 64), 'created_at' => now()]);
+        Kunjungan::query()->create(['tanggal' => WaktuLokal::hariIni()->subDays(10), 'path' => '/', 'pengunjung' => str_repeat('d', 64), 'created_at' => now()->subDays(10)]);
 
         $dasar = ['whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'cabang' => 'bandung'];
         Pendaftaran::query()->create([...$dasar, 'nama' => 'A', 'minat' => 'Arsitektur', 'status' => 'daftar']);
@@ -72,7 +73,7 @@ class DashboardTest extends TestCase
     #[DataProvider('widgetProvider')]
     public function test_setiap_widget_tampil_untuk_semua_periode(string $widget): void
     {
-        foreach ([['periode' => '7'], ['periode' => '365'], ['periode' => 'kustom', 'mulai' => today()->subDays(15)->toDateString(), 'selesai' => today()->toDateString()]] as $filter) {
+        foreach ([['periode' => '7'], ['periode' => '365'], ['periode' => 'kustom', 'mulai' => WaktuLokal::hariIni()->subDays(15)->toDateString(), 'selesai' => WaktuLokal::hariIni()->toDateString()]] as $filter) {
             Livewire::test($widget, ['pageFilters' => $filter])->assertOk();
         }
     }
@@ -100,7 +101,7 @@ class DashboardTest extends TestCase
     {
         $tujuh = PeriodeDashboard::dari(['periode' => '7']);
         $this->assertSame(7, $tujuh->jumlahHari());
-        $this->assertTrue($tujuh->sebelumnya()->selesai->equalTo(today()->subDays(7)));
+        $this->assertTrue($tujuh->sebelumnya()->selesai->equalTo(WaktuLokal::hariIni()->subDays(7)));
         $this->assertFalse($tujuh->perBulan());
 
         $setahun = PeriodeDashboard::dari(['periode' => '365']);

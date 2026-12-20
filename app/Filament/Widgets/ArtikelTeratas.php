@@ -6,6 +6,7 @@ use App\Filament\Concerns\KhususSuperadmin;
 use App\Filament\Resources\Artikels\ArtikelResource;
 use App\Models\Artikel;
 use App\Support\SkorEeat;
+use App\Support\WaktuLokal;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -32,7 +33,7 @@ class ArtikelTeratas extends TableWidget
                 TextColumn::make('jumlah_view')->label('View')->numeric(),
                 TextColumn::make('jumlah_share')->label('Share')->numeric(),
                 TextColumn::make('skor_eeat')->label('Skor E-E-A-T')->badge()->color(fn (int $state): string => SkorEeat::warna($state)),
-                TextColumn::make('terbit_pada')->label('Terbit')->date('d M Y'),
+                TextColumn::make('terbit_pada')->label('Terbit')->date('d M Y', WaktuLokal::ZONA),
             ]);
     }
 }

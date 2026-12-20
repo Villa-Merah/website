@@ -8,6 +8,7 @@ use App\Models\Pengaturan;
 use App\Models\PersetujuanCookie;
 use App\Support\GambarResponsif;
 use App\Support\Integrasi;
+use App\Support\WaktuLokal;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -207,7 +208,7 @@ class IntegrasiSeo extends Page
         Pengaturan::simpan('cookie', $cookie);
         Pengaturan::simpan('privasi', [
             'isi' => $isiPrivasi,
-            'diperbarui' => $isiPrivasi !== ($privasiLama['isi'] ?? null) ? now()->toDateString() : ($privasiLama['diperbarui'] ?? now()->toDateString()),
+            'diperbarui' => $isiPrivasi !== ($privasiLama['isi'] ?? null) ? WaktuLokal::hariIni()->toDateString() : ($privasiLama['diperbarui'] ?? WaktuLokal::hariIni()->toDateString()),
         ]);
 
         $this->mount();

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\User;
 use App\Support\PeriodeDashboard;
+use App\Support\WaktuLokal;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard as DashboardDasar;
@@ -49,11 +50,11 @@ class Dashboard extends DashboardDasar
                         ->live(),
                     DatePicker::make('mulai')
                         ->label('Dari tanggal')
-                        ->maxDate(today())
+                        ->maxDate(WaktuLokal::hariIni())
                         ->visible(fn (Get $get): bool => $get('periode') === 'kustom'),
                     DatePicker::make('selesai')
                         ->label('Sampai tanggal')
-                        ->maxDate(today())
+                        ->maxDate(WaktuLokal::hariIni())
                         ->visible(fn (Get $get): bool => $get('periode') === 'kustom'),
                 ]),
         ]);

@@ -18,7 +18,7 @@ class StatistikPengunjung
      */
     public static function harian(int $hari): Collection
     {
-        return self::rentang(today()->subDays($hari - 1), today());
+        return self::rentang(WaktuLokal::hariIni()->subDays($hari - 1), WaktuLokal::hariIni());
     }
 
     /**
@@ -59,8 +59,8 @@ class StatistikPengunjung
      */
     public static function sumber(int|Carbon $mulaiAtauHari, ?Carbon $selesai = null, int $batas = 6): Collection
     {
-        $mulai = $mulaiAtauHari instanceof Carbon ? $mulaiAtauHari : today()->subDays($mulaiAtauHari - 1);
-        $selesai ??= today();
+        $mulai = $mulaiAtauHari instanceof Carbon ? $mulaiAtauHari : WaktuLokal::hariIni()->subDays($mulaiAtauHari - 1);
+        $selesai ??= WaktuLokal::hariIni();
 
         $unik = Kunjungan::query()
             ->whereBetween('tanggal', [$mulai->copy()->startOfDay(), $selesai->copy()->endOfDay()])

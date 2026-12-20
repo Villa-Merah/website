@@ -16,7 +16,7 @@
                 <span class="font-bold tracking-widest text-kuning uppercase">{{ $artikel->kategori }}</span>
                 <span aria-hidden="true">·</span>
             @endif
-            <time datetime="{{ $artikel->terbit_pada->toDateString() }}">{{ $artikel->terbit_pada->translatedFormat('d F Y') }}</time>
+            <time datetime="{{ $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->toDateString() }}">{{ $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->translatedFormat('d F Y') }}</time>
         </div>
         <h3 class="mt-2 text-lg group-hover:text-kuning">{{ $artikel->judul }}</h3>
         <p class="mt-2 grow text-sm">{{ $artikel->cuplikan(140) }}</p>

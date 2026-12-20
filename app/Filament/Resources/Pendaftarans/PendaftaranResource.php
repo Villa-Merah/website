@@ -9,6 +9,7 @@ use App\Models\Cabang;
 use App\Models\KlikWhatsapp;
 use App\Models\Pendaftaran;
 use App\Models\User;
+use App\Support\WaktuLokal;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -156,7 +157,7 @@ class PendaftaranResource extends Resource
                 SelectColumn::make('status')->options(Pendaftaran::STATUS)->selectablePlaceholder(false)
                     ->disabled(fn (Pendaftaran $record): bool => ! self::bolehUbah($record)),
                 TextColumn::make('akses_lms_dikirim_pada')->label('Akses LMS')->since()->placeholder('Belum dikirim')
-                    ->tooltip(fn (Pendaftaran $record): ?string => $record->akses_lms_dikirim_pada ? $record->akses_lms_dikirim_pada->translatedFormat('d M Y, H:i').($record->email ? " ke {$record->email}" : '') : null),
+                    ->tooltip(fn (Pendaftaran $record): ?string => $record->akses_lms_dikirim_pada ? WaktuLokal::dari($record->akses_lms_dikirim_pada)->translatedFormat('d M Y, H:i').($record->email ? " ke {$record->email}" : '') : null),
             ])
             ->filters([
                 SelectFilter::make('status')->options(Pendaftaran::STATUS),

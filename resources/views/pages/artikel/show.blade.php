@@ -14,8 +14,8 @@
         'headline' => $artikel->judulSeo(),
         'description' => $artikel->deskripsiSeo(),
         'image' => $gambar ? [$gambar] : null,
-        'datePublished' => $artikel->terbit_pada->toAtomString(),
-        'dateModified' => $artikel->updated_at->toAtomString(),
+        'datePublished' => $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString(),
+        'dateModified' => $artikel->updated_at->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString(),
         'inLanguage' => 'id-ID',
         'mainEntityOfPage' => $url,
         'keywords' => collect([$artikel->kata_kunci, ...($artikel->tag ?? [])])->filter()->implode(', ') ?: null,
@@ -57,8 +57,8 @@
 <x-layouts.app :title="$artikel->judulSeo()" :description="$artikel->deskripsiSeo()" :image="$gambar" type="article"
                :noindex="$artikel->noindex" :keywords="collect([$artikel->kata_kunci, ...($artikel->tag ?? [])])->filter()->implode(', ')" :json-ld="$jsonLd">
     <x-slot:meta>
-        <meta property="article:published_time" content="{{ $artikel->terbit_pada->toAtomString() }}">
-        <meta property="article:modified_time" content="{{ $artikel->updated_at->toAtomString() }}">
+        <meta property="article:published_time" content="{{ $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString() }}">
+        <meta property="article:modified_time" content="{{ $artikel->updated_at->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString() }}">
         @if ($artikel->kategori)
             <meta property="article:section" content="{{ $artikel->kategori }}">
         @endif
@@ -82,10 +82,10 @@
                     <span>Oleh <a href="#penulis" class="font-semibold text-putih hover:text-kuning">{{ $artikel->penulis_nama }}</a></span>
                     <span aria-hidden="true">·</span>
                 @endif
-                <time datetime="{{ $artikel->terbit_pada->toAtomString() }}">{{ $artikel->terbit_pada->translatedFormat('d F Y') }}</time>
+                <time datetime="{{ $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString() }}">{{ $artikel->terbit_pada->timezone(\App\Support\WaktuLokal::ZONA)->translatedFormat('d F Y') }}</time>
                 @if ($diperbarui)
                     <span aria-hidden="true">·</span>
-                    <span>Diperbarui <time datetime="{{ $artikel->updated_at->toAtomString() }}">{{ $artikel->updated_at->translatedFormat('d F Y') }}</time></span>
+                    <span>Diperbarui <time datetime="{{ $artikel->updated_at->timezone(\App\Support\WaktuLokal::ZONA)->toAtomString() }}">{{ $artikel->updated_at->timezone(\App\Support\WaktuLokal::ZONA)->translatedFormat('d F Y') }}</time></span>
                 @endif
                 @if ($artikel->peninjau_nama)
                     <span aria-hidden="true">·</span>

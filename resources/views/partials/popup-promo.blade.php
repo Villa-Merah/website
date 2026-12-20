@@ -51,7 +51,7 @@
 
                 @if ($promo->hitung_mundur && $promo->selesai_pada)
                     <p class="mt-4 rounded-xl border border-kuning/40 bg-kuning/10 px-4 py-3 text-sm text-putih">
-                        Berakhir <time datetime="{{ $promo->selesai_pada->toAtomString() }}" data-promo-hitung="{{ $promo->selesai_pada->toAtomString() }}" class="font-bold text-kuning">{{ $promo->selesai_pada->translatedFormat('d F Y, H:i') }}</time>
+                        Berakhir <time datetime="{{ $promo->selesai_pada->toAtomString() }}" data-promo-hitung="{{ $promo->selesai_pada->toAtomString() }}" class="font-bold text-kuning">{{ $promo->selesai_pada->timezone(\App\Support\WaktuLokal::ZONA)->translatedFormat('d F Y, H:i') }} WIB</time>
                     </p>
                 @endif
 

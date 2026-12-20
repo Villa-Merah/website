@@ -33,7 +33,7 @@ final class LaporanPeriode
     ];
 
     /** Zona waktu cabang (WIB) untuk analisis hari & jam masuk lead. */
-    private const ZONA = 'Asia/Jakarta';
+    private const ZONA = WaktuLokal::ZONA;
 
     /** Minimal lead agar konversi sebuah kelompok layak dibandingkan. */
     private const MINIMAL_LEAD = 3;
@@ -57,7 +57,7 @@ final class LaporanPeriode
      */
     public static function periode(array $pilihan): PeriodeDashboard
     {
-        $hariIni = today();
+        $hariIni = WaktuLokal::hariIni();
 
         [$mulai, $selesai] = match ($pilihan['periode'] ?? 'bulan_lalu') {
             'bulan_ini' => [$hariIni->copy()->startOfMonth(), $hariIni],
@@ -144,7 +144,7 @@ final class LaporanPeriode
         $unikLalu = $pengunjungLalu->sum('unik');
 
         $persen = fn (int|float $bagian, int|float $total): float => $total > 0 ? round($bagian / $total * 100, 1) : 0.0;
-        $klikWa = fn (PeriodeDashboard $p): int => KlikWhatsapp::query()->whereBetween('tanggal', $p->rentangWaktu())->count();
+        $klikWa = fn (PeriodeDashboard $p): int => KlikWhatsapp::query()->whereBetween('tanggal', $p->rentangTanggal())->count();
         $daftar = fn (Collection $c): int => $c->where('status', 'daftar')->count();
         $form = fn (Collection $c): int => $c->where('sumber', 'form')->count();
 
@@ -294,7 +294,7 @@ final class LaporanPeriode
         }
 
         foreach ($lead as $p) {
-            $k = $kunci($p->created_at->copy()->startOfDay());
+            $k = $kunci(WaktuLokal::tanggal($p->created_at));
             if (isset($wadah[$k])) {
                 $wadah[$k]['lead']++;
             }
@@ -323,7 +323,7 @@ final class LaporanPeriode
     private static function halamanTeratas(PeriodeDashboard $periode): array
     {
         return Kunjungan::query()
-            ->whereBetween('tanggal', $periode->rentangWaktu())
+            ->whereBetween('tanggal', $periode->rentangTanggal())
             ->selectRaw('path, COUNT(*) as tayangan, COUNT(DISTINCT pengunjung) as unik')
             ->groupBy('path')
             ->orderByDesc('tayangan')
@@ -339,7 +339,7 @@ final class LaporanPeriode
     private static function klikWaPerCabang(PeriodeDashboard $periode): array
     {
         return KlikWhatsapp::query()
-            ->whereBetween('tanggal', $periode->rentangWaktu())
+            ->whereBetween('tanggal', $periode->rentangTanggal())
             ->selectRaw("COALESCE(cabang, 'Tidak diketahui') as nama, COUNT(*) as klik, COUNT(DISTINCT pengunjung) as orang")
             ->groupBy('nama')
             ->orderByDesc('klik')
@@ -355,7 +355,7 @@ final class LaporanPeriode
     {
         $terakhir = Artikel::query()->terbit()->max('terbit_pada');
         $tayangan = Kunjungan::query()
-            ->whereBetween('tanggal', $periode->rentangWaktu())
+            ->whereBetween('tanggal', $periode->rentangTanggal())
             ->whereNotNull('artikel_id')
             ->selectRaw('artikel_id, COUNT(*) as tayangan')
             ->groupBy('artikel_id')

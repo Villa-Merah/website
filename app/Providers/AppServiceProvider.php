@@ -7,6 +7,8 @@ use App\Models\Halaman;
 use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Models\User;
+use App\Support\WaktuLokal;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Admin menampilkan dan menerima jam dalam WIB; penyimpanan tetap UTC.
+        FilamentTimezone::set(WaktuLokal::ZONA);
+
         // Batas wajar halaman publik per IP: pengunjung normal dan crawler mesin pencari
         // jauh di bawah ini, tapi banjir request (yang menulis data kunjungan) tertahan.
         RateLimiter::for('publik', fn (Request $request) => Limit::perMinute(180)->by($request->ip()));

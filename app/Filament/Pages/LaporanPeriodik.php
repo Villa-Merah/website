@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\KhususSuperadmin;
 use App\Support\LaporanPeriode;
 use App\Support\PeriodeDashboard;
+use App\Support\WaktuLokal;
 use BackedEnum;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
@@ -63,12 +64,12 @@ class LaporanPeriodik extends Page
                             ->live(),
                         DatePicker::make('mulai')
                             ->label('Dari tanggal')
-                            ->maxDate(today())
+                            ->maxDate(WaktuLokal::hariIni())
                             ->required()
                             ->visible(fn (Get $get): bool => $get('periode') === 'kustom'),
                         DatePicker::make('selesai')
                             ->label('Sampai tanggal')
-                            ->maxDate(today())
+                            ->maxDate(WaktuLokal::hariIni())
                             ->afterOrEqual('mulai')
                             ->required()
                             ->visible(fn (Get $get): bool => $get('periode') === 'kustom'),

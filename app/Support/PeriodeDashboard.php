@@ -32,14 +32,14 @@ final class PeriodeDashboard
 
         if ($periode === 'kustom' && filled($filter['mulai'] ?? null)) {
             $mulai = Carbon::parse($filter['mulai'])->startOfDay();
-            $selesai = filled($filter['selesai'] ?? null) ? Carbon::parse($filter['selesai'])->startOfDay() : today();
+            $selesai = filled($filter['selesai'] ?? null) ? Carbon::parse($filter['selesai'])->startOfDay() : WaktuLokal::hariIni();
 
             return $selesai->lt($mulai) ? new self($selesai, $mulai) : new self($mulai, $selesai);
         }
 
         $hari = max(1, (int) $periode ?: 30);
 
-        return new self(today()->subDays($hari - 1), today());
+        return new self(WaktuLokal::hariIni()->subDays($hari - 1), WaktuLokal::hariIni());
     }
 
     public function jumlahHari(): int
@@ -71,11 +71,24 @@ final class PeriodeDashboard
     }
 
     /**
-     * Rentang waktu lengkap untuk kolom timestamp (created_at).
+     * Rentang waktu untuk kolom timestamp (created_at): hari WIB dalam UTC.
      *
      * @return array{0: Carbon, 1: Carbon}
      */
     public function rentangWaktu(): array
+    {
+        return [
+            $this->mulai->copy()->shiftTimezone(WaktuLokal::ZONA)->startOfDay()->utc(),
+            $this->selesai->copy()->shiftTimezone(WaktuLokal::ZONA)->endOfDay()->utc(),
+        ];
+    }
+
+    /**
+     * Rentang untuk kolom tanggal kalender ("tanggal" di kunjungan dan klik WhatsApp).
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    public function rentangTanggal(): array
     {
         return [$this->mulai->copy()->startOfDay(), $this->selesai->copy()->endOfDay()];
     }

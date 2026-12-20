@@ -49,7 +49,7 @@ class ImporArtikelWordpressTest extends TestCase
 
         $this->assertSame('Mengenal Jurusan Desain Produk & Prospeknya', $terbit->judul);
         $this->assertSame('Informasi Jurusan Seni & Desain', $terbit->kategori);
-        $this->assertSame('2025-01-08 14:51:13', $terbit->terbit_pada->format('Y-m-d H:i:s'));
+        $this->assertSame('2025-01-08 07:51:13', $terbit->terbit_pada->format('Y-m-d H:i:s'));
         $this->assertSame('Deskripsi SEO lama.', $terbit->meta_deskripsi);
         $this->assertSame('Kamal Fauzi', $terbit->penulis_nama);
         $this->assertStringStartsWith('storage/artikel/wp-10', $terbit->sampul);

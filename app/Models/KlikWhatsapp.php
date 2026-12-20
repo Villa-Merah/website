@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\WaktuLokal;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,7 +43,7 @@ class KlikWhatsapp extends Model
     public function ringkasan(): string
     {
         return collect([
-            $this->created_at?->timezone(config('app.timezone'))->translatedFormat('j M Y, H.i'),
+            $this->created_at?->timezone(WaktuLokal::ZONA)->translatedFormat('j M Y, H.i'),
             'halaman '.$this->halaman,
             'sumber: '.($this->sumber ?: 'langsung'),
             $this->cabang,
