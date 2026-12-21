@@ -63,6 +63,21 @@ class Pendaftaran extends Model
     }
 
     /**
+     * Data untuk mencocokkan lead dengan akun Meta, sudah dinormalkan tetapi BELUM di-hash.
+     * Telepon: angka saja dengan kode negara, tanpa "+" dan nol di depan (6281234567890).
+     *
+     * @return array{ph?: string, fn?: string, em?: string}
+     */
+    public function dataPencocokanMeta(): array
+    {
+        return array_filter([
+            'ph' => (string) preg_replace('/^(62|0)/', '62', (string) preg_replace('/\D/', '', (string) $this->whatsapp)),
+            'fn' => mb_strtolower(trim(strtok((string) $this->nama, ' ') ?: '')),
+            'em' => mb_strtolower(trim((string) $this->email)),
+        ], filled(...));
+    }
+
+    /**
      * Kirim event "CompleteRegistration" ke Meta CAPI (sekali, hanya bila ada izin & CAPI aktif).
      */
     public function laporkanPendaftaranKeMeta(): void

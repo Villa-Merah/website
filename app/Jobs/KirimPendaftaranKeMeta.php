@@ -64,18 +64,13 @@ class KirimPendaftaranKeMeta
      */
     public function payload(): array
     {
-        $telepon = preg_replace('/^(\+?62|0)/', '62', preg_replace('/\D/', '', $this->pendaftaran->whatsapp));
-        $namaDepan = mb_strtolower(trim(strtok($this->pendaftaran->nama, ' ') ?: ''));
-
         return [
             'event_name' => 'CompleteRegistration',
             'event_time' => time(),
             'event_id' => 'daftar-'.$this->pendaftaran->id,
             'action_source' => self::ACTION_SOURCE[$this->pendaftaran->sumber] ?? 'system_generated',
             'user_data' => array_filter([
-                'ph' => [hash('sha256', $telepon)],
-                'fn' => $namaDepan !== '' ? [hash('sha256', $namaDepan)] : null,
-                'em' => filled($this->pendaftaran->email) ? [hash('sha256', mb_strtolower(trim($this->pendaftaran->email)))] : null,
+                ...array_map(fn (string $nilai): array => [hash('sha256', $nilai)], $this->pendaftaran->dataPencocokanMeta()),
                 'country' => [hash('sha256', 'id')],
             ]),
             'custom_data' => [

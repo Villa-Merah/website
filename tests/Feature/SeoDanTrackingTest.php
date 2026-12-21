@@ -135,7 +135,7 @@ class SeoDanTrackingTest extends TestCase
 
         $this->withUnencryptedCookie('_fbp', 'fb.1.123.456')
             ->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
-            ->kirimDaftar(['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->kirimDaftar(['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'email' => 'Rani@Contoh.com', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
             ->assertRedirect();
 
         $eventId = session('pendaftaran_event_id');
@@ -149,10 +149,29 @@ class SeoDanTrackingTest extends TestCase
                 && $event['event_id'] === $eventId
                 && $event['user_data']['ph'] === [hash('sha256', '6281234567890')]
                 && $event['user_data']['fn'] === [hash('sha256', 'rani')]
+                && $event['user_data']['em'] === [hash('sha256', 'rani@contoh.com')]
                 && $event['user_data']['fbp'] === 'fb.1.123.456';
         });
 
-        $this->get('/kontak')->assertSee("fbq('track', 'Lead'", false)->assertSee($eventId, false);
+        $this->get('/kontak')->assertSee("fbq('track', 'Lead'", false)->assertSee($eventId, false)
+            ->assertSee("fbq('init', '123456789012345', JSON.parse(", false)
+            ->assertSee('6281234567890', false);
+
+        // Hanya sekali, di halaman setelah form terkirim.
+        $this->get('/kontak')->assertSee("fbq('init', '123456789012345');", false)->assertDontSee("fbq('track', 'Lead'", false);
+    }
+
+    public function test_data_pendaftar_tidak_diberikan_ke_pixel_tanpa_izin_pemasaran(): void
+    {
+        Http::fake();
+        Pengaturan::simpan('integrasi', ['meta_pixel_id' => '123456789012345']);
+
+        $this->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => false]))
+            ->kirimDaftar(['nama' => 'Rani Putri', 'whatsapp' => '+62 812-3456-7890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->assertRedirect();
+
+        $this->assertSame([], session('pendaftaran_pencocokan'));
+        $this->get('/kontak')->assertSee("fbq('init', '123456789012345');", false);
     }
 
     public function test_pageview_dikirim_ke_meta_capi_dengan_event_id_sama_dengan_pixel(): void

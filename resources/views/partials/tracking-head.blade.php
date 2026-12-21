@@ -8,6 +8,8 @@
     $metaPixel = Integrasi::get('meta_pixel_id');
     $tiktok = Integrasi::get('tiktok_pixel_id');
     $lead = session('pendaftaran_event_id') ? ['id' => session('pendaftaran_event_id'), 'minat' => session('pendaftaran_minat')] : null;
+    // Data pendaftar sendiri, hanya di halaman setelah form terkirim: Pixel meng-hash lalu melampirkannya ke Lead.
+    $pencocokan = $izin['pemasaran'] ? session('pendaftaran_pencocokan', []) : [];
 @endphp
 {{-- ID tracking divalidasi formatnya di admin (Integrasi & SEO) dan dicetak via @js, jadi aman disisipkan. --}}
 
@@ -40,7 +42,7 @@
 
 @if ($metaPixel)
     <!-- Meta Pixel -->
-    <script nonce="{{ Vite::cspNonce() }}">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('consent', @js($izin['pemasaran'] ? 'grant' : 'revoke'));fbq('init', @js($metaPixel));fbq('track', 'PageView', {}, { eventID: @js(request()->attributes->get(\App\Http\Middleware\CatatKunjungan::ATRIBUT_EVENT_PAGEVIEW)) || 'pv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) });</script>
+    <script nonce="{{ Vite::cspNonce() }}">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('consent', @js($izin['pemasaran'] ? 'grant' : 'revoke'));fbq('init', @js($metaPixel)@if ($pencocokan), @js($pencocokan)@endif);fbq('track', 'PageView', {}, { eventID: @js(request()->attributes->get(\App\Http\Middleware\CatatKunjungan::ATRIBUT_EVENT_PAGEVIEW)) || 'pv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) });</script>
 @endif
 
 @if ($tiktok)

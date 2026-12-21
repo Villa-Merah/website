@@ -59,9 +59,6 @@ class KirimLeadKeMeta
      */
     public function payload(): array
     {
-        $telepon = preg_replace('/^(\+?62|0)/', '62', preg_replace('/\D/', '', $this->pendaftaran->whatsapp));
-        $namaDepan = mb_strtolower(trim(strtok($this->pendaftaran->nama, ' ') ?: ''));
-
         return [
             'event_name' => 'Lead',
             'event_time' => $this->pendaftaran->created_at?->timestamp ?? time(),
@@ -69,8 +66,7 @@ class KirimLeadKeMeta
             'action_source' => 'website',
             'event_source_url' => $this->konteks['url'],
             'user_data' => array_filter([
-                'ph' => [hash('sha256', $telepon)],
-                'fn' => $namaDepan !== '' ? [hash('sha256', $namaDepan)] : null,
+                ...array_map(fn (string $nilai): array => [hash('sha256', $nilai)], $this->pendaftaran->dataPencocokanMeta()),
                 'country' => [hash('sha256', 'id')],
                 'client_ip_address' => $this->konteks['ip'],
                 'client_user_agent' => $this->konteks['user_agent'],

@@ -47,6 +47,8 @@ class PendaftaranController extends Controller
             ->with('pendaftaran_nama', $pendaftaran->nama)
             ->with('pendaftaran_wa_url', $pendaftaran->whatsappUrl())
             ->with('pendaftaran_event_id', $eventId)
-            ->with('pendaftaran_minat', $pendaftaran->minat);
+            ->with('pendaftaran_minat', $pendaftaran->minat)
+            // Dipakai Pixel di halaman terima kasih (di-hash oleh Pixel di browser), hanya dengan izin pemasaran.
+            ->with('pendaftaran_pencocokan', $pendaftaran->izin_pemasaran ? $pendaftaran->dataPencocokanMeta() : []);
     }
 }
