@@ -7,6 +7,7 @@ use App\Models\Halaman;
 use App\Models\Pengaturan;
 use App\Models\Program;
 use App\Models\User;
+use App\Support\KonektorMysql;
 use App\Support\WaktuLokal;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -23,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Koneksi yang ditolak pembatas hosting dicoba lagi, bukan langsung error.
+        $this->app->bind('db.connector.mysql', KonektorMysql::class);
     }
 
     /**
