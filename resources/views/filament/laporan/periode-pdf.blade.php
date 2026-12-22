@@ -252,7 +252,7 @@
 <table class="data">
     <tr><th>Sumber</th><th class="kanan" style="width: 14%;">Pengunjung</th><th class="kanan" style="width: 10%;">Porsi</th><th class="kanan" style="width: 17%;">Hanya 1 halaman</th><th class="kanan" style="width: 11%;">Klik WA</th><th class="kanan" style="width: 17%;">Klik WA / 1.000</th></tr>
     @forelse ($kualitasTrafik as $s)
-        <tr><td class="kunci">{{ $s['nama'] }}</td><td class="kanan">{{ L::angka($s['pengunjung']) }}</td><td class="kanan">{{ L::persen($s['persen']) }}</td><td class="kanan">{{ L::persen($s['satuHalaman']) }}</td><td class="kanan">{{ L::angka($s['klikWa']) }}</td><td class="kanan">{{ L::angka($s['klikPerSeribu']) }}</td></tr>
+        <tr><td class="kunci">{{ $s['nama'] }}</td><td class="kanan">{{ L::angka($s['pengunjung']) }}</td><td class="kanan">{{ L::persen($s['persen']) }}</td><td class="kanan">{{ L::persen($s['satuHalaman']) }}</td><td class="kanan">{{ L::angka($s['klikWa']) }}</td><td class="kanan">{{ L::desimal($s['klikPerSeribu']) }}</td></tr>
     @empty
         <tr><td colspan="6" class="muted">Belum ada kunjungan.</td></tr>
     @endforelse

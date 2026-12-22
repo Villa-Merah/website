@@ -496,7 +496,7 @@ final class LaporanPeriode
 
         if ($tanpaTindakan) {
             $sumber = $tanpaTindakan['sumber'];
-            $hasil[] = ['jenis' => 'perhatian', 'judul' => 'Pengunjung banyak, hampir tidak ada yang bertindak', 'isi' => self::angka($tanpaTindakan['pengunjung'])." pengunjung, hanya {$tanpaTindakan['klikWa']} klik WhatsApp dan {$tanpaTindakan['form']} form trial class ({$tanpaTindakan['perSeribu']} per 1.000 pengunjung)."
+            $hasil[] = ['jenis' => 'perhatian', 'judul' => 'Pengunjung banyak, hampir tidak ada yang bertindak', 'isi' => self::angka($tanpaTindakan['pengunjung'])." pengunjung, hanya {$tanpaTindakan['klikWa']} klik WhatsApp dan {$tanpaTindakan['form']} form trial class (".self::desimal($tanpaTindakan['perSeribu']).' per 1.000 pengunjung).'
                 .($sumber ? " Sumber terbesar {$sumber['nama']} (".self::persen($sumber['persen']).'); '.self::persen($sumber['satuHalaman']).' pengunjungnya hanya membuka 1 halaman.' : '')];
         }
 
@@ -588,7 +588,7 @@ final class LaporanPeriode
         $tanpaTindakan = self::trafikTanpaTindakan($d);
         if ($tanpaTindakan) {
             $sumber = $tanpaTindakan['sumber']['nama'] ?? 'sumber terbesar';
-            $hasil[] = ['prioritas' => 'Tinggi', 'area' => 'Kualitas trafik', 'temuan' => self::angka($tanpaTindakan['pengunjung'])." pengunjung, hanya {$tanpaTindakan['perSeribu']} klik WA + form per 1.000.", 'tindakan' => "Tinjau iklan/kanal {$sumber}: pakai tujuan Prospek atau klik ke WhatsApp (bukan Traffic), arahkan ke halaman program atau form trial class, dan matikan penempatan yang kliknya langsung pergi.", 'ukuran' => '≥ '.self::TINDAKAN_PER_SERIBU_MINIMAL.' klik WA + form per 1.000 pengunjung'];
+            $hasil[] = ['prioritas' => 'Tinggi', 'area' => 'Kualitas trafik', 'temuan' => self::angka($tanpaTindakan['pengunjung']).' pengunjung, hanya '.self::desimal($tanpaTindakan['perSeribu']).' klik WA + form per 1.000.', 'tindakan' => "Tinjau iklan/kanal {$sumber}: pakai tujuan Prospek atau klik ke WhatsApp (bukan Traffic), arahkan ke halaman program atau form trial class, dan matikan penempatan yang kliknya langsung pergi.", 'ukuran' => '≥ '.self::TINDAKAN_PER_SERIBU_MINIMAL.' klik WA + form per 1.000 pengunjung'];
         }
 
         $hambatan = self::hambatanCorong($d['corong']);
@@ -786,6 +786,11 @@ final class LaporanPeriode
     public static function angka(float|int $nilai): string
     {
         return number_format($nilai, 0, ',', '.');
+    }
+
+    public static function desimal(float|int $nilai): string
+    {
+        return number_format($nilai, 1, ',', '.');
     }
 
     public static function persen(float|int $nilai): string

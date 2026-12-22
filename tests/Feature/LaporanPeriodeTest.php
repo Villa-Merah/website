@@ -144,6 +144,7 @@ class LaporanPeriodeTest extends TestCase
         $insight = collect($laporan['insight'])->keyBy('judul');
         $this->assertSame('info', $insight['Pengunjung website naik dari 2 menjadi 610']['jenis']);
         $this->assertSame('perhatian', $insight['Pengunjung banyak, hampir tidak ada yang bertindak']['jenis']);
+        $this->assertStringContainsString('(3,3 per 1.000 pengunjung)', $insight['Pengunjung banyak, hampir tidak ada yang bertindak']['isi']);
         $this->assertStringContainsString('Sumber terbesar fb', $insight['Pengunjung banyak, hampir tidak ada yang bertindak']['isi']);
 
         // Kesimpulan dari 1 lead tidak ditampilkan.
