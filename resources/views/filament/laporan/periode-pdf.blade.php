@@ -106,6 +106,8 @@
                         <div class="kecil">
                             @if ($k['perubahan'] === null)
                                 <span class="naik">Baru tercatat</span>
+                            @elseif ($k['pembandingKecil'] && $k['perubahan'] != 0)
+                                <span class="{{ $k['perubahan'] > 0 ? 'naik' : 'turun' }}">{{ $k['perubahan'] > 0 ? '▲ naik' : '▼ turun' }}</span>
                             @elseif ($k['perubahan'] == 0)
                                 <span class="muted">Stabil</span>
                             @else
@@ -245,20 +247,22 @@
 <div class="halaman-baru"></div>
 <h2><span class="no">4</span>Hasil: Trafik Website</h2>
 
+<div class="tanpa-pecah">
+<h3>Kualitas trafik per sumber</h3>
+<table class="data">
+    <tr><th>Sumber</th><th class="kanan" style="width: 14%;">Pengunjung</th><th class="kanan" style="width: 10%;">Porsi</th><th class="kanan" style="width: 17%;">Hanya 1 halaman</th><th class="kanan" style="width: 11%;">Klik WA</th><th class="kanan" style="width: 17%;">Klik WA / 1.000</th></tr>
+    @forelse ($kualitasTrafik as $s)
+        <tr><td class="kunci">{{ $s['nama'] }}</td><td class="kanan">{{ L::angka($s['pengunjung']) }}</td><td class="kanan">{{ L::persen($s['persen']) }}</td><td class="kanan">{{ L::persen($s['satuHalaman']) }}</td><td class="kanan">{{ L::angka($s['klikWa']) }}</td><td class="kanan">{{ L::angka($s['klikPerSeribu']) }}</td></tr>
+    @empty
+        <tr><td colspan="6" class="muted">Belum ada kunjungan.</td></tr>
+    @endforelse
+</table>
+<p class="kecil muted" style="margin-top: 4px;">"Hanya 1 halaman" = pengunjung yang langsung pergi tanpa membuka halaman lain. Makin tinggi, makin kecil kemungkinan mereka tertarik. Lead dari form belum bisa dirinci per sumber.</p>
+</div>
+
 <table>
     <tr>
         <td style="width: 50%; vertical-align: top; padding-right: 6px;">
-            <h3>Sumber pengunjung</h3>
-            <table class="data">
-                <tr><th>Sumber</th><th class="kanan" style="width: 20%;">Pengunjung</th><th class="kanan" style="width: 16%;">Porsi</th></tr>
-                @forelse ($sumberPengunjung as $s)
-                    <tr><td class="kunci">{{ $s['nama'] }}</td><td class="kanan">{{ L::angka($s['jumlah']) }}</td><td class="kanan">{{ L::persen($s['persen']) }}</td></tr>
-                @empty
-                    <tr><td colspan="3" class="muted">Belum ada kunjungan.</td></tr>
-                @endforelse
-            </table>
-        </td>
-        <td style="width: 50%; vertical-align: top; padding-left: 6px;">
             <h3>Klik WhatsApp per tujuan</h3>
             <table class="data">
                 <tr><th>Cabang / nomor</th><th class="kanan" style="width: 16%;">Klik</th><th class="kanan" style="width: 22%;">Pengunjung</th></tr>
@@ -269,6 +273,7 @@
                 @endforelse
             </table>
         </td>
+        <td style="width: 50%;"></td>
     </tr>
 </table>
 
@@ -351,7 +356,8 @@
     <li>Pengunjung = pengunjung unik per hari yang dijumlahkan (tanpa cookie); bot dan admin tidak dihitung.</li>
     <li>Konversi form = lead dari form website ÷ pengunjung. Lead WA, Instagram, dan datang langsung tidak berasal dari kunjungan yang tercatat.</li>
     <li>Pembanding = periode sebelumnya dengan jumlah hari yang sama ({{ $pembanding->label() }}).</li>
-    <li>Konversi per kelompok dibandingkan hanya bila kelompok itu punya minimal 3 lead.</li>
+    <li>Profil, waktu ramai, dan perbandingan per kelompok baru ditampilkan bila ada minimal 3 lead. Perubahan dari angka pembanding di bawah 20 ditulis "naik/turun dari", bukan persen.</li>
+    <li>Kualitas trafik: "hanya 1 halaman" dihitung per pengunjung per hari; klik WA per sumber mengikuti asal kunjungan saat tombol WA diklik.</li>
     <li>Insight dan rekomendasi disusun otomatis dari aturan sederhana; tinjau kembali sebelum diambil keputusan.</li>
 </ul>
 

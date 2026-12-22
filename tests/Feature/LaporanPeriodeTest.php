@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Peran;
 use App\Filament\Pages\LaporanPeriodik;
+use App\Models\KlikWhatsapp;
 use App\Models\Kunjungan;
 use App\Models\Pendaftaran;
 use App\Models\User;
@@ -107,6 +108,50 @@ class LaporanPeriodeTest extends TestCase
         $this->assertContains('Cabang', array_column($laporan['perbaikan'], 'area'));
         $this->assertContains('Kanal promosi', array_column($laporan['pengembangan'], 'area'));
         $this->assertSame('Art Camp 2026', $laporan['catatan']);
+    }
+
+    private function kunjungan(string $sumber, string $kode, int $halaman = 1): void
+    {
+        foreach (range(1, $halaman) as $i) {
+            Kunjungan::query()->create(['tanggal' => '2026-11-05', 'path' => $i === 1 ? '/' : '/program', 'pengunjung' => hash('sha256', $kode), 'sumber' => $sumber, 'created_at' => now()]);
+        }
+    }
+
+    public function test_trafik_banyak_tanpa_tindakan_jadi_perhatian_dan_lead_sedikit_tidak_disimpulkan(): void
+    {
+        // November: 600 pengunjung iklan (hanya 1 halaman) + 10 dari Google (3 halaman), 1 klik WA, 1 lead form.
+        foreach (range(1, 600) as $i) {
+            $this->kunjungan('fb', "fb{$i}");
+        }
+        foreach (range(1, 10) as $i) {
+            $this->kunjungan('google.com', "g{$i}", 3);
+        }
+        KlikWhatsapp::query()->create(['tanggal' => '2026-11-05', 'cabang' => 'Bandung (Pusat)', 'halaman' => '/', 'sumber' => 'google.com', 'pengunjung' => str_repeat('g', 64)]);
+        $this->lead('form', 'baru', '2026-11-05 03:00:00', ['kelas' => 'XII']);
+        // Oktober: 2 pengunjung saja.
+        foreach (['x', 'y'] as $kode) {
+            Kunjungan::query()->create(['tanggal' => '2026-10-20', 'path' => '/', 'pengunjung' => str_pad($kode, 64, '0'), 'created_at' => now()]);
+        }
+
+        $laporan = LaporanPeriode::susun(LaporanPeriode::periode(['periode' => 'bulan_lalu']));
+
+        $fb = $laporan['kualitasTrafik'][0];
+        $this->assertSame(['nama' => 'fb', 'pengunjung' => 600, 'satuHalaman' => 100.0, 'klikWa' => 0], array_intersect_key($fb, array_flip(['nama', 'pengunjung', 'satuHalaman', 'klikWa'])));
+        $google = collect($laporan['kualitasTrafik'])->firstWhere('nama', 'google.com');
+        $this->assertSame([0.0, 1, 100.0], [$google['satuHalaman'], $google['klikWa'], $google['klikPerSeribu']]);
+
+        $this->assertTrue($laporan['kpi']['pengunjung']['pembandingKecil']);
+        $insight = collect($laporan['insight'])->keyBy('judul');
+        $this->assertSame('info', $insight['Pengunjung website naik dari 2 menjadi 610']['jenis']);
+        $this->assertSame('perhatian', $insight['Pengunjung banyak, hampir tidak ada yang bertindak']['jenis']);
+        $this->assertStringContainsString('Sumber terbesar fb', $insight['Pengunjung banyak, hampir tidak ada yang bertindak']['isi']);
+
+        // Kesimpulan dari 1 lead tidak ditampilkan.
+        $this->assertNotContains('Profil kelas calon siswa', $insight->keys());
+        $this->assertNotContains('Waktu lead paling ramai', $insight->keys());
+        $this->assertNotContains('Program', array_column($laporan['pengembangan'], 'area'));
+
+        $this->assertContains('Kualitas trafik', array_column($laporan['perbaikan'], 'area'));
     }
 
     public function test_pdf_bisa_diunduh_walau_tanpa_data(): void

@@ -12,6 +12,7 @@ use App\Models\Promo;
 use App\Models\Testimoni;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Data laporan per periode untuk PDF admin: hasil (angka & rincian),
@@ -37,6 +38,18 @@ final class LaporanPeriode
 
     /** Minimal lead agar konversi sebuah kelompok layak dibandingkan. */
     private const MINIMAL_LEAD = 3;
+
+    /**
+     * Pembanding di bawah angka ini terlalu kecil untuk dijadikan persentase (mis. "naik 851.100%").
+     */
+    private const PEMBANDING_MINIMAL = 20;
+
+    /**
+     * Trafik dianggap "banyak tapi tidak bertindak" bila klik WA + form per 1.000 pengunjung di bawah ini.
+     */
+    private const TINDAKAN_PER_SERIBU_MINIMAL = 5;
+
+    private const PENGUNJUNG_MINIMAL_UNTUK_KUALITAS = 500;
 
     private const HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
@@ -103,7 +116,7 @@ final class LaporanPeriode
             'perJam' => self::perJam($lead),
             'tertunda' => self::tertunda(),
             'tren' => self::tren($periode, $lead),
-            'sumberPengunjung' => self::denganPersen(StatistikPengunjung::sumber($periode->mulai, $periode->selesai, 8)),
+            'kualitasTrafik' => self::kualitasTrafik($periode),
             'halamanTeratas' => self::halamanTeratas($periode),
             'klikWaPerCabang' => self::klikWaPerCabang($periode),
             'artikel' => self::artikel($periode),
@@ -164,6 +177,7 @@ final class LaporanPeriode
             'nilai' => $b[1],
             'lalu' => $b[2],
             'perubahan' => PeriodeDashboard::perubahan($b[1], $b[2]),
+            'pembandingKecil' => $b[3] === 'angka' && $b[2] > 0 && $b[2] < self::PEMBANDING_MINIMAL,
             'format' => $b[3],
             'keterangan' => $b[4],
         ])->all();
@@ -320,6 +334,64 @@ final class LaporanPeriode
     /**
      * @return list<array{path: string, tayangan: int, unik: int}>
      */
+    /**
+     * Pengunjung per sumber, porsi yang hanya membuka 1 halaman, dan klik WhatsApp dari sumber itu.
+     *
+     * @return list<array{nama: string, pengunjung: int, persen: float, satuHalaman: float, klikWa: int, klikPerSeribu: float}>
+     */
+    private static function kualitasTrafik(PeriodeDashboard $periode): array
+    {
+        $lainnya = 'Langsung / lainnya';
+        $perOrang = Kunjungan::query()
+            ->whereBetween('tanggal', $periode->rentangTanggal())
+            ->selectRaw('sumber, tanggal, pengunjung, COUNT(*) as halaman')
+            ->groupBy('sumber', 'tanggal', 'pengunjung');
+
+        $baris = DB::query()->fromSub($perOrang, 'per_orang')
+            ->selectRaw("COALESCE(sumber, '{$lainnya}') as asal, COUNT(*) as pengunjung, SUM(CASE WHEN halaman = 1 THEN 1 ELSE 0 END) as satu_halaman")
+            ->groupBy('asal')
+            ->orderByDesc('pengunjung')
+            ->limit(8)
+            ->get();
+
+        $klikWa = KlikWhatsapp::query()
+            ->whereBetween('tanggal', $periode->rentangTanggal())
+            ->selectRaw("COALESCE(sumber, '{$lainnya}') as asal, COUNT(*) as jumlah")
+            ->groupBy('asal')
+            ->pluck('jumlah', 'asal');
+
+        $total = max(1, DB::query()->fromSub(clone $perOrang, 'semua')->count());
+
+        return $baris->map(fn ($b): array => [
+            'nama' => (string) $b->asal,
+            'pengunjung' => (int) $b->pengunjung,
+            'persen' => round($b->pengunjung / $total * 100, 1),
+            'satuHalaman' => round($b->satu_halaman / max(1, $b->pengunjung) * 100, 1),
+            'klikWa' => (int) ($klikWa[$b->asal] ?? 0),
+            'klikPerSeribu' => round(($klikWa[$b->asal] ?? 0) / max(1, $b->pengunjung) * 1000, 1),
+        ])->all();
+    }
+
+    /**
+     * Pengunjung banyak, tetapi klik WA + form sangat sedikit.
+     *
+     * @param  array<string, mixed>  $d
+     * @return array{pengunjung: int, klikWa: int, form: int, perSeribu: float, sumber: ?array<string, mixed>}|null
+     */
+    private static function trafikTanpaTindakan(array $d): ?array
+    {
+        $pengunjung = (int) $d['kpi']['pengunjung']['nilai'];
+        $form = collect($d['perSumber'])->firstWhere('kode', 'form')['jumlah'] ?? 0;
+        $klikWa = (int) $d['kpi']['klikWa']['nilai'];
+        $perSeribu = round(($klikWa + $form) / max(1, $pengunjung) * 1000, 1);
+
+        if ($pengunjung < self::PENGUNJUNG_MINIMAL_UNTUK_KUALITAS || $perSeribu >= self::TINDAKAN_PER_SERIBU_MINIMAL) {
+            return null;
+        }
+
+        return ['pengunjung' => $pengunjung, 'klikWa' => $klikWa, 'form' => $form, 'perSeribu' => $perSeribu, 'sumber' => $d['kualitasTrafik'][0] ?? null];
+    }
+
     private static function halamanTeratas(PeriodeDashboard $periode): array
     {
         return Kunjungan::query()
@@ -415,8 +487,18 @@ final class LaporanPeriode
         $kpi = $d['kpi'];
         $jumlahLead = $kpi['lead']['nilai'];
 
+        $tanpaTindakan = self::trafikTanpaTindakan($d);
+
         $hasil[] = self::tentangPerubahan('Lead masuk', $kpi['lead']);
-        $hasil[] = self::tentangPerubahan('Pengunjung website', $kpi['pengunjung']);
+        $pengunjung = self::tentangPerubahan('Pengunjung website', $kpi['pengunjung']);
+        // Kenaikan pengunjung tanpa klik WA atau form bukan kabar baik.
+        $hasil[] = $pengunjung && $tanpaTindakan && $pengunjung['jenis'] === 'positif' ? [...$pengunjung, 'jenis' => 'info'] : $pengunjung;
+
+        if ($tanpaTindakan) {
+            $sumber = $tanpaTindakan['sumber'];
+            $hasil[] = ['jenis' => 'perhatian', 'judul' => 'Pengunjung banyak, hampir tidak ada yang bertindak', 'isi' => self::angka($tanpaTindakan['pengunjung'])." pengunjung, hanya {$tanpaTindakan['klikWa']} klik WhatsApp dan {$tanpaTindakan['form']} form trial class ({$tanpaTindakan['perSeribu']} per 1.000 pengunjung)."
+                .($sumber ? " Sumber terbesar {$sumber['nama']} (".self::persen($sumber['persen']).'); '.self::persen($sumber['satuHalaman']).' pengunjungnya hanya membuka 1 halaman.' : '')];
+        }
 
         if ($jumlahLead === 0) {
             $hasil[] = ['jenis' => 'perhatian', 'judul' => 'Belum ada lead di periode ini', 'isi' => 'Tidak ada lead tercatat. Pastikan lead dari WhatsApp, Instagram, dan yang datang langsung juga dicatat manual di menu Pendaftar.'];
@@ -424,8 +506,10 @@ final class LaporanPeriode
             return array_values(array_filter($hasil));
         }
 
+        $cukupLead = $jumlahLead >= self::MINIMAL_LEAD;
+
         $sumber = $d['perSumber'][0] ?? null;
-        if ($sumber) {
+        if ($sumber && $cukupLead) {
             $hasil[] = ['jenis' => 'info', 'judul' => "Sumber lead terbesar: {$sumber['nama']}", 'isi' => "{$sumber['nama']} menyumbang {$sumber['jumlah']} lead (".self::persen($sumber['persen']).' dari semua lead).'];
         }
 
@@ -454,21 +538,25 @@ final class LaporanPeriode
         }
 
         $mudaPersen = collect($d['perKelas'])->whereIn('kode', ['X', 'XI'])->sum('persen');
-        $hasil[] = ['jenis' => 'info', 'judul' => 'Profil kelas calon siswa', 'isi' => 'Kelas X–XI: '.self::persen($mudaPersen).'; kelas XII & alumni: '.self::persen(collect($d['perKelas'])->whereIn('kode', ['XII', 'Alumni'])->sum('persen')).'.'];
+        if ($cukupLead) {
+            $hasil[] = ['jenis' => 'info', 'judul' => 'Profil kelas calon siswa', 'isi' => 'Kelas X–XI: '.self::persen($mudaPersen).'; kelas XII & alumni: '.self::persen(collect($d['perKelas'])->whereIn('kode', ['XII', 'Alumni'])->sum('persen')).'.'];
+        }
 
         $ragu = collect($d['perMinat'])->firstWhere('kode', 'Belum yakin');
-        if ($ragu && $ragu['persen'] >= 20) {
+        if ($cukupLead && $ragu && $ragu['persen'] >= 20) {
             $hasil[] = ['jenis' => 'info', 'judul' => 'Banyak calon siswa belum yakin jurusan', 'isi' => self::persen($ragu['persen']).' lead memilih minat "Belum yakin". Ini peluang untuk konten dan konsultasi pengenalan jurusan.'];
         }
 
         $ortu = collect($d['perPeran'])->firstWhere('kode', 'Orang tua');
-        if ($ortu && $ortu['persen'] >= 30) {
+        if ($cukupLead && $ortu && $ortu['persen'] >= 30) {
             $hasil[] = ['jenis' => 'info', 'judul' => 'Orang tua ikut aktif mendaftarkan', 'isi' => self::persen($ortu['persen']).' lead diisi oleh orang tua.'];
         }
 
-        $hariRamai = collect($d['perHari'])->sortDesc()->keys()->first();
-        $jamRamai = collect($d['perJam'])->sortDesc()->keys()->first();
-        $hasil[] = ['jenis' => 'info', 'judul' => 'Waktu lead paling ramai', 'isi' => "Hari {$hariRamai}, pukul {$jamRamai} WIB."];
+        if ($cukupLead) {
+            $hariRamai = collect($d['perHari'])->sortDesc()->keys()->first();
+            $jamRamai = collect($d['perJam'])->sortDesc()->keys()->first();
+            $hasil[] = ['jenis' => 'info', 'judul' => 'Waktu lead paling ramai', 'isi' => "Hari {$hariRamai}, pukul {$jamRamai} WIB."];
+        }
 
         $hasil[] = self::tentangPerubahan('Konversi form website', $kpi['konversiForm']);
 
@@ -495,6 +583,12 @@ final class LaporanPeriode
         $baru = collect($d['status'])->firstWhere('kode', 'baru');
         if ($baru && $baru['persen'] >= 50) {
             $hasil[] = ['prioritas' => 'Tinggi', 'area' => 'Kualitas data', 'temuan' => self::persen($baru['persen']).' lead masih berstatus "Baru".', 'tindakan' => 'Perbarui status setiap lead setelah dihubungi, setelah trial, dan setelah mendaftar/batal.', 'ukuran' => 'Status "Baru" < 20% di akhir periode'];
+        }
+
+        $tanpaTindakan = self::trafikTanpaTindakan($d);
+        if ($tanpaTindakan) {
+            $sumber = $tanpaTindakan['sumber']['nama'] ?? 'sumber terbesar';
+            $hasil[] = ['prioritas' => 'Tinggi', 'area' => 'Kualitas trafik', 'temuan' => self::angka($tanpaTindakan['pengunjung'])." pengunjung, hanya {$tanpaTindakan['perSeribu']} klik WA + form per 1.000.", 'tindakan' => "Tinjau iklan/kanal {$sumber}: pakai tujuan Prospek atau klik ke WhatsApp (bukan Traffic), arahkan ke halaman program atau form trial class, dan matikan penempatan yang kliknya langsung pergi.", 'ukuran' => '≥ '.self::TINDAKAN_PER_SERIBU_MINIMAL.' klik WA + form per 1.000 pengunjung'];
         }
 
         $hambatan = self::hambatanCorong($d['corong']);
@@ -553,22 +647,24 @@ final class LaporanPeriode
             $hasil[] = ['prioritas' => 'Tinggi', 'area' => 'Kanal promosi', 'temuan' => "{$terbaik['nama']} punya closing tertinggi (".self::persen($terbaik['konversi']).').', 'tindakan' => "Perbesar porsi waktu/anggaran promosi di {$terbaik['nama']} dan pelajari pesan yang membuat lead dari kanal ini mendaftar.", 'ukuran' => "Lead dari {$terbaik['nama']} naik"];
         }
 
+        $cukupLead = $d['kpi']['lead']['nilai'] >= self::MINIMAL_LEAD;
+
         $muda = collect($d['perKelas'])->whereIn('kode', ['X', 'XI'])->sum('persen');
-        $hasil[] = $muda >= 30
+        $hasil[] = ! $cukupLead ? null : ($muda >= 30
             ? ['prioritas' => 'Sedang', 'area' => 'Program', 'temuan' => 'Minat kelas X–XI cukup besar ('.self::persen($muda).').', 'tindakan' => 'Dorong Program Minat Seni / Minat Arsitektur X–XI dan rawat lead ini sampai kelas XII.', 'ukuran' => 'Pendaftar kelas X–XI naik']
-            : ['prioritas' => 'Sedang', 'area' => 'Program', 'temuan' => 'Lead kelas X–XI masih kecil ('.self::persen($muda).').', 'tindakan' => 'Buat konten "persiapan sejak dini" untuk kelas X–XI dan orang tuanya agar pipeline tahun depan terisi.', 'ukuran' => 'Porsi lead kelas X–XI naik'];
+            : ['prioritas' => 'Sedang', 'area' => 'Program', 'temuan' => 'Lead kelas X–XI masih kecil ('.self::persen($muda).').', 'tindakan' => 'Buat konten "persiapan sejak dini" untuk kelas X–XI dan orang tuanya agar pipeline tahun depan terisi.', 'ukuran' => 'Porsi lead kelas X–XI naik']);
 
         $ragu = collect($d['perMinat'])->firstWhere('kode', 'Belum yakin');
-        if ($ragu && $ragu['persen'] >= 20) {
+        if ($cukupLead && $ragu && $ragu['persen'] >= 20) {
             $hasil[] = ['prioritas' => 'Sedang', 'area' => 'Konten edukasi', 'temuan' => self::persen($ragu['persen']).' lead belum yakin jurusan.', 'tindakan' => 'Buat seri konten pengenalan jurusan (FSRD, DKV, Arsitektur) dan tawarkan sesi konsultasi minat saat follow-up.', 'ukuran' => 'Porsi "Belum yakin" yang lanjut trial naik'];
         }
 
         $ortu = collect($d['perPeran'])->firstWhere('kode', 'Orang tua');
-        if ($ortu && $ortu['persen'] >= 30) {
+        if ($cukupLead && $ortu && $ortu['persen'] >= 30) {
             $hasil[] = ['prioritas' => 'Sedang', 'area' => 'Segmen orang tua', 'temuan' => self::persen($ortu['persen']).' lead diisi orang tua.', 'tindakan' => 'Siapkan konten & materi follow-up versi orang tua: rekam jejak, keamanan, jadwal, dan perkembangan anak.', 'ukuran' => 'Closing lead orang tua naik'];
         }
 
-        if (collect($d['perHari'])->sum() > 0) {
+        if ($cukupLead) {
             $hariRamai = collect($d['perHari'])->sortDesc()->keys()->first();
             $jamRamai = collect($d['perJam'])->sortDesc()->keys()->first();
             $hasil[] = ['prioritas' => 'Rendah', 'area' => 'Jadwal CS & iklan', 'temuan' => "Lead paling ramai hari {$hariRamai}, pukul {$jamRamai} WIB.", 'tindakan' => 'Pastikan CS siaga di jam ramai dan jadwalkan posting/iklan sedikit sebelum jam tersebut.', 'ukuran' => 'Waktu respons di jam ramai lebih cepat'];
@@ -581,7 +677,7 @@ final class LaporanPeriode
 
         $hasil[] = ['prioritas' => 'Sedang', 'area' => 'Sistem laporan', 'temuan' => 'Program yang diambil, nilai pembayaran, dan alasan tidak lanjut belum tercatat sebagai data.', 'tindakan' => 'Tambahkan kolom tersebut di data pendaftar agar laporan berikutnya bisa memuat pendapatan per program dan alasan batal.', 'ukuran' => 'Laporan memuat pendapatan & alasan batal'];
 
-        return $hasil;
+        return array_values(array_filter($hasil));
     }
 
     /**
@@ -628,6 +724,14 @@ final class LaporanPeriode
         }
 
         $naik = $kpi['perubahan'] >= 0;
+
+        if (($kpi['pembandingKecil'] ?? false) && $kpi['perubahan'] != 0) {
+            return [
+                'jenis' => $naik ? 'positif' : 'perhatian',
+                'judul' => "{$nama} ".($naik ? 'naik' : 'turun')." dari {$nilai($kpi['lalu'])} menjadi {$nilai($kpi['nilai'])}",
+                'isi' => 'Periode sebelumnya terlalu kecil untuk dibandingkan dalam persen.',
+            ];
+        }
 
         return [
             'jenis' => $kpi['perubahan'] == 0 ? 'info' : ($naik ? 'positif' : 'perhatian'),
