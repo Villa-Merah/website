@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\IntegrasiSeo;
+use App\Jobs\KirimLeadKeTiktok;
 use App\Models\Artikel;
 use App\Models\Kunjungan;
 use App\Models\Pengaturan;
@@ -214,6 +215,68 @@ class SeoDanTrackingTest extends TestCase
         $this->kirimDaftar(['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung']);
 
         Http::assertNothingSent();
+    }
+
+    public function test_pendaftaran_kirim_submitform_ke_tiktok_events_api_dengan_event_id_sama_dengan_pixel(): void
+    {
+        Http::fake(['business-api.tiktok.com/*' => Http::response(['code' => 0, 'message' => 'OK'])]);
+        Pengaturan::simpan('integrasi', ['tiktok_pixel_id' => 'CP25UPRC77UF1T0I8BS0', 'tiktok_events_token' => Integrasi::enkripsi('TOKENTIKTOK1234567890')]);
+
+        $this->withUnencryptedCookie('_ttp', 'ttp-abc123')
+            ->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => true]))
+            ->kirimDaftar(['nama' => 'Rani Putri', 'whatsapp' => '0812 3456 7890', 'email' => 'Rani@Contoh.com', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->assertRedirect();
+
+        $eventId = session('pendaftaran_event_id');
+
+        Http::assertSent(function (Request $request) use ($eventId): bool {
+            $event = $request['data'][0];
+
+            return $request->url() === KirimLeadKeTiktok::ENDPOINT
+                && $request->header('Access-Token') === ['TOKENTIKTOK1234567890']
+                && $request['event_source'] === 'web'
+                && $request['event_source_id'] === 'CP25UPRC77UF1T0I8BS0'
+                && $event['event'] === 'SubmitForm'
+                && $event['event_id'] === $eventId
+                && $event['user']['phone'] === hash('sha256', '+6281234567890')
+                && $event['user']['email'] === hash('sha256', 'rani@contoh.com')
+                && $event['user']['ttp'] === 'ttp-abc123';
+        });
+        Http::assertSentCount(1);
+
+        $this->get('/kontak')->assertSee("ttq.track('SubmitForm'", false)->assertSee($eventId, false);
+    }
+
+    public function test_tiktok_events_api_tidak_dikirim_tanpa_izin_pemasaran(): void
+    {
+        Http::fake();
+        Pengaturan::simpan('integrasi', ['tiktok_pixel_id' => 'CP25UPRC77UF1T0I8BS0', 'tiktok_events_token' => Integrasi::enkripsi('TOKENTIKTOK1234567890')]);
+
+        $this->withUnencryptedCookie('vm_consent', json_encode(['v' => '1', 'analitik' => true, 'pemasaran' => false]))
+            ->kirimDaftar(['nama' => 'Rani', 'whatsapp' => '081234567890', 'peran' => 'Siswa', 'kelas' => 'XII', 'minat' => 'Arsitektur', 'cabang' => 'bandung'])
+            ->assertRedirect();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_token_tiktok_disimpan_terenkripsi_dan_tidak_hilang_saat_simpan_ulang(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $token = '3a3ab76d09f0d05d2fed09e7640023c5ZZ';
+
+        Livewire::test(IntegrasiSeo::class)
+            ->fillForm(['integrasi.tiktok_pixel_id' => 'CP25UPRC77UF1T0I8BS0', 'integrasi.tiktok_events_token' => $token])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($token, Integrasi::get('tiktok_events_token'));
+        $this->assertNotSame($token, Pengaturan::ambil('integrasi.tiktok_events_token'));
+
+        Livewire::test(IntegrasiSeo::class)->fillForm(['integrasi.ga4_id' => 'G-ZZ99ZZ99ZZ'])->call('simpan')->assertHasNoFormErrors();
+        $this->assertSame($token, Integrasi::get('tiktok_events_token'));
+
+        Livewire::test(IntegrasiSeo::class)->fillForm(['integrasi.hapus_token_tiktok' => true])->call('simpan')->assertHasNoFormErrors();
+        $this->assertNull(Integrasi::get('tiktok_events_token'));
     }
 
     public function test_halaman_integrasi_menyimpan_token_terenkripsi_dan_memvalidasi_id(): void

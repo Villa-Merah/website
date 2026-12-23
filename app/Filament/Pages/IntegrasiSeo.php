@@ -63,7 +63,7 @@ class IntegrasiSeo extends Page
 
         $this->form->fill([
             'seo' => [...$seo, 'gambar_og' => null],
-            'integrasi' => [...$integrasi, 'meta_capi_token' => null, 'hapus_token' => false],
+            'integrasi' => [...$integrasi, 'meta_capi_token' => null, 'hapus_token' => false, 'tiktok_events_token' => null, 'hapus_token_tiktok' => false],
             'cookie' => [...Pengaturan::ambil('cookie', ['aktif' => true]), 'minta_ulang' => false],
             'privasi' => ['isi' => Pengaturan::ambil('privasi.isi')],
         ]);
@@ -72,6 +72,7 @@ class IntegrasiSeo extends Page
     public function form(Schema $schema): Schema
     {
         $tokenTersimpan = Integrasi::aktif('meta_capi_token');
+        $tokenTiktokTersimpan = Integrasi::aktif('tiktok_events_token');
 
         return $schema
             ->statePath('data')
@@ -155,6 +156,20 @@ class IntegrasiSeo extends Page
                         TextInput::make('integrasi.tiktok_pixel_id')->label('TikTok Pixel ID')->placeholder('C1A2B3C4D5E6F7G8H9I0')
                             ->regex('/^[A-Za-z0-9]{10,30}$/')->validationMessages(['regex' => 'Pixel ID TikTok berupa 10–30 huruf/angka.'])
                             ->helperText('TikTok Ads Manager → Assets → Events → Web Events. Event "SubmitForm" dikirim otomatis saat form trial class terkirim.'),
+                        Section::make('Events API')
+                            ->description('Mengirim event "SubmitForm" dari server setiap ada pendaftar trial class, termasuk saat browser memblokir Pixel. Email dan nomor HP dikirim dalam bentuk hash SHA-256.')
+                            ->columns(2)
+                            ->components([
+                                TextInput::make('integrasi.tiktok_events_token')->label('Access token Events API')->password()->revealable()
+                                    ->autocomplete('new-password')
+                                    ->regex('/^\s*[A-Za-z0-9]{20,}\s*$/')
+                                    ->validationMessages(['regex' => 'Token TikTok berupa huruf/angka tanpa spasi. Salin ulang dari Events Manager.'])
+                                    ->placeholder($tokenTiktokTersimpan ? '•••••• tersimpan (kosongkan untuk tidak mengubah)' : 'Web Events → pixel → Settings → Events API → Generate Access Token')
+                                    ->columnSpanFull(),
+                                TextInput::make('integrasi.tiktok_test_event_code')->label('Test event code (opsional)')->placeholder('TEST12345')
+                                    ->helperText('Isi hanya saat menguji di Events Manager → Test Events. Kosongkan setelah selesai.'),
+                                Toggle::make('integrasi.hapus_token_tiktok')->label('Hapus token tersimpan')->visible($tokenTiktokTersimpan),
+                            ]),
                     ]),
                 ]),
             ]);
@@ -188,7 +203,12 @@ class IntegrasiSeo extends Page
             filled($integrasi['meta_capi_token'] ?? null) => Integrasi::enkripsi($integrasi['meta_capi_token']),
             default => $lama['meta_capi_token'] ?? null,
         };
-        unset($integrasi['hapus_token']);
+        $integrasi['tiktok_events_token'] = match (true) {
+            (bool) ($integrasi['hapus_token_tiktok'] ?? false) => null,
+            filled($integrasi['tiktok_events_token'] ?? null) => Integrasi::enkripsi($integrasi['tiktok_events_token']),
+            default => $lama['tiktok_events_token'] ?? null,
+        };
+        unset($integrasi['hapus_token'], $integrasi['hapus_token_tiktok']);
 
         $seo = [...Pengaturan::ambil('seo', []), ...collect($data['seo'] ?? [])->except('gambar_og')->all()];
         if (filled($data['seo']['gambar_og'] ?? null)) {
