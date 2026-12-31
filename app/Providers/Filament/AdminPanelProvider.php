@@ -21,6 +21,16 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    /**
+     * Latar putih + kartu (tabel, section, statistik, repeater) diberi garis tepi Abu Biru
+     * dan bayangan bernuansa navy supaya tetap menonjol di atas latar putih.
+     */
+    private const GAYA_LATAR_PUTIH = '.fi-body{background-color:#fff}'
+        .'.fi-body :is(.fi-ta-ctn,.fi-wi-stats-overview-stat,.fi-section:not(.fi-section-not-contained):not(.fi-aside),'
+        .'.fi-section.fi-aside>.fi-section-content-ctn,.fi-fo-repeater-item,.fi-fo-builder-item,.fi-in-repeatable-item,.fi-sc-wizard-header){'
+        .'--tw-ring-color:#C3CBE3;--tw-shadow:0 4px 14px -4px rgb(10 26 75/.18),0 1px 3px 0 rgb(10 26 75/.10)}'
+        .'.fi-body .fi-topbar{--tw-ring-color:#C3CBE3}';
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -46,7 +56,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<style>.fi-body{background-color:#fff}</style>',
+                fn (): string => '<style>'.self::GAYA_LATAR_PUTIH.'</style>',
             )
             ->navigationGroups(['Program', 'Konten Situs', 'Galeri & Testimoni', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
