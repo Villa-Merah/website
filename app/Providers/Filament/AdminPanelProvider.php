@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,6 +42,12 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::hex('#1A2957'),
             ])
             ->font('Plus Jakarta Sans')
+            // Latar admin putih: mode gelap dimatikan dan latar halaman (bawaan gray-50 bernuansa navy) dibuat putih.
+            ->darkMode(false)
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<style>.fi-body{background-color:#fff}</style>',
+            )
             ->navigationGroups(['Program', 'Konten Situs', 'Galeri & Testimoni', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
