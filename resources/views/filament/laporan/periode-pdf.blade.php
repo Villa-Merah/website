@@ -16,7 +16,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Laporan Periode {{ $periode->label() }}</title>
+<title>Laporan Kinerja Website bimbelgambar.id {{ $periode->label() }}</title>
 <style>
     @page { margin: 22mm 16mm 18mm 16mm; }
     @page :first { margin: 0; }
@@ -78,8 +78,8 @@
 {{-- ============ SAMPUL ============ --}}
 <div class="sampul">
     <img src="{{ public_path('images/logo-villa-merah-512.png') }}" style="width: 22mm; height: 22mm; background: #F3F5FF; padding: 2mm;" alt="">
-    <h1>Laporan <span class="sorot">Kinerja</span><br>Per Periode</h1>
-    <p style="font-size: 12pt; color: #C3CBE3; margin-top: 4mm;">Bimbel Gambar Villa Merah · bimbelgambar.id</p>
+    <h1>Laporan <span class="sorot">Kinerja</span> Website<br>bimbelgambar.id</h1>
+    <p style="font-size: 12pt; color: #C3CBE3; margin-top: 4mm;">Bimbel Gambar Villa Merah</p>
     <div class="garis"></div>
     <span class="label">PERIODE LAPORAN</span>
     <table class="info" style="margin-top: 5mm; width: 70%;">
